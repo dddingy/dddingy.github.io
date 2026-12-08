@@ -1,0 +1,1371 @@
+<meta charset="utf-8">
+<title>Dev Agent 框架方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: compact picker bar on top, then the 1728×1000 Figma-size app scaled to fit the width.
+   Single light look on purpose: it reproduces the light Figma frames. */
+:root {
+  color-scheme: light;
+  --page: #e9ecf1;
+  --ink: rgba(0,0,0,.88);
+  --ink-2: rgba(0,0,0,.65);
+  --ink-3: rgba(0,0,0,.45);
+  --ink-4: rgba(0,0,0,.25);
+  --line: rgba(0,0,0,.06);
+  --line-2: rgba(0,0,0,.1);
+  --chrome: #f0f2f5;
+  --soft: #fafbfc;
+  --soft-2: #f5f6f7;
+  --tabbar: #f6f8fa;
+  --white: #ffffff;
+  --hover: rgba(0,0,0,.04);
+  --active: rgba(0,0,0,.06);
+  --navy: #0a3991;
+  --teal: #08979c;
+  --blue: #2f6bff;
+  --agent-a: #455bfe;
+  --agent-b: #ae11ec;
+  --agent-c: #ffa992;
+  --red: #f5222d;
+  --green: #389e0d;
+  --orange: #fa8c16;
+  --font: "Roboto", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 14px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+svg { display: block; flex: none; }
+
+/* ---------- page chrome ---------- */
+.page { padding-inline: 16px; padding-block: 16px 24px; display: flex; flex-direction: column; gap: 12px; max-width: 1760px; margin: 0 auto; }
+.picker-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.picker-head h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0; }
+.picker-head .src { font-size: 12px; color: var(--ink-3); }
+.picker-head .src a { color: var(--navy); }
+.picker-head .spacer { flex: 1; }
+.reset { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line-2); background: var(--white); border-radius: 6px; padding: 4px 10px; }
+.reset:hover { background: var(--soft-2); }
+.schemes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.scheme { text-align: left; background: var(--white); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.scheme:hover { border-color: rgba(10,57,145,.35); }
+.scheme[aria-pressed="true"] { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+.scheme .k { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+.scheme .k kbd { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; }
+.scheme .k .tag { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.scheme p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.hint { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px 14px; flex-wrap: wrap; }
+.hint b { color: var(--ink-2); font-weight: 500; }
+.stage-wrap { position: relative; width: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.08); background: var(--white); }
+.stage { position: absolute; left: 0; top: 0; width: 1728px; height: 1000px; transform-origin: 0 0; }
+@media (max-width: 900px) { .schemes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .schemes { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- app shell ---------- */
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--white); font-size: 14px; color: var(--ink); overflow: hidden; }
+.app.gray { background: var(--chrome); }
+.app .row { display: flex; min-height: 0; }
+/* light motion: each render may carry one anim-* class describing what just changed */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); }
+@keyframes inScheme { from { opacity: 0; transform: translateY(10px) scale(.992); } to { opacity: 1; transform: none; } }
+@keyframes inL { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes inR { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes inUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes inFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.86); opacity: .5; } 60% { transform: scale(1.04); } 100% { transform: none; opacity: 1; } }
+.app.anim-scheme { animation: inScheme .34s var(--ease) both; }
+.anim-mode .slide-l { animation: inL .32s var(--ease) both; }
+.anim-mode .slide-r { animation: inR .34s var(--ease) .05s both; }
+.anim-mode .main-in { animation: inFade .3s ease both; }
+/* sections that morph between modes are moved by script; keep CSS entrances off them */
+.anim-mode .flipping, .anim-mode .flipping .slide-r, .anim-mode .flipping .main-in { animation: none !important; }
+.anim-mode .seg .ide-on, .anim-mode .seg .agent-on, .anim-mode .brand svg, .anim-mode .logo-cell svg { animation: pop .34s var(--ease) both; }
+.anim-l .slide-l { animation: inL .26s var(--ease) both; }
+.anim-r .slide-r { animation: inR .28s var(--ease) both; }
+.anim-b .bottom { animation: inUp .24s var(--ease) both; }
+.anim-tab .editor .ework, .anim-tab .editor .code, .anim-tab .editor .mr, .anim-tab .editor .placeholder, .anim-tab .fp-main > * { animation: inFade .2s ease both; }
+.anim-msg .thread > :last-child, .anim-msg2 .thread > :nth-last-child(-n+2) { animation: inUp .28s var(--ease) both; }
+.anim-view .agent-sec.wide .chat > * { animation: inUp .26s var(--ease) both; }
+.scheme { transition: border-color .2s, box-shadow .2s, transform .2s var(--ease); }
+.scheme:active { transform: scale(.985); }
+.seg button { transition: background .2s, color .2s; }
+.ibtn svg path[fill="currentColor"] { transition: opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .app, .app *, .scheme { animation: none !important; transition: none !important; } }
+
+.topbar { height: 48px; flex: none; display: flex; align-items: center; background: var(--chrome); border-bottom: 1px solid var(--line); }
+.app.gray .topbar { border-bottom: 0; }
+/* A, Agent mode: header and chat list share one ground (Figma #fafbfc), list 283 wide */
+.topbar.a-agent { background: var(--soft); }
+.aside.a-wide { width: 283px; }
+.brand { display: flex; align-items: center; gap: 8px; padding-left: 16px; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.vsep { width: 1px; height: 24px; background: var(--line-2); flex: none; }
+.proj2 { display: flex; align-items: center; gap: 22px; padding: 0 16px; height: 48px; border-radius: 6px; }
+.proj2:hover { background: var(--hover); }
+.proj2 .t { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.proj2 .t small { font-size: 12px; color: var(--ink-2); }
+.proj2 .t b { font-size: 13px; font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; background: var(--active); border-radius: 6px; font-size: 12px; white-space: nowrap; }
+.pill:hover { background: rgba(0,0,0,.09); }
+.search { display: flex; align-items: center; gap: 8px; color: var(--ink-4); font-size: 14px; padding: 0 14px; height: 32px; min-width: 220px; }
+.tb-right { margin-left: auto; display: flex; align-items: center; gap: 4px; padding-right: 12px; }
+.ibtn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: var(--ink); }
+.ibtn:hover { background: var(--hover); }
+.ibtn.on { color: var(--ink); }
+.ibtn.off { color: var(--ink-3); }
+.ibtn[disabled] { color: var(--ink-4); cursor: default; }
+.ibtn[disabled]:hover { background: none; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #fff 0 18%, transparent 19%), #f08a8a; position: relative; flex: none; }
+.avatar::after { content: ""; position: absolute; left: 10px; top: 12px; width: 8px; height: 9px; border-radius: 4px 4px 2px 2px; background: #2b2b2b; }
+
+/* segmented IDE/Agent switch */
+.seg { display: inline-flex; align-items: center; gap: 2px; padding: 1px; background: var(--active); border-radius: 6px; height: 28px; flex: none; }
+.seg button { height: 24px; display: inline-flex; align-items: center; gap: 6px; border-radius: 5px; padding: 0 6px; color: var(--ink-3); font-size: 14px; transition: background .15s; }
+.seg button:hover { color: var(--ink); }
+.seg .ide-on { background: var(--white); color: var(--navy); box-shadow: inset 0 0 0 .5px var(--navy), 0 1px 2px rgba(0,0,0,.05); padding: 0 9px 0 8px; }
+.seg .agent-on { color: #fff; padding: 0 10px 0 8px; background:
+  radial-gradient(120% 140% at 95% 0%, rgba(255,169,146,.95), rgba(255,169,146,0) 60%),
+  radial-gradient(140% 160% at 0% 100%, rgba(69,91,254,.95), rgba(69,91,254,0) 65%), var(--agent-b); box-shadow: 0 1px 3px rgba(174,17,236,.25); }
+.seg .agent-on:hover { color: #fff; }
+
+/* activity rail */
+.rail { width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; background: var(--chrome); border-right: 1px solid var(--line); padding: 0 6px; }
+.rail .grp { width: 36px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rail .grp:last-of-type { border-bottom: 0; }
+.rail .ri { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: var(--ink); }
+.rail .ri:hover { background: var(--hover); }
+.rail .ri.cur { background: var(--active); }
+.rail .foot { margin-top: auto; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.rail.light { background: var(--soft); }
+.rail.bare { background: transparent; border-right: 0; width: 44px; padding: 0 4px; }
+
+/* explorer */
+.tree { width: var(--tree-w, 300px); flex: none; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--white); border-right: 1px solid var(--line); min-height: 0; font-size: 14px; }
+.tree.soft { background: var(--soft); }
+.tree-title .pin { margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; color: var(--ink-3); }
+.tree-title .pin:hover { background: var(--hover); color: var(--ink); }
+.tree-title .pin.on { color: var(--ink); }
+.tree-title { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; font-weight: 600; font-size: 14px; flex: none; }
+.branch-row { display: flex; align-items: center; gap: 6px; margin: 8px 8px 6px; flex: none; }
+.branch { flex: 1; display: flex; align-items: center; gap: 6px; height: 32px; border: 1px solid var(--line-2); border-radius: 6px; padding: 0 8px; font-size: 13px; background: var(--white); }
+.branch .chev { margin-left: auto; }
+.bsync { display: flex; border: 1px solid var(--line-2); border-radius: 6px; height: 32px; background: var(--white); }
+.bsync span { width: 30px; display: grid; place-items: center; position: relative; color: var(--ink-3); }
+.bsync span + span { border-left: 1px solid var(--line-2); color: var(--ink); }
+.bsync .dot { position: absolute; right: 6px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.tsec { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 12px; font-size: 14px; }
+.tsec .acts { margin-left: auto; display: flex; gap: 8px; color: var(--ink-2); }
+.badge { font-size: 11px; border: 1px solid var(--line-2); border-radius: 3px; padding: 0 4px; line-height: 16px; color: var(--ink-2); }
+.tnode { display: flex; align-items: center; gap: 6px; height: 26px; padding-right: 8px; border-radius: 4px; margin: 0 6px; white-space: nowrap; font-size: 14px; width: calc(100% - 12px); text-align: left; }
+.tnode:hover { background: var(--hover); }
+.tnode.sel { background: var(--active); }
+.tnode .ex { width: 12px; display: grid; place-items: center; color: var(--ink-2); }
+.tnode .bul { width: 12px; display: grid; place-items: center; }
+.tnode .bul::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4); }
+.yml { color: #8f4bdc; font-weight: 700; font-style: italic; width: 10px; text-align: center; font-family: var(--mono); font-size: 13px; }
+.tree-scroll { flex: 1; overflow: auto; min-height: 0; padding-bottom: 8px; }
+.tree-split { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 6px; }
+
+/* editor */
+.editor { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--white); min-height: 0; }
+.etabs { height: 36px; flex: none; display: flex; align-items: stretch; background: var(--tabbar); border-bottom: 1px solid var(--line); }
+.etab { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; font-size: 13px; color: var(--ink-2); border-right: 1px solid var(--line); white-space: nowrap; position: relative; }
+.etab:hover { color: var(--ink); }
+.etab.cur { background: var(--white); color: var(--ink); }
+.etab.cur::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--navy); }
+.etab .x { width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; color: var(--ink-3); }
+.etab .x:hover { background: var(--active); color: var(--ink); }
+.etabs .tools { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+.ebar { height: 36px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ebar .b { height: 24px; display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1px solid var(--line-2); border-radius: 4px; }
+.ebar .sq { width: 24px; height: 24px; display: grid; place-items: center; color: var(--ink-2); }
+.ebar .submit { background: #111; color: #fff; border-color: #111; font-weight: 500; }
+.ebar .saved { margin-left: auto; font-size: 11px; color: var(--ink-4); }
+.ebar .div { width: 1px; height: 16px; background: var(--line-2); }
+.ework { flex: 1; min-height: 0; display: flex; }
+.palette { width: 160px; flex: none; border-right: 1px solid var(--line); padding: 10px 0; font-size: 13px; overflow: hidden; }
+.palette h6 { margin: 0 0 6px; padding: 0 12px; font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.palette div.it { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; }
+.palette .ic { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.canvas { flex: 1; position: relative; background-color: var(--white); background-image: radial-gradient(circle, rgba(0,0,0,.14) 1px, transparent 1.2px); background-size: 24px 24px; min-width: 0; }
+.wnode { position: absolute; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--white); font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.wnode .ic { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid #f08a5d; }
+.wedge { position: absolute; height: 1px; background: #444; }
+.wedge::after { content: ""; position: absolute; right: -1px; top: -3px; border-left: 6px solid #444; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; }
+.minimap { position: absolute; right: 16px; bottom: 16px; width: 168px; height: 108px; border: 1px solid var(--line-2); background: var(--white); border-radius: 4px; }
+.minimap i { position: absolute; border: 1px solid #93b3ff; background: rgba(47,107,255,.05); }
+.minimap s { position: absolute; height: 10px; width: 26px; background: #d9e8c8; border: 1px solid #b7d28f; }
+.bottom { height: 300px; flex: none; border-top: 1px solid var(--line); background: var(--soft); display: flex; flex-direction: column; }
+.btabs { display: flex; gap: 22px; padding: 0 14px; height: 36px; align-items: center; font-size: 13px; color: var(--ink-2); flex: none; }
+.btabs .cur { color: var(--ink); font-weight: 600; background: var(--active); padding: 4px 8px; margin: 0 -8px; border-radius: 4px; }
+.log { padding: 4px 14px; font-family: var(--mono); font-size: 12px; line-height: 20px; color: var(--ink); }
+.code { flex: 1; padding: 10px 0; font-family: var(--mono); font-size: 13px; line-height: 21px; overflow: auto; }
+.code .ln { display: flex; white-space: pre; }
+.code .ln.hl { background: rgba(0,0,0,.035); }
+.code .n { width: 48px; text-align: right; padding-right: 18px; color: var(--ink-4); flex: none; }
+.k1 { color: #c41d7f; } .k2 { color: #389e0d; } .k3 { color: #0958d9; } .k4 { color: #d46b08; }
+
+/* MR page */
+.mr { flex: 1; overflow: auto; padding: 18px 22px; }
+.mr-head { display: flex; align-items: center; justify-content: space-between; }
+.mr-head h2 { margin: 0; font-size: 24px; font-weight: 600; }
+.btn-dark { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 6px; background: #111; color: #fff; font-size: 13px; font-weight: 500; }
+.mr-tabs { display: flex; gap: 24px; margin-top: 18px; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+.mr-tabs span { padding: 10px 0; display: inline-flex; gap: 8px; align-items: center; color: var(--ink-2); }
+.mr-tabs span.cur { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.mr-tabs em { font-style: normal; font-size: 11px; background: var(--active); border-radius: 8px; padding: 0 6px; color: var(--ink-2); font-weight: 400; }
+.mr-filters { display: flex; gap: 8px; margin: 18px 0 14px; align-items: center; font-size: 13px; }
+.mr-filters .box { height: 30px; border: 1px solid var(--line-2); border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; }
+.mr-filters .grow { margin-left: auto; }
+.mr-list { border: 1px solid var(--line-2); border-radius: 8px; }
+.mr-item { display: flex; align-items: center; padding: 14px 16px; gap: 16px; border-top: 1px solid var(--line); }
+.mr-item:first-child { border-top: 0; }
+.mr-item b { font-weight: 600; font-size: 14px; }
+.mr-item .sub { margin-top: 6px; font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+.mr-item code { font-family: var(--mono); font-size: 11px; background: var(--active); padding: 1px 6px; border-radius: 3px; color: var(--ink-2); }
+.mr-item .meta { margin-left: auto; font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mr-item .meta strong { color: var(--ink-2); font-weight: 400; }
+.mini-av { width: 16px; height: 16px; border-radius: 50%; background: #f08a8a; display: inline-block; }
+
+/* settings: categories live in the left panel, the page fills the editor */
+.setnav { width: var(--tree-w, 300px); flex: none; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--white); border-right: 1px solid var(--line); min-height: 0; }
+.setnav.soft { background: var(--soft); }
+.aside .setnav { width: auto; background: transparent; border: 0; flex: 1; margin: 0 -8px; }
+.setnav-head { height: 44px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 16px; font-weight: 600; }
+.setnav-head .back { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; margin-left: -6px; color: var(--ink-2); }
+.setnav-head .back:hover { background: var(--hover); color: var(--ink); }
+.setsearch { margin: 0 10px 8px; height: 32px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); border-radius: 6px; padding: 0 8px; background: var(--white); color: var(--ink-3); flex: none; }
+.setsearch input { border: 0; outline: none; font: inherit; font-size: 13px; flex: 1; min-width: 0; background: transparent; color: var(--ink); }
+.setsearch:focus-within { border-color: var(--navy); }
+.setnav-scroll { flex: 1; overflow: auto; padding: 0 6px 12px; }
+.setgrp { display: flex; align-items: center; gap: 4px; width: 100%; height: 30px; padding: 0 8px; font-size: 12px; font-weight: 600; color: var(--ink-3); text-align: left; margin-top: 6px; }
+.setgrp em { font-style: normal; font-weight: 400; color: var(--ink-4); }
+.setitem { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px 0 22px; border-radius: 6px; font-size: 14px; text-align: left; color: var(--ink); }
+.setitem svg { color: var(--ink-2); }
+.setitem:hover { background: var(--hover); }
+.setitem.cur { background: var(--active); font-weight: 500; }
+.setempty { padding: 16px 12px; font-size: 13px; color: var(--ink-3); }
+.setpage { flex: 1; overflow: auto; padding: 28px 40px 40px; min-width: 0; }
+.setpage-inner { max-width: 960px; }
+.sp-head { display: flex; align-items: flex-start; gap: 16px; }
+.sp-head h2 { margin: 0; font-size: 22px; font-weight: 600; }
+.sp-head p { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
+.sp-head .acts { margin-left: auto; display: flex; gap: 8px; flex: none; }
+.btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 6px; font-size: 13px; background: var(--white); white-space: nowrap; }
+.btn:hover { background: var(--soft-2); }
+.btn.dark { background: #111; border-color: #111; color: #fff; }
+.btn.dark:hover { background: #333; }
+.btn[disabled] { opacity: .4; cursor: default; }
+.sp-search { margin: 20px 0 12px; width: 280px; height: 32px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); border-radius: 6px; padding: 0 10px; color: var(--ink-4); font-size: 13px; }
+.slist { border: 1px solid var(--line-2); border-radius: 8px; }
+.sitem { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.sitem:first-child { border-top: 0; }
+.sitem .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sitem .ttl { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.sitem .desc { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sitem .meta { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+.chip-s { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 400; background: var(--active); color: var(--ink-2); }
+.chip-s.warn { background: #fff7e6; color: #d46b08; }
+.chip-s.bad { background: #fff1f0; color: #cf1322; }
+.chip-s.ok { background: #f6ffed; color: #389e0d; }
+.switch { width: 32px; height: 18px; border-radius: 9px; background: rgba(0,0,0,.18); position: relative; flex: none; transition: background .2s; }
+.switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s var(--ease); }
+.switch[aria-checked="true"] { background: var(--navy); }
+.switch[aria-checked="true"]::after { transform: translateX(14px); }
+.switch[disabled] { opacity: .45; cursor: not-allowed; }
+.scope-note { margin: 14px 0 18px; font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.sform { border: 1px solid var(--line-2); border-radius: 8px; }
+.sform h4 { margin: 0; padding: 12px 16px 4px; font-size: 13px; font-weight: 600; }
+.srow { display: flex; align-items: center; gap: 24px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.sform h4 + .srow { border-top: 0; }
+.srow .l { flex: 1; min-width: 0; }
+.srow .l b { display: block; font-size: 14px; font-weight: 500; }
+.srow .l span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.select { height: 30px; min-width: 180px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; font-size: 13px; background: var(--white); }
+.select[disabled] { color: var(--ink-4); background: var(--soft-2); cursor: not-allowed; }
+.ibtn.cur-i, .etabs .tools .ibtn.cur-i { background: var(--active); }
+.proj-tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; background: #eef3ff; color: var(--navy); font-size: 12px; font-weight: 500; vertical-align: middle; margin-left: 8px; }
+.banner.role { background: #fffbe6; color: #874d00; display: flex; gap: 8px; align-items: flex-start; }
+.sform + .sform { margin-top: 12px; }
+.fp-main .setpage { padding: 18px 16px 28px; }
+.fp-main .srow { flex-wrap: wrap; gap: 8px 16px; }
+.fp-main .sp-head { flex-wrap: wrap; }
+.sform-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--green); }
+.banner { margin: 14px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--soft-2); font-size: 13px; color: var(--ink-2); }
+.placeholder { flex: 1; display: grid; place-items: center; text-align: center; color: var(--ink-3); }
+.placeholder h3 { margin: 0 0 6px; font-size: 18px; color: var(--ink); font-weight: 600; }
+.placeholder p { margin: 0; font-size: 13px; }
+
+/* agent */
+/* one Agent section: narrow on the right in IDE, wide in the middle in Agent mode */
+.agent-sec { display: flex; flex-direction: column; background: var(--white); min-height: 0; }
+.agent-sec.narrow { width: 420px; flex: none; border-left: 1px solid var(--line); }
+.agent-sec.wide { flex: 1; min-width: 0; }
+.agent-sec .setpage { padding: 12px 32px 40px; }
+.ap-head { height: 40px; flex: none; display: flex; align-items: center; padding: 0 8px 0 10px; gap: 4px; }
+.ap-head .chip { height: 26px; display: inline-flex; align-items: center; padding: 0 10px; background: var(--active); border-radius: 6px; font-size: 13px; font-weight: 500; }
+.ap-head .sp { flex: 1; }
+.ctabs { position: relative; flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.ctabs::-webkit-scrollbar { display: none; }
+.ctab { flex: none; display: flex; align-items: center; height: 26px; border-radius: 6px; color: var(--ink-2); font-size: 13px; max-width: 160px; }
+.ctab > button:first-child { padding: 0 10px; height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ctab .x { width: 16px; height: 16px; margin-right: 4px; margin-left: -6px; display: grid; place-items: center; border-radius: 3px; color: var(--ink-3); opacity: 0; }
+.ctab:hover { background: var(--hover); color: var(--ink); }
+.ctab:hover .x, .ctab.cur .x { opacity: 1; }
+.ctab .x:hover { background: var(--active); color: var(--ink); }
+.ctab.cur { background: var(--active); color: var(--ink); font-weight: 500; }
+.anim-chat .ctab.cur { animation: inUp .22s var(--ease) both; }
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.chat-home { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px 80px; gap: 18px; }
+.chat-home.wide { align-items: center; padding-bottom: 120px; }
+.chat-home.wide > * { width: 740px; }
+.hello { margin: 0; font-size: 38px; font-weight: 600; letter-spacing: -.01em; }
+.hello span { background: linear-gradient(90deg, #6f86ef, #9aa0c8 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.panel-narrow .hello { font-size: 34px; }
+.ctx-row { display: flex; gap: 8px; margin-bottom: -6px; }
+.ctx-row .c { height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 6px; font-size: 13px; }
+.ctx-row .lock { color: var(--orange); }
+.composer { border: 1px solid var(--line-2); border-radius: 10px; background: var(--white); box-shadow: 0 2px 8px rgba(0,0,0,.05); padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 8px; }
+.composer textarea { border: 0; resize: none; outline: none; font: inherit; font-size: 14px; color: var(--ink); min-height: 48px; background: transparent; }
+.composer textarea::placeholder { color: var(--ink-4); }
+.composer .bar { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); }
+.composer .mode { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border-radius: 4px; background: #eef1ff; color: #3a55e0; }
+.composer .auto { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-3); }
+.composer .ring { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--ink-3); }
+.send { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--line-2); color: var(--white); }
+.send.ready { background: #111; }
+.sugs { display: flex; flex-direction: column; gap: 4px; }
+.sugs button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; color: var(--ink-2); padding: 4px 0; }
+.sugs button:hover { color: var(--ink); }
+.sugs .o { width: 12px; height: 12px; border: 1.5px solid var(--ink-3); border-radius: 50%; }
+.thread { flex: 1; overflow: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.thread.wide { padding: 28px 0; align-items: center; }
+.thread.wide > * { width: 740px; }
+.mrow-u { display: flex; justify-content: flex-end; }
+.msg-u { max-width: 80%; background: var(--chrome); padding: 9px 12px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.msg-a code { font-family: var(--mono); font-size: 12px; background: var(--active); padding: 1px 5px; border-radius: 3px; }
+.msg-a { font-size: 14px; line-height: 1.6; display: flex; flex-direction: column; gap: 8px; }
+.msg-a .think { font-size: 12px; color: var(--ink-3); }
+.steps { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.steps div { display: flex; align-items: center; gap: 6px; }
+.steps .ok { color: var(--green); }
+.fchip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 10px; font-size: 13px; font-family: var(--mono); background: var(--white); }
+.fchip:hover { border-color: var(--navy); color: var(--navy); }
+.typing { display: inline-flex; gap: 4px; padding: 6px 0; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 50% { opacity: .2; } }
+.dock { flex: none; padding: 0 16px 16px; }
+.dock.wide { display: flex; justify-content: center; padding-bottom: 24px; }
+.dock.wide .composer { width: 740px; }
+
+.aside { width: 256px; flex: none; display: flex; flex-direction: column; background: var(--soft); border-right: 1px solid var(--line); padding: 8px; gap: 2px; min-height: 0; }
+.aside.narrow { width: 240px; }
+.aside.white { background: var(--white); }
+.aside .nav { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 6px; font-size: 14px; text-align: left; width: 100%; }
+.aside .nav:hover { background: var(--hover); }
+.aside .nav.cur { background: var(--active); }
+.aside .lbl { font-size: 12px; color: var(--ink-4); padding: 14px 10px 6px; }
+.aside .afoot { margin-top: auto; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 0 0 6px; border-top: 1px solid var(--line); font-size: 13px; flex: none; }
+.aside .afoot .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+/* Agent mode: collapsed chat list (Figma 收起左边) */
+.mini-aside { width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; background: var(--soft); border-right: 1px solid var(--line); }
+.mini-aside.white { background: var(--white); }
+.mini-aside .ri { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-2); }
+.mini-aside .ri:hover { background: var(--hover); color: var(--ink); }
+.mini-aside .end { margin-top: auto; }
+.card > .mini-aside { border: 0; }
+/* Agent mode: right-side shortcuts while the right panel is closed (Figma 侧边快捷栏) */
+.agent-sec { position: relative; }
+.rquick { position: absolute; top: 10px; right: 14px; z-index: 4; width: 220px; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
+.rquick h6 { margin: 8px 0 4px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.rquick .q { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px; text-align: left; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rquick .q svg { color: var(--ink-2); }
+.rquick .q:hover { background: var(--hover); }
+.rquick .fold { margin: 4px 0 0 2px; }
+.rmini { position: absolute; top: 10px; right: 12px; z-index: 4; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--white); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.anim-quick .rquick, .anim-quick .rmini { animation: inFade .2s ease both; }
+.fpanel.full { width: auto; flex: 1; }
+/* Agent mode: chat + right panel on top, optional bottom panel underneath */
+.agent-work { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.agent-work > .row { flex: 1; min-height: 0; }
+.agent-work.cardy { gap: 4px; }
+.agent-work.cardy > .row { gap: 4px; }
+.agent-work .bottom { height: 260px; }
+/* Agent mode settings: replaces the white main area (Figma "setting") */
+.agent-set { flex: 1; min-width: 0; display: flex; justify-content: center; background: var(--white); min-height: 0; overflow: hidden; }
+.agent-set-inner { flex: 1; max-width: 1240px; display: flex; min-height: 0; padding-top: 16px; }
+.agent-set .setnav { width: 260px; border-right: 0; background: transparent; }
+.agent-set .setpage { padding-top: 12px; }
+.anim-full .fpanel { animation: inFade .22s ease both; }
+/* card gaps: C 4, D rail and card 4 */
+.cards.c-agent { gap: 4px; }
+.cards.d-ide { gap: 4px; padding: 0 4px 5px; }
+.rail.bare.w40 { width: 40px; padding: 0 2px; }
+.custom { flex: 1; padding: 32px 48px; overflow: auto; }
+.custom h2 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+.custom > p { margin: 0 0 20px; color: var(--ink-3); font-size: 13px; }
+.cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 860px; }
+.ccard { border: 1px solid var(--line-2); border-radius: 8px; padding: 14px 16px; }
+.ccard b { display: block; font-size: 14px; margin-bottom: 4px; font-weight: 600; }
+.ccard span { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+
+/* file panel in agent mode */
+.fpanel { width: var(--rp-w, 672px); position: relative; flex: none; display: flex; flex-direction: column; background: var(--white); border-left: 1px solid var(--line); min-height: 0; }
+.fp-tabs { height: 40px; flex: none; display: flex; align-items: stretch; background: var(--soft-2); }
+.fp-tabs.flat { background: var(--white); border-bottom: 1px solid var(--line); }
+.fp-strip { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.fp-strip::-webkit-scrollbar { display: none; }
+.fp-tabs .etab { border-right: 0; font-size: 13px; }
+.fp-tabs .etab.cur::before { display: none; }
+.fp-tabs.flat .etab.cur { background: var(--soft-2); }
+.fp-sep { width: 1px; background: var(--line); margin: 8px 0; flex: none; }
+.fp-icons .ibtn.cur-i { background: var(--active); }
+.fp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.fp-main .mr { padding: 14px 16px; }
+.fp-main .mr-head h2 { font-size: 18px; }
+.fp-main .mr-filters { flex-wrap: wrap; }
+.fp-main .mr-filters .box:first-child { width: 100% !important; }
+.fp-main .mr-filters .grow { margin-left: 0; }
+.fp-main .mr-item .meta { display: none; }
+.fp-main .ebar { overflow: hidden; }
+.fp-tabs .tools { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+.fp-icons { display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+.fp-crumb { height: 40px; flex: none; display: flex; align-items: center; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-2); gap: 4px; }
+.fp-crumb b { color: var(--ink); font-weight: 600; }
+.fp-crumb .path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fp-crumb .tools { margin-left: auto; display: flex; gap: 4px; }
+.fp-body { flex: 1; display: flex; min-height: 0; }
+.fp-body .code { flex: 1; min-width: 0; }
+.fp-tree { width: var(--fptree-w, 236px); flex: none; position: relative; border-left: 1px solid var(--line); background: var(--soft); overflow: hidden; padding-top: 6px; font-size: 13px; }
+.fp-tree .tnode { font-size: 13px; height: 24px; }
+.fp-tree .tsec { font-size: 13px; }
+
+/* card treatments (C/D) */
+.cards { flex: 1; display: flex; gap: 4px; padding: 0 6px 6px; min-height: 0; }
+.card { background: var(--white); border-radius: 12px; overflow: hidden; display: flex; min-height: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.03); }
+.card > .tree, .card > .editor, .card > .agent-sec, .card > .fpanel, .card > .aside { border: 0; }
+.card .etabs { background: var(--tabbar); }
+.card > .tree + .editor, .card > .setnav + .editor, .card > .aside + .agent-sec, .card > .agent-sec + .fpanel { border-left: 1px solid var(--line); }
+.rail.bare.b48 { width: 48px; padding: 0 6px; }
+/* B: gray rail column + one workspace sheet, rounded on its left side (Figma Section 2) */
+.app.b-app { flex-direction: row; background: var(--chrome); }
+.b-col { width: 48px; flex: none; display: flex; flex-direction: column; }
+.rail.b-rail { border-right: 0; flex: 1; background: transparent; }
+/* drag handles for the tree widths */
+.resizer { position: absolute; top: 0; bottom: 0; width: 9px; z-index: 6; cursor: col-resize; touch-action: none; }
+.resizer.r { right: -1px; } .resizer.l { left: -1px; }
+/* hover / drag indicator: a thin line on the border that fades out at the top and bottom */
+.resizer::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; opacity: 0; transition: opacity .2s ease .08s;
+  background: linear-gradient(to bottom, rgba(47,107,255,0) 0%, rgba(47,107,255,.85) 22%, rgba(47,107,255,.85) 78%, rgba(47,107,255,0) 100%); }
+.resizer.r::after { right: 0; } .resizer.l::after { left: 0; }
+/* collapsed tree: a zero-width grip on the edge you can drag the tree back out of */
+.edge-grip { position: relative; width: 0; flex: none; z-index: 6; }
+.resizer.c { left: -4px; } .resizer.c::after { left: 3px; }
+/* between two cards: the grip sits on the left card's edge and the line is centred in the 4px gap */
+.gap-grip { position: relative; width: 0; flex: none; margin-left: -4px; z-index: 6; }
+.resizer.g { left: -3px; width: 10px; } .resizer.g::after { left: 4px; }
+.cards.c-ide .card > [data-leftpanel] > .resizer.r, .agent-work.cardy .fpanel > .resizer.l { display: none; }
+.resizer:hover::after, .resizer.drag::after { opacity: 1; transition-delay: 0s; }
+body.resizing, body.resizing * { cursor: col-resize !important; user-select: none !important; }
+.b-sheet { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--white); border-radius: 12px 0 0 12px; box-shadow: 0 0 4px rgba(0,0,0,.08); overflow: hidden; }
+.b-top { height: 48px; flex: none; display: flex; align-items: center; background: var(--soft); border-bottom: 1px solid var(--line); }
+.b-name { width: max(var(--tree-w, 334px), 300px); align-self: stretch; flex: none; display: flex; align-items: center; gap: 10px; padding-left: 12px; border-right: 1px solid var(--line); }
+/* D agent: one card, rounded on top, flush to the bottom */
+.card.d-top { border-radius: 12px 12px 0 0; }
+.aside.onbg { background: transparent; border-right: 0; }
+.aside.onbg .nav.cur { background: rgba(0,0,0,.07); }
+.logo-cell { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+</style>
+
+<div class="page">
+  <div class="picker-head">
+    <h1>Dev Agent 框架方案对比</h1>
+    <span class="src">来源：<a href="https://www.figma.com/design/Vtkxyv8LuGAPfpteHXeT8J/DEV-AGENT?node-id=1919-77736" target="_blank" rel="noopener">Figma · DEV AGENT / structure / Section 5</a></span>
+    <span class="spacer"></span>
+    <button class="reset" id="reset" type="button">重置 Demo</button>
+  </div>
+  <div class="schemes" id="schemes"></div>
+  <div class="hint"><span><b>可交互：</b>顶栏 IDE / Agent 切换</span><span>左侧导航（资源树、Merge Request 等）</span><span><b>方案 C</b>：切标签不收起资源树；资源树开着时 Studio 一直选中，和当前页面菜单可同时选中；pin 住后资源树一直在（仍可拖拽收起）；Settings 分类在 Settings 标签页里</span><span><b>方案 D</b>：资源树一直在，只能从右上角图标或拖边缘收起；导航每次只选中一个；Settings 分类在 Settings 标签页里</span><span><b>Settings</b>：IDE 点左侧设置图标 / Agent 点 Customise，分类显示在左侧面板，设置页在编辑区 / 右侧面板打开；Project Settings 在编辑区工具栏的齿轮图标</span><span>右上角面板开关（资源树 / 底部日志 / Agent 侧栏）</span><span>编辑器标签页</span><span>拖拽资源树边缘调整宽度，拖到最窄即关闭，关闭后从边缘拖出（双击还原）</span><span><b>Agent 模式</b>：Customise 替换中间白色区域；对话时右上角可开右侧面板，右侧面板可拖宽度，全屏 = 最大宽度</span><span>Agent 对话发送与历史任务</span><span><b>两种模式共用</b>同一组标签页、文件和对话；切到 Agent 时右侧文件面板默认展开</span><span>键盘 1–4 切换方案，模式保持不变</span></div>
+  <div class="stage-wrap" id="wrap"><div class="stage" id="stage"></div></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------------- icons ---------------- */
+const sv = (d, s = 16, extra = '') => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const I = {
+  search: s => sv('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>', s),
+  chev: s => sv('<path d="m4 6 4 4 4-4"/>', s || 14),
+  chevR: s => sv('<path d="m6 4 4 4-4 4"/>', s || 12),
+  apps: s => sv('<g fill="currentColor" stroke="none"><circle cx="3.5" cy="3.5" r="1.2"/><circle cx="8" cy="3.5" r="1.2"/><circle cx="12.5" cy="3.5" r="1.2"/><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/><circle cx="3.5" cy="12.5" r="1.2"/><circle cx="8" cy="12.5" r="1.2"/><circle cx="12.5" cy="12.5" r="1.2"/></g>', s),
+  pLeft: (s, on) => sv(`<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11"/>${on ? '<path d="M2.6 3.2h2.8v9.6H2.6z" fill="currentColor" stroke="none"/>' : ''}`, s),
+  pBottom: (s, on) => sv(`<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 10h12"/>${on ? '<path d="M2.7 10.6h10.6v2.3H2.7z" fill="currentColor" stroke="none"/>' : ''}`, s),
+  pRight: (s, on) => sv(`<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M10 2.5v11"/>${on ? '<path d="M10.6 3.2h2.8v9.6h-2.8z" fill="currentColor" stroke="none"/>' : ''}`, s),
+  plus: s => sv('<path d="M8 3v10M3 8h10"/>', s),
+  history: s => sv('<path d="M2.8 8a5.2 5.2 0 1 0 1.5-3.7"/><path d="M2.6 2.6v2.6h2.6"/><path d="M8 5.2V8l2 1.6"/>', s),
+  more: s => sv('<g fill="currentColor" stroke="none"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></g>', s),
+  edit: s => sv('<path d="M8.5 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-5"/><path d="M12 2.2 13.8 4 8 9.8l-2.3.5.5-2.3z"/>', s),
+  sliders: s => sv('<path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>', s),
+  chat: s => sv('<path d="M2.5 3.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7l-3 2.2v-2.2h-.5a1 1 0 0 1-1-1z"/>', s),
+  folder: s => sv('<path d="M2 4.2a1 1 0 0 1 1-1h3.2l1.3 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>', s),
+  branch: s => sv('<circle cx="4.5" cy="3.5" r="1.4"/><circle cx="4.5" cy="12.5" r="1.4"/><circle cx="11.5" cy="5.5" r="1.4"/><path d="M4.5 5v6M11.5 7c0 2.5-3 2.5-7 4"/>', s),
+  commit: s => sv('<circle cx="8" cy="8" r="2.2"/><path d="M1.5 8h4.3M10.2 8h4.3"/>', s),
+  sync: s => sv('<path d="M3 7a5 5 0 0 1 8.7-2.4L13 6M13 9a5 5 0 0 1-8.7 2.4L3 10"/><path d="M13 3v3h-3M3 13v-3h3"/>', s),
+  x: s => sv('<path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/>', s || 12),
+  cube: s => sv('<path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/>', s),
+  collapse: s => sv('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 8h5"/>', s),
+  newfile: s => sv('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 5.5v5M5.5 8h5"/>', s),
+  play: s => sv('<path d="M5 3.5v9l7-4.5z"/>', s),
+  pause: s => sv('<circle cx="8" cy="8" r="5.5"/><path d="M6.8 6v4M9.2 6v4"/>', s),
+  maximize: s => sv('<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/>', s),
+  list: s => sv('<path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/>', s),
+  split: s => sv('<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M8 2.5v11"/>', s),
+  copy: s => sv('<rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M11 5V3.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"/>', s),
+  refresh: s => sv('<path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5V5h-2.5"/>', s),
+  sort: s => sv('<path d="M5 3v10M2.5 10.5 5 13l2.5-2.5M11 13V3M8.5 5.5 11 3l2.5 2.5"/>', s),
+  comment: s => sv('<rect x="2.5" y="3" width="11" height="8.5" rx="1.2"/><path d="M5.5 11.5 5 14l3-2.5"/>', s),
+  at: s => sv('<circle cx="8" cy="8" r="2.5"/><path d="M10.5 8v1a1.8 1.8 0 0 0 3.5 0V8a6 6 0 1 0-2.4 4.8"/>', s),
+  arrowUp: s => sv('<path d="M8 13V3.5M4 7.5l4-4 4 4"/>', s, 'stroke-width="1.6"'),
+  check: s => sv('<path d="m3.5 8.5 3 3 6-7"/>', s),
+  lock: s => sv('<rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>', s || 12),
+  file: s => sv('<path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/>', s),
+  knowledge: s => sv('<path d="M3 3h4a1.5 1.5 0 0 1 1.5 1.5V13A1.5 1.5 0 0 0 7 11.5H3zM13 3H9.5A1.5 1.5 0 0 0 8 4.5"/><path d="M13 3v8.5H9"/>', s),
+  code: s => sv('<path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/>', s),
+  atom: s => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15"><ellipse cx="8" cy="8" rx="6.2" ry="2.6"/><ellipse cx="8" cy="8" rx="6.2" ry="2.6" transform="rotate(60 8 8)"/><ellipse cx="8" cy="8" rx="6.2" ry="2.6" transform="rotate(120 8 8)"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/></svg>`,
+  bolt: s => sv('<path d="M9 1.8 3.5 9h4l-1 5.2L12.5 7h-4z"/>', s),
+  bell: s => sv('<path d="M4 11V7.2a4 4 0 0 1 8 0V11l1.2 1.3H2.8z"/><path d="M6.6 13.8a1.5 1.5 0 0 0 2.8 0"/>', s),
+  eye: s => sv('<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>', s),
+  terminal: s => sv('<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="m5 6.5 2 1.5-2 1.5M8.5 10h2.5"/>', s),
+  plug: s => sv('<path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3"/>', s),
+  spark: s => sv('<path d="M8 2.2 9.3 6.7 13.8 8 9.3 9.3 8 13.8 6.7 9.3 2.2 8l4.5-1.3z"/>', s),
+  rule: s => sv('<path d="M4 2.5h6.5L13 5v8.5H4z"/><path d="M6.2 7h4.6M6.2 9.5h4.6M6.2 12h2.6"/>', s),
+  cog: s => sv('<circle cx="8" cy="8" r="2.1"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M3.6 12.4l1.2-1.2M11.2 4.8l1.2-1.2"/>', s),
+  user: s => sv('<circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5a5 5 0 0 1 10 0"/>', s),
+  pin: (s, on) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"><path d="M21 9.5 14.5 3C13.67 3.75 11.6 5.65 10 7.25 6.8 7.25 4.67 8.42 4 9c3.17 3.25 9.8 10 11 11 1.8-1.8 1.92-4.67 1.75-6z" fill="${on ? 'currentColor' : 'none'}"/><path d="M9.25 14.75 3 21"/></svg>`,
+  minimize: s => sv('<path d="M13.5 6.5h-4v-4M2.5 9.5h4v4M9.5 6.5 14 2M6.5 9.5 2 14"/>', s),
+  back: s => sv('<path d="M9.5 3.5 5 8l4.5 4.5"/>', s),
+  wf: s => sv('<circle cx="8" cy="3.5" r="1.6"/><circle cx="3.5" cy="12" r="1.6"/><circle cx="12.5" cy="12" r="1.6"/><path d="M8 5.1v2.4M8 7.5 4.5 10.6M8 7.5l3.5 3.1"/>', s),
+};
+/* Rail icons traced from the Figma rail export (paths re-centred). */
+const R = (vb, d) => `<svg width="16" height="16" viewBox="${vb}" fill="currentColor">${d}</svg>`;
+const RAIL = {
+  explorer: R('16 15.5 16 16', '<path d="M30.72 26.74c-.76-.44-1.68-.32-2.31.23l-.95-.55v-2.71c0-.28-.15-.54-.39-.68l-2.43-1.4v-1.2c.79-.27 1.36-1.01 1.36-1.89 0-1.11-.9-2-2-2s-2 .89-2 2c0 .88.57 1.62 1.36 1.89v1.2l-2.43 1.4c-.24.14-.39.4-.39.68v2.71l-.95.55c-.62-.55-1.55-.67-2.31-.23-.96.55-1.28 1.78-.73 2.73.55.96 1.77 1.28 2.72.73.76-.44 1.12-1.3.96-2.12l.87-.51 2.51 1.45c.12.07.26.1.39.1s.27-.03.39-.1l2.51-1.45.87.51c-.16.82.2 1.68.96 2.12.95.55 2.17.22 2.72-.73.55-.96.22-2.18-.73-2.73zM18.7 29.21a.86.86 0 1 1-.85-1.49.86.86 0 0 1 .85 1.49zm4.44-10.67a.86.86 0 1 1 1.72 0 .86.86 0 0 1-1.72 0zm3.04 7.96L24 27.76l-2.18-1.26V24l2.18-1.26L26.18 24v2.5zm4.28 2.39a.86.86 0 1 1-1.48-.86.86.86 0 0 1 1.48.86z"/>'),
+  mr: R('16 64 16 16', '<path d="M19.67 64.67a2 2 0 0 1 .67 3.88v6.9a2 2 0 1 1-1.34 0v-6.9a2 2 0 0 1 .67-3.88zm6.8 1.14-.86.86H27a2 2 0 0 1 2 2v6.78a2 2 0 1 1-1.33 0v-6.78a.67.67 0 0 0-.67-.67h-1.39l.86.86-.94.94-2-2a.67.67 0 0 1 0-.94l2-2zm-6.8 10.86a.67.67 0 1 0 0 1.33.67.67 0 0 0 0-1.33zm8.66 0a.67.67 0 1 0 0 1.33.67.67 0 0 0 0-1.33zM19.67 66a.67.67 0 1 0 0 1.33.67.67 0 0 0 0-1.33z"/>'),
+  deploy: R('16 104 16 16', '<path d="M24 104.9c-.2 0-.39.09-.52.24l-2.75 3.33a.67.67 0 0 0-.15.43v2.75c-.88.17-1.55.65-2.01 1.25-.52.68-.82 1.54-.95 2.31a.67.67 0 0 0 .66.79h2.13c-.07.53.04 1.06.23 1.5.21.55.73 1.2 1.53 1.2.13.98 1.08 1.8 2.35 1.8.75 0 1.35-.28 1.76-.71.27-.3.43-.66.5-1.02.3-.07.57-.19.8-.36.25-.18.48-.43.66-.71.17-.28.3-.62.32-.98h2.27a.67.67 0 0 0 .66-.79c-.13-.77-.43-1.63-.95-2.31-.46-.6-1.13-1.08-2.01-1.25v-2.75a.67.67 0 0 0-.14-.41l-2.58-3.33a.67.67 0 0 0-.52-.26zM22 113.33V109l2.08-2.53 1.92 2.48v4.38zm-2.6 1.33c.11-.46.32-.92.6-1.29.25-.32.55-.55.93-.66v1.95zm7.67 0v-1.95c.38.11.68.34.93.66.28.37.49.83.6 1.29zm-4.62 1.36c-.1.17-.08.42.03.63.05.13.12.23.18.29.05.04.07.05.07.05h.6v.67c0 .26.33.83 1.17.83.41 0 .64-.14.78-.29.15-.16.22-.37.22-.54v-.67h.67c-.02 0 .03.01.15-.07.1-.07.2-.18.28-.31.13-.21.15-.42.07-.6z"/><circle cx="24" cy="110.33" r=".67" opacity=".55"/>'),
+  history: R('16 144 16 16', '<path d="M24.05 144.67a7.36 7.36 0 0 0-7.38 7.33 7.36 7.36 0 0 0 14.66 1.22l.11-.66-1.31-.22-.11.66a6.04 6.04 0 0 1-5.97 5c-3.34 0-6.04-2.69-6.04-6s2.7-6 6.04-6c1.79 0 3.4.77 4.51 2h-1.69v1.33h2.99c.37 0 .67-.3.67-.66v-2.98h-1.33v1.06a7.36 7.36 0 0 0-5.15-2.08z"/><path d="M24.67 152.06v-4.39h-1.34v4.67c0 .17.08.34.2.47l2.47 2.47.94-.94z"/>'),
+  monitor: R('16 184 16 16', '<path d="m24.85 193.57 4.76-4.55-.92-.97-4.29 4.1-1.1-1.08a.67.67 0 0 0-.93 0l-3.98 3.92.94.95 3.5-3.45 1.09 1.07c.26.25.67.26.93.01z"/><path fill-rule="evenodd" d="M17.33 186a.67.67 0 0 0-.66.67v10.66c0 .37.3.67.66.67h13.34c.36 0 .66-.3.66-.67v-10.66a.67.67 0 0 0-.66-.67zm.67 10.67v-9.34h12v9.34z"/>'),
+  settings: R('16 233 16 16', '<path d="M25.83 247H24.5v-.67h-6.67V245h6.67v-.67h1.33zm4-.67h-2V245h2zm-6-6h6.67v1.34h-6.67v.67H22.5v-2.67h1.33zm-3.33 1.34h-2.67v-1.34h2.67zm5.33-4H24.5V237h-6.67v-1.34h6.67V235h1.33zm4-.67h-2v-1.34h2z"/>'),
+};
+
+RAIL.tracker = RAIL.monitor;
+/* ---------------- logos ---------------- */
+const LOGO_NAVY = s => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" fill="#113366"><path d="M10.13 24.89 4.89 16l5.24-8.89 3.2 4.94L11.11 16l2.19 3.93z"/><path d="M11.56 6.22h10.66l5.34 8.86-5.95.03-2.37-3.93-4.7-.02z"/><path d="m18.22 19.56 1.78-2.67h-3.11l-1.78 2.67z"/><path d="M11.56 25.78h10.66l5.34-8.86-5.95-.03-2.37 3.93-4.7.02z"/></svg>`;
+const CUBE_PATHS = '<path d="M7.14 17.17 7.14 10.68 13.1 6.89v7.25z"/><path d="M14.8 14.14V6.89l5.96 3.79v6.5z"/><path d="M13.95 21.07 8.84 18.47l5.11-2.6 5.1 2.6z"/><path d="m25.48 20.53-10.58 5.67v-2l8.88-4.75v-9.37l1.7-1.09z"/><path d="M4.22 10.02v9.43l8.98 4.8v2L2.52 20.53V8.92z"/><path d="m14 1.75 10.48 5.61-1.7 1.09L14 3.75 5.46 8.32 3.79 7.21z"/>';
+let gid = 0;
+const LOGO_CUBE = (s, agent) => {
+  if (!agent) return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" fill="#08979C">${CUBE_PATHS}</svg>`;
+  const id = 'lg' + (++gid);
+  return `<svg width="${s}" height="${s}" viewBox="0 0 28 28"><defs><linearGradient id="${id}" x1="3" y1="25" x2="25" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#455BFE"/><stop offset=".55" stop-color="#AE11EC"/><stop offset="1" stop-color="#FF9F8C"/></linearGradient></defs><g fill="url(#${id})">${CUBE_PATHS}</g></svg>`;
+};
+
+/* ---------------- content ---------------- */
+const SCHEMES = [
+  { id: 'A', name: '方案 A · 全局顶栏', tag: 'Section 1', desc: '通栏顶栏放 Logo、IDE/Agent 切换、项目和头像；IDE 下左侧导航 + 资源树，Agent 下整页换成对话布局。' },
+  { id: 'B', name: '方案 B · 侧栏一体', tag: 'Section 2', desc: 'Logo 与头像收进最左侧灰色导航栏，右侧整块工作区是左侧圆角的浮层，顶栏跟着工作区走；Agent 模式保留导航栏（对话 / 自定义）。' },
+  { id: 'C', name: '方案 C · 卡片分区', tag: 'Section 3', desc: '灰底 + 白色圆角卡片：导航与资源树一张卡、编辑区一张、Agent 一张；Agent 模式为三张卡并排。资源树右上角可 pin 固定。' },
+  { id: 'D', name: '方案 D · 单卡工作区', tag: 'Section 4', desc: '导航放在灰底上，资源树与编辑区合成一张圆角大卡，资源树一直在，除非用户从右上角收起；Agent 模式是一张上圆角大卡（对话列表 + 对话 + 文件区），文件区带图标页签。' },
+];
+const TASKS = [
+  { id: 't1', title: 'Sales Analytics', q: 'Summarise last week\'s sales by region and flag anomalies.' },
+  { id: 't2', title: 'Marketing Insights', q: 'Which campaigns drove the most first orders in September?' },
+];
+const PALETTE = [
+  ['PrestoSQL', '#3b7cf6'], ['SparkSQL', '#3b7cf6'], ['SparkJAR', '#2f6bff'], ['Pyspark', '#fa8c16'], ['ClickHouse', '#3b7cf6'],
+  ['StarRocks Storage', '#7b61ff'], ['Data Integration', '#13a8a8'], ['Ray Task', '#fa8c16'], ['Shell', '#52c41a'], ['Virtual Task', '#eb2f96'],
+  ['Email Report', '#13a8a8'], ['SSH Task', '#52c41a'], ['Switch Task', '#7b61ff'],
+];
+const YML = [
+  ['<span class="k1">interface</span>:'],
+  ['  <span class="k3">display_name</span>: <span class="k2">"Ingest Context"</span>'],
+  ['  <span class="k3">short_description</span>: <span class="k2">"Follow evidence chains and synthesize reusable context"</span>'],
+  ['  <span class="k3">default_prompt</span>: <span class="k2">"Use $ingesting-context-wiki to follow materials"</span>'],
+  ['<span class="k1">policy</span>:'],
+  ['  <span class="k3">allow_implicit_invocation</span>: <span class="k4">true</span>'],
+  [''],
+];
+const SQL = [
+  ['<span class="k1">SELECT</span>'],
+  ['  region,'],
+  ['  <span class="k3">date_trunc</span>(<span class="k2">\'day\'</span>, order_time) <span class="k1">AS</span> dt,'],
+  ['  <span class="k3">sum</span>(gmv) <span class="k1">AS</span> gmv,'],
+  ['  <span class="k3">count</span>(<span class="k1">DISTINCT</span> buyer_id) <span class="k1">AS</span> buyers'],
+  ['<span class="k1">FROM</span> order_mart.dwd_order_detail'],
+  ['<span class="k1">WHERE</span> grass_date <span class="k1">&gt;=</span> <span class="k2">\'2026-10-01\'</span>'],
+  ['<span class="k1">GROUP BY</span> <span class="k4">1</span>, <span class="k4">2</span>'],
+  ['<span class="k1">ORDER BY</span> dt <span class="k1">DESC</span>;'],
+];
+const SET_GROUPS = [
+  ['AI Settings', '', [['skills', 'Skills', 'spark'], ['rules', 'Rules', 'rule'], ['mcp', 'MCP', 'plug']]],
+  ['Personal Settings', '', [['sqlcompat', 'SQL compatibility', 'cog'], ['sqleditor', 'SQL Editor', 'terminal'], ['notebook', 'Notebook', 'knowledge'], ['execution', 'Execution', 'bolt'], ['files', 'Files & workspace', 'folder'], ['notifications', 'Notifications', 'bell'], ['appearance', 'Appearance', 'eye']]],
+];
+const SET_LABEL = Object.fromEntries(SET_GROUPS.flatMap(g => g[2].map(([k, l]) => [k, l])));
+const PERSONAL_DESC = 'Stored in your home directory, these apply to all projects and are best for personal preferences, such as "always reply in a concise style" or "use TypeScript".';
+const PROJECT_DESC = 'Stored directly in the repository, these apply only to this project and are best for team conventions and architectural styles.';
+const AI_PAGES = {
+  skills: { desc: 'Manage the capabilities available to your Agent.', search: 'Search skill', items: [
+    { name: 'code-review-personal', scope: 'Personal', status: ['warn', 'Pending approval'], desc: PERSONAL_DESC },
+    { name: 'code-review-personal', scope: 'Personal', status: ['bad', 'Rejected'], desc: PERSONAL_DESC, more: true },
+    { name: 'code-review-personal', scope: 'Personal', desc: 'Skill description', proj: true, more: true },
+    { id: 'sk4', name: 'code-review-personal', scope: 'Personal', desc: 'Skill description', proj: true },
+    { id: 'sk5', name: 'code-review-personal', scope: 'Personal', desc: 'Skill description', proj: true, locked: true },
+    { id: 'sk6', name: 'code-review-project', scope: 'Project', desc: PROJECT_DESC, more: true },
+  ] },
+  rules: { desc: 'Instructions the Agent loads before it works in this project.', search: 'Search rule', items: [
+    { id: 'ru1', name: 'sql-style-guide', scope: 'Project', applies: 'Always', desc: 'Uppercase keywords, explicit JOINs, and grass_date filters on every partitioned table.' },
+    { id: 'ru2', name: 'spark-tuning', scope: 'Project', applies: 'File path · **/*.py', desc: 'Prefer broadcast joins under 200 MB and cache only reused DataFrames.', locked: true },
+    { id: 'ru3', name: 'concise-replies', scope: 'Personal', applies: 'Always', desc: 'Answer in short paragraphs and show the diff before explaining it.', more: true },
+    { id: 'ru4', name: 'pii-guard', scope: 'Personal', applies: 'Manually', desc: 'Mask buyer phone and address columns in every sample query.', more: true },
+  ] },
+  mcp: { desc: 'Connect tools and data sources the Agent can call.', search: 'Search MCP server', items: [
+    { id: 'mc1', name: 'scheduler', scope: 'Project', status: ['ok', 'Connected'], desc: 'Streamable HTTP · https://scheduler.internal/mcp', locked: true },
+    { id: 'mc2', name: 'data-catalog', scope: 'Project', status: ['ok', 'Connected'], desc: 'Server-sent events · https://catalog.internal/sse' },
+    { id: 'mc3', name: 'git-review', scope: 'Personal', status: ['ok', 'Connected'], desc: 'Streamable HTTP · https://git.internal/mcp', more: true },
+    { id: 'mc4', name: 'jira', scope: 'Personal', status: ['bad', 'Connection failed'], desc: 'Token from JIRA_TOKEN expired. Update the variable and retry.', more: true, retry: true },
+  ] },
+};
+const FORM_PAGES = {
+  sqlcompat: { desc: 'How SQL is formatted when you save or press Format.', sections: [['SQL Formatter', [
+    ['Version', 'Formatter rules used across all editors.', 'sel', 'v2 (recommended)'],
+    ['Keywords', 'Letter case applied to SQL keywords.', 'sel', 'UPPERCASE'],
+    ['Indentation', 'Spaces used for each indent level.', 'sel', '2 spaces']]]] },
+  sqleditor: { desc: 'Editing behaviour in SQL and workflow editors.', sections: [['Editing Panel', [
+    ['Word Wrap', 'Wrap long lines instead of scrolling sideways.', 'sw', 'wrap'],
+    ['Font Size', 'Editor font size in pixels.', 'sel', '13'],
+    ['Temp Query Default Language', 'Language for new temp queries.', 'sel', 'PrestoSQL'],
+    ['Default Run Option', 'What Run does when nothing is selected.', 'sel', 'Run current statement'],
+    ['Table Status Notification', 'Warn when a queried table is delayed or failed upstream.', 'sw', 'tblnotify']]]] },
+  notebook: { desc: 'Notebook editing preferences.', banner: 'Notebook settings arrive with Notebook support. These options are shown for reference.', sections: [['Notebook Settings', [
+    ['Code Suggestion (Inline)', 'Ghost-text completions while typing.', 'off', ''],
+    ['Code Suggestion (Popup)', 'Completion list as you type.', 'off', ''],
+    ['Function Documentation', 'Show docs when hovering a function.', 'off', '']]]] },
+  execution: { desc: 'Defaults for ad-hoc runs you start yourself.', sections: [['Task Execution', [
+    ['OLAP Engine', 'Engine used for ad-hoc queries.', 'sel', 'Presto'],
+    ['Send Notification (Ad-hoc)', 'Notify you when a long ad-hoc run finishes.', 'sw', 'adhoc'],
+    ['Notification Threshold (Ad-hoc)', 'Only notify for runs longer than this.', 'sel', 'Longer than 10 min']]]] },
+  files: { desc: 'How the workspace tree behaves.', sections: [['Asset Tree Operation', [
+    ['Single-click preview file content', 'Open files in a preview tab on single click.', 'sw', 'preview'],
+    ['Show "Demo" folder', 'Keep the sample folder in Personal Space.', 'sw', 'demo']]]] },
+  notifications: { desc: 'Choose what Data Studio tells you about.', sections: [['Notifications', [
+    ['Task failures', 'Scheduled tasks you own fail or time out.', 'sw', 'nfail'],
+    ['Merge request reviews', 'Someone asks you to review a merge request.', 'sw', 'nmr'],
+    ['Agent task finished', 'A long Agent task completes in the background.', 'sw', 'nagent'],
+    ['Daily digest', 'One email summarising yesterday’s runs.', 'sw', 'ndigest']]]] },
+  appearance: { desc: 'Theme and density for Data Studio.', sections: [['Theme', [
+    ['Dark Mode', 'Follow your system or pick a theme.', 'sel', 'Follow system'],
+    ['Density', 'Spacing in trees and tables.', 'sel', 'Comfortable']]]] },
+};
+const PAGES = { deploy: 'Release Center', history: 'Environment History', monitor: 'Monitoring', settings: 'Settings' };
+const TABDEF = {
+  sql1: { title: 'sql_query_1', kind: 'sql' },
+  sql2: { title: 'sql_query_1', kind: 'sql' },
+  wf: { title: 'workflow_1', kind: 'wf' },
+  yml: { title: 'order_metrics.yml', kind: 'yml' },
+  mr: { title: 'Merge Request', kind: 'mr' },
+  deploy: { title: 'Release Center', kind: 'page' },
+  history: { title: 'Environment History', kind: 'page' },
+  monitor: { title: 'Monitoring', kind: 'page' },
+  tracker: { title: 'Execution Tracker', kind: 'page' },
+  settings: { title: 'Settings', kind: 'settings' },
+  projset: { title: 'Project Settings', kind: 'projset' },
+};
+
+/* ---------------- state ---------------- */
+const fresh = () => ({
+  scheme: 'A', mode: 'ide',
+  nav: 'explorer', left: true, bottom: true, right: false,
+  tabs: ['sql1', 'sql2', 'wf'], tab: 'wf', sel: 'wfyml',
+  rpW: 672, rpFull: false, rpQuick: 'off',
+  treePinned: false,
+  treeW: null, fpTreeW: 236, fpTreeOpen: true, dragW: null, leftView: 'tree',
+  setPage: 'skills', setQuery: '', setDirty: false, setSaved: false, pDirty: false, pSaved: false,
+  sw: { psGsheet: true, psAutotune: true, psNative: false, psRetry: true, sk4: true, sk5: true, sk6: false, ru1: true, ru2: true, ru3: true, ru4: false, mc1: true, mc2: true, mc3: true, mc4: false, wrap: true, tblnotify: true, adhoc: true, preview: false, demo: true, nfail: true, nmr: true, nagent: true, ndigest: false },
+  open: { shared: true, metrics: true, src: false, res: true, daily: false, refresh: false, km: false, tmp: false },
+  chats: [{ id: 'c1', title: 'New chat', msgs: [], draft: '', task: null }], chatId: 'c1', chatSeq: 1,
+  agentView: 'chat', agentLeft: true, filePanel: false,
+  busy: false, anim: null,
+});
+let S = fresh();
+try { const k = localStorage.getItem('fw-scheme'); if (k && 'ABCD'.includes(k)) S.scheme = k; } catch (e) {}
+
+/* ---------------- pieces ---------------- */
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sc = () => S.scheme;
+const isAgent = () => S.mode === 'agent';
+const filePanelOn = () => S.filePanel;
+const chat = () => S.chats.find(c => c.id === S.chatId) || S.chats[0];
+const newChat = (extra = {}) => { const c = { id: 'c' + (++S.chatSeq), title: 'New chat', msgs: [], draft: '', task: null, ...extra }; S.chats.push(c); S.chatId = c.id; return c; };
+
+function seg(label) {
+  const a = isAgent();
+  return `<div class="seg" role="group" aria-label="切换 IDE / Agent">
+    <button type="button" data-act="mode" data-v="ide" class="${a ? '' : 'ide-on'}" aria-pressed="${!a}" title="IDE">${I.code(16)}${a ? '' : `<span>${label}</span>`}</button>
+    <button type="button" data-act="mode" data-v="agent" class="${a ? 'agent-on' : ''}" aria-pressed="${a}" title="Agent">${I.atom(16)}${a ? '<span>Agent</span>' : ''}</button>
+  </div>`;
+}
+function layoutBtns(which) {
+  const a = isAgent();
+  const b = [];
+  b.push(`<button type="button" class="ibtn" title="应用">${I.apps(16)}</button>`);
+  if (a) {
+    if (S.agentView === 'custom') return b.join('');
+    b.push(`<button type="button" class="ibtn" data-act="toggle" data-v="right" title="右侧面板">${I.pRight(16, filePanelOn() || S.rpQuick !== 'off')}</button>`);
+    return b.join('');
+  }
+  if (which.includes('L')) b.push(`<button type="button" class="ibtn" data-act="toggle" data-v="left" title="${a ? '收起/展开对话列表' : '收起/展开资源树'}" >${I.pLeft(16, a ? S.agentLeft : showLeft())}</button>`);
+  if (which.includes('B')) b.push(`<button type="button" class="ibtn" data-act="toggle" data-v="bottom" title="底部日志面板" ${a ? 'disabled' : ''}>${I.pBottom(16, !a && S.bottom)}</button>`);
+  if (which.includes('R')) b.push(`<button type="button" class="ibtn" data-act="toggle" data-v="right" title="${a ? '文件面板' : 'Agent 侧栏'}">${I.pRight(16, a ? filePanelOn() : S.right)}</button>`);
+  return b.join('');
+}
+const projPill = () => `<button type="button" class="pill">DE e-commerce / <b style="font-weight:600">order_mart</b>${I.chev(12)}</button>`;
+const searchBox = () => `<div class="search">${I.search(16)}<span>Search</span></div>`;
+
+function railIDE(cls = '', withAvatar = false) {
+  const item = (k, svg, title) => `<button type="button" class="ri ${railCur(k) ? 'cur' : ''}" data-act="nav" data-v="${k}" title="${title}">${svg}</button>`;
+  return `<nav class="rail ${cls}" aria-label="主导航">
+    <div class="grp">${item('explorer', RAIL.explorer, 'Workspace')}</div>
+    <div class="grp">${item('mr', RAIL.mr, 'Merge Request')}${item('deploy', RAIL.deploy, 'Release')}${item('history', RAIL.history, 'History')}${item('monitor', RAIL.monitor, 'Monitoring')}</div>
+    <div class="grp" style="border-bottom:0">${item('settings', RAIL.settings, 'Settings')}</div>
+    ${withAvatar ? '<div class="foot"><span class="avatar" title="mark.chen"></span></div>' : ''}
+  </nav>`;
+}
+function railAgentB(cls = '', withNav = false) {
+  const item = (k, svg, title) => `<button type="button" class="ri ${(k === 'custom') === (S.agentView === 'custom') ? 'cur' : ''}" data-act="${k === 'custom' ? 'customise' : 'chatview'}" title="${title}">${svg}</button>`;
+  const nav = (k, title) => `<button type="button" class="ri ${filePanelOn() && rpCur(k) ? 'cur' : ''}" data-act="nav" data-v="${k}" title="${title}（在右侧面板打开）">${RAIL[k]}</button>`;
+  return `<nav class="rail ${cls}" aria-label="Agent 导航">
+    <div class="grp" ${withNav ? '' : 'style="border:0"'}>${item('home', I.chat(16), 'Chats')}${item('custom', I.sliders(16), 'Customise')}</div>
+    ${withNav ? `<div class="grp" style="border:0">${nav('explorer', 'Workspace')}${nav('mr', 'Merge Request')}${nav('deploy', 'Release Center')}</div>` : ''}
+    <div class="foot"><span class="avatar" title="mark.chen"></span></div>
+  </nav>`;
+}
+function leaveSettings() {
+  if (S.agentView === 'custom' && S.tab === 'settings') { S.nav = 'explorer'; S.tab = [...S.tabs].reverse().find(k => FILE_KINDS.includes(TABDEF[k].kind)) || S.tab; }
+}
+const rpCur = k => k === 'explorer' ? FILE_KINDS.includes(TABDEF[S.tab]?.kind) : S.tab === k;
+function agentWork(variant) {
+  const sec = S.rpFull ? '' : agentSection('agent', '', FA);
+  if (variant === 'C') {
+    const row = `${S.rpFull ? '' : `<div class="card" style="flex:1"${FA}>${agentSection('agent')}</div>`}${filePanelOn() && !S.rpFull ? gapGrip('rp') : ''}${filePanelOn() ? `<div class="card slide-r" style="${S.rpFull ? 'flex:1' : ''}">${filePanel('C')}</div>` : ''}`;
+    return `<div class="agent-work cardy"><div class="row">${row}</div></div>`;
+  }
+  return `<div class="agent-work"><div class="row">${sec}${filePanelOn() ? filePanel(variant, 'slide-r') : ''}</div></div>`;
+}
+const agentSettingsPage = () => `<section class="agent-set main-in"><div class="agent-set-inner">${settingsPage()}</div></section>`;
+const agentSettings = () => `<section class="agent-set main-in"><div class="agent-set-inner">${settingsNav('agent')}${settingsPage()}</div></section>`;
+function miniAside(variant) {
+  return `<nav class="mini-aside ${variant === 'C' ? 'white' : ''}" aria-label="对话列表（已收起）">
+    <button type="button" class="ri" data-act="newchat" title="New Chat">${I.edit(16)}</button>
+    <button type="button" class="ri" data-act="customise" title="Customise">${I.sliders(16)}</button>
+    <button type="button" class="ri" data-act="toggle" data-v="left" title="Recent Task">${I.list(16)}</button>
+    <button type="button" class="ri end" data-act="toggle" data-v="left" title="展开侧栏">${I.pLeft(16, false)}</button>
+  </nav>`;
+}
+function quickBar() {
+  if (S.rpQuick === 'off') return '';
+  const items = [['explorer', 'Workspace'], ['mr', 'Merge Request'], ['deploy', 'Release Center'], ['tracker', 'Execution Tracker']];
+  if (S.rpQuick === 'mini') {
+    return `<div class="rmini">${items.map(([k, l]) => `<button type="button" class="ibtn" data-act="nav" data-v="${k}" title="${l}">${RAIL[k]}</button>`).join('')}<button type="button" class="ibtn" data-act="rquick" data-v="list" title="展开快捷栏">${I.back(14)}</button></div>`;
+  }
+  const files = [['wfyml', 'order_metrics.workflow.yml'], ['y1', 'order_metrics.yml']];
+  return `<div class="rquick"><h6>Files</h6>${files.map(([k, l]) => `<button type="button" class="q" data-act="openfile" data-v="${k}">${I.file(14)}${l}</button>`).join('')}
+    <h6>on order_mart</h6>${items.map(([k, l]) => `<button type="button" class="q" data-act="nav" data-v="${k}">${RAIL[k]}${l}</button>`).join('')}
+    <button type="button" class="ibtn fold" data-act="rquick" data-v="mini" title="收起快捷栏">${I.chevR(14)}</button></div>`;
+}
+
+function treeNode(key, depth, label, opts = {}) {
+  const { folder, icon, sel, act } = opts;
+  const pad = 10 + depth * 16;
+  const ex = folder ? `<span class="ex">${S.open[key] ? I.chev(10) : I.chevR(10)}</span>` : '<span class="bul"></span>';
+  const a = folder ? `data-act="fold" data-v="${key}"` : `data-act="${act || 'openfile'}" data-v="${key}"`;
+  return `<button type="button" class="tnode ${S.sel === key ? 'sel' : ''}" style="padding-left:${pad}px" ${a}>${ex}${icon || ''}<span>${label}</span></button>`;
+}
+function treeBody(compact) {
+  const o = S.open;
+  const wfic = `<span style="color:#2f6bff">${I.wf(14)}</span>`;
+  const fic = I.folder(14);
+  const resic = `<span style="color:#52c41a">${I.cube(14)}</span>`;
+  let h = `<div class="tsec">${I.cube(15)}<span>order-analyses</span><span class="badge">Project</span><span class="acts">${compact ? I.refresh(14) : I.plus(15)}${I.copy(14)}</span></div>`;
+  h += treeNode('shared', 1, 'shared-assets', { folder: true, icon: fic });
+  h += treeNode('metrics', 1, 'order_metrics', { folder: true, icon: wfic });
+  if (o.metrics) {
+    h += treeNode('wfyml', 2, 'order_metrics.workflow.yml', { icon: '<span class="yml">!</span>' });
+    h += treeNode('src', 2, 'src', { folder: true, icon: fic });
+    h += treeNode('res', 2, 'resources', { folder: true, icon: resic });
+    if (o.res) ['y1', 'y2', 'y3'].forEach(k => { h += treeNode(k, 3, 'order_metrics.yml', { icon: '<span class="yml">!</span>' }); });
+  }
+  h += treeNode('daily', 1, 'daily_revenue_report', { folder: true, icon: wfic });
+  h += treeNode('refresh', 1, 'refresh_dimension_catalog', { folder: true, icon: wfic });
+  h += `<div class="tree-split"><div class="tsec">${I.folder(15)}<span>Personal Space</span><span class="acts">${I.plus(15)}${I.copy(14)}</span></div>`;
+  h += treeNode('km', 1, 'My Knowledge Book', { folder: true, icon: `<span style="color:#7b61ff">${I.knowledge(14)}</span>` });
+  h += treeNode('tmp', 1, 'Temp Query', { folder: true, icon: fic });
+  h += '</div>';
+  return h;
+}
+function branchRow() {
+  return `<div class="branch-row"><div class="branch">${I.branch(14)}<span>branchname</span><span class="chev">${I.chev(12)}</span></div><div class="bsync"><span>${I.sync(14)}<i class="dot"></i></span><span>${I.commit(14)}</span></div></div>`;
+}
+function tree(title, cls = '', style = '') {
+  const pin = isC() ? `<button type="button" class="pin ${S.treePinned ? 'on' : ''}" data-act="pin" aria-pressed="${S.treePinned}" aria-label="${S.treePinned ? '取消固定资源树' : '固定资源树'}" title="${S.treePinned ? '取消固定：资源树可以被自动收起' : '固定：资源树一直在'}">${I.pin(14, S.treePinned)}</button>` : '';
+  const t = title ? `<div class="tree-title"><span>${title}</span>${pin}${sc() === 'B' ? `<button type="button" class="ibtn" data-act="toggle" data-v="left" title="收起资源树">${I.pLeft(16, true)}</button>` : ''}</div>` : '';
+  return `<aside class="tree ${cls}" style="${style}" data-leftpanel aria-label="资源树"><div class="resizer r" data-resize="tree" title="拖拽调整宽度"></div>${t}${branchRow()}<div class="tree-scroll">${treeBody(false)}</div></aside>`;
+}
+
+function settingsNav(where, cls = '', style = '') {
+  const q = S.setQuery.trim().toLowerCase();
+  const groups = SET_GROUPS.map(([g, sub, items]) => [g, sub, items.filter(([, l]) => !q || l.toLowerCase().includes(q))]).filter(g => g[2].length);
+  const head = where === 'agent' || where === 'tab' ? '' : `<div class="setnav-head">${where === 'agentB' ? 'Customise' : 'Settings'}</div>`;
+  const body = groups.length ? groups.map(([g, sub, items]) => `<div class="setgrp">${I.chev(11)}${g}${sub ? ` <em>· ${sub}</em>` : ''}</div>${items.map(([k, l, ic]) => `<button type="button" class="setitem ${S.setPage === k ? 'cur' : ''}" data-act="setpage" data-v="${k}">${I[ic](15)}${l}</button>`).join('')}`).join('')
+    : `<div class="setempty">No settings match “${esc(S.setQuery)}”.</div>`;
+  const grip = where === 'ide' ? '<div class="resizer r" data-resize="tree" title="拖拽调整宽度"></div>' : '';
+  return `<nav class="setnav ${cls}" style="${style}" ${where === 'ide' ? 'data-leftpanel' : ''} aria-label="Settings 分类">${grip}${head}<label class="setsearch">${I.search(14)}<input id="setq-${where}" placeholder="Search settings..." value="${esc(S.setQuery)}" aria-label="搜索设置"></label><div class="setnav-scroll">${body}</div></nav>`;
+}
+function sidePanel(title, cls = '', style = '') {
+  if (S.leftView === 'settings' && !isC() && !treeStays()) return settingsNav('ide', cls, style);
+  return tree(title, cls, style);
+}
+const scopeChip = sc2 => `<span class="chip-s">${sc2 === 'Project' ? I.cube(11) : I.user(11)}${sc2}</span>`;
+function settingsPage() {
+  const k = S.setPage;
+  const title = SET_LABEL[k];
+  if (AI_PAGES[k]) {
+    const pg = AI_PAGES[k];
+    const rows = pg.items.map(it => {
+      const ctl = it.id ? `<button type="button" class="switch" role="switch" aria-checked="${!!S.sw[it.id]}" aria-label="启用 ${it.name}" data-act="sw" data-v="${it.id}" ${it.locked ? 'disabled title="Managed by your project administrator"' : ''}></button>` : '';
+      const more = it.more ? `<button type="button" class="ibtn" aria-label="更多操作">${I.more(16)}</button>` : '';
+      return `<div class="sitem"><div class="main"><div class="ttl">${it.name}${scopeChip(it.scope)}${it.applies ? `<span class="chip-s">${it.applies}</span>` : ''}${it.status ? `<span class="chip-s ${it.status[0]}">${it.status[1]}</span>` : ''}${it.locked ? `<span class="chip-s">${I.lock(10)} Managed</span>` : ''}</div><div class="desc" title="${esc(it.desc)}">${esc(it.desc)}</div>${it.proj ? `<div class="meta">order_mart (Current) <span style="color:var(--ink-4)">·</span> Project name</div>` : ''}</div>${it.retry ? '<button type="button" class="btn">Retry</button>' : ''}${more}${ctl}</div>`;
+    }).join('');
+    const hub = k === 'skills' ? `<button type="button" class="btn">${I.apps(14)} Browse Capability Hub</button>` : '';
+    return `<div class="setpage"><div class="setpage-inner"><div class="sp-head"><div><h2>${title}</h2><p>${pg.desc}</p></div><div class="acts">${hub}<button type="button" class="btn dark">Create ${I.chev(12)}</button></div></div>
+      <div class="sp-search">${I.search(14)}${pg.search}</div><div class="slist">${rows}</div></div></div>`;
+  }
+  const pg = FORM_PAGES[k];
+  const ctl = (type, val) => type === 'sw' ? `<button type="button" class="switch" role="switch" aria-checked="${!!S.sw[val]}" data-act="sw" data-v="${val}" data-form="1"></button>`
+    : type === 'off' ? `<span class="select" disabled>Unavailable ${I.chev(12)}</span>` : `<button type="button" class="select" data-act="dirty">${val}${I.chev(12)}</button>`;
+  const secs = pg.sections.map(([h, rows]) => `<div class="sform"><h4>${h}</h4>${rows.map(([l, d, t, v]) => `<div class="srow"><div class="l"><b>${l}</b><span>${d}</span></div>${ctl(t, v)}</div>`).join('')}</div>`).join('');
+  return `<div class="setpage"><div class="setpage-inner" style="max-width:820px"><div class="sp-head"><div><h2>${title}</h2><p>${pg.desc}</p></div></div>
+    ${pg.banner ? `<div class="banner">${pg.banner}</div>` : ''}<div class="scope-note">${I.user(13)} Personal · applies to all your workspaces</div>${secs}
+    <div class="sform-foot">${S.setSaved ? `${I.check(13)} Saved` : ''}<button type="button" class="btn dark" data-act="savesettings" ${S.setDirty ? '' : 'disabled'}>Save changes</button></div></div></div>`;
+}
+const PROJECT_SECTIONS = [
+  ['General Settings', [
+    ['Enforce Registration of GSheet Outputs', 'Workflows that write to Google Sheets must register the output.', 'sw', 'psGsheet'],
+    ['Dev Workflow/Task Expiry Limit', 'Dev workflows and tasks are cleaned up after this period.', 'sel', '30 days'],
+    ['Force Enabling Spark Autotune', 'Members cannot turn Autotune off for Spark tasks.', 'sw', 'psAutotune'],
+    ['Force Enabling Spark Native Engine', 'Run Spark tasks on the native engine by default.', 'sw', 'psNative']]],
+  ['Default Spark Settings', [
+    ['Default Spark Settings', 'Resources applied to new Spark tasks.', 'sel', 'Medium · 4 executors × 8 GB']]],
+  ['Default Execution Settings', [
+    ['Auto Retry', 'Retry failed tasks automatically.', 'sw', 'psRetry'],
+    ['Retry Attempt', 'Maximum retries per run.', 'sel', '3'],
+    ['Retry Interval', 'Wait between retries.', 'sel', '5 min']]],
+  ['Default Alarm and Time Out Settings', [
+    ['Input Dependency (A-B) — Send Alarm', 'Alarm when upstream data is late by.', 'sel', '2 h'],
+    ['Input Dependency (A-B) — Kill task', 'Stop waiting for upstream data after.', 'sel', '6 h'],
+    ['Task Execution (C-D) — Send Alarm', 'Alarm when execution runs longer than.', 'sel', '1 h'],
+    ['Task Execution (C-D) — Kill task', 'Kill execution after.', 'sel', '4 h'],
+    ['Task Total Duration (A-D) — Send Alarm', 'Alarm when the whole run exceeds.', 'sel', '3 h'],
+    ['Task Total Duration (A-D) — Kill task', 'Kill the whole run after.', 'sel', '8 h']]],
+];
+function projectSettingsPage() {
+  const ctl = (type, val) => type === 'sw'
+    ? `<button type="button" class="switch" role="switch" aria-checked="${!!S.sw[val]}" data-act="sw" data-v="${val}" data-form="p"></button>`
+    : `<button type="button" class="select" data-act="pdirty">${val}${I.chev(12)}</button>`;
+  const secs = PROJECT_SECTIONS.map(([h, rows]) => `<div class="sform"><h4>${h}</h4>${rows.map(([l, d, t, v]) => `<div class="srow"><div class="l"><b>${l}</b><span>${d}</span></div>${ctl(t, v)}</div>`).join('')}</div>`).join('');
+  return `<div class="setpage"><div class="setpage-inner" style="max-width:820px"><div class="sp-head"><div><h2>Project Settings<span class="proj-tag">${I.cube(12)} order_mart</span></h2><p>Defaults every member of this project inherits. Project values win over personal ones.</p></div></div>
+    <div class="banner role">${I.lock(13)}<span>Changes affect all members of order_mart and are recorded in the project audit log. Only Project Admin and Project Ops can edit.</span></div>
+    <div style="height:16px"></div>${secs}
+    <div class="sform-foot">${S.pSaved ? `${I.check(13)} Saved` : ''}<button type="button" class="btn dark" data-act="psave" ${S.pDirty ? '' : 'disabled'}>Save changes</button></div></div></div>`;
+}
+const projBtn = cur => `<button type="button" class="ibtn ${cur === 'projset' ? 'cur-i' : ''}" data-act="projset" title="Project Settings · order_mart" aria-label="Project Settings">${I.cog(15)}</button>`;
+const fpTab = () => S.tab;
+
+function editorBody(compact, key = S.tab) {
+  const def = TABDEF[key];
+  if (!def) return '<div class="placeholder"><div><h3>No file open</h3><p>Open a file from the workspace tree.</p></div></div>';
+  if (def.kind === 'mr') return mrPage();
+  if (def.kind === 'settings') return (treeStays() || isC()) && !compact ? `<section class="agent-set"><div class="agent-set-inner">${settingsNav('tab')}${settingsPage()}</div></section>` : settingsPage();
+  if (def.kind === 'projset') return projectSettingsPage();
+  if (def.kind === 'page') return `<div class="placeholder"><div><h3>${def.title}</h3><p>此页面不在本次框架 Demo 范围内，仅用于演示导航切换。</p></div></div>`;
+  const toolbar = `<div class="ebar"><span class="b">SG ${I.sync(12)}</span><span class="sq">${I.refresh(13)}</span><span class="div"></span><span class="b">Run ${I.chev(11)}</span><span class="sq">${I.pause(14)}</span><span class="div"></span><span class="sq">${I.copy(13)}</span><span class="sq">${I.check(13)}</span><span class="div"></span><span class="b submit">Submit ${I.chev(11)}</span>${compact ? '' : '<span class="saved">Auto saved at 2026/10/10 20:00:00 (UTC+8)</span>'}</div>`;
+  let work;
+  if (def.kind === 'wf') {
+    const x = compact ? '28px' : '42%';
+    work = `<div class="ework">${compact ? '' : `<div class="palette"><h6>Drag to Create Task ${I.list(13)}</h6>${PALETTE.map(([n, c]) => `<div class="it"><span class="ic" style="background:${c}22;box-shadow:inset 0 0 0 1.5px ${c}"></span>${n}</div>`).join('')}</div>`}
+      <div class="canvas"><div class="wnode" style="left:${x};top:42%"><span class="ic"></span>prepare_revenue</div><div class="wedge" style="left:calc(${x} + 150px);top:calc(42% + 16px);width:44px"></div><div class="wnode" style="left:calc(${x} + 196px);top:42%"><span class="ic"></span>prepare_revenue</div>
+      <div class="minimap"><i style="left:6px;top:6px;width:110px;height:60px"></i><s style="left:14px;top:12px"></s><s style="left:62px;top:12px"></s><s style="left:20px;top:40px;background:#eee;border-color:#ddd"></s><s style="left:52px;top:40px;background:#eee;border-color:#ddd"></s></div></div></div>`;
+  } else {
+    const lines = def.kind === 'sql' ? SQL : YML;
+    work = `<div class="code">${lines.map((l, i) => `<div class="ln ${i === 0 ? 'hl' : ''}"><span class="n">${i + 1}</span><span>${l[0] || '&nbsp;'}</span></div>`).join('')}</div>`;
+  }
+  const bottom = S.bottom && !compact ? `<div class="bottom"><div class="btabs"><span class="cur">Execution Log</span><span>Running Log</span><span>Results</span></div><div class="log">1&nbsp;2026-10-10 10:00:21(UTC+8)INFOStart syntax and table access checking<br>2&nbsp;2026-10-10 10:00:21(UTC+8)INFOSyntax and table access checking successfully<br>3&nbsp;2026-10-10 10:00:21(UTC+8)INFORunning...</div></div>` : '';
+  return `<div style="flex:1;display:flex;flex-direction:column;min-height:0">${def.kind === 'wf' ? toolbar : ''}${work}</div>${bottom}`;
+}
+function mrPage() {
+  const row = (to) => `<div class="mr-item"><div><b>feat(order_metrics): tighten quality gate thresholds</b><div class="sub">Merge <code>feature/quality-gate</code> into <code>${to}</code></div></div><div class="meta">Created at <strong>Oct 9, 11:36 AM</strong> by <i class="mini-av"></i><strong>mark.chen</strong><span style="color:var(--line-2)">|</span>Updated at <strong>Oct 9, 11:36 AM</strong>${I.comment(14)} 0</div></div>`;
+  return `<div class="mr"><div class="mr-head"><h2>Merge Requests</h2><span class="btn-dark">${I.plus(14)} New Merge Request</span></div>
+  <div class="mr-tabs"><span class="cur">Open <em>3</em></span><span>Merged <em>5</em></span><span>Closed <em>0</em></span></div>
+  <div class="mr-filters"><span class="box" style="width:220px;color:var(--ink-4)">Search merge request name<span style="margin-left:auto;color:var(--ink)">${I.search(14)}</span></span><span class="box">Creator ${I.chev(12)}</span><span class="box">Source branch ${I.chev(12)}</span><span class="box">Target branch ${I.chev(12)}</span><span class="box grow">Created date ${I.chev(12)}</span><span class="box">${I.sort(14)}</span><span class="box">${I.refresh(14)}</span></div>
+  <div class="mr-list">${row('main')}${row('main')}${row('feature/mr-demo')}</div></div>`;
+}
+function tabStrip(cur = S.tab, skip = '') {
+  return S.tabs.filter(k => k !== skip).map(k => `<div class="etab ${cur === k ? 'cur' : ''}"><button type="button" data-act="tab" data-v="${k}" style="display:flex;align-items:center;gap:6px">${tabIcon(k)}${TABDEF[k].title}</button><button type="button" class="x" data-act="close" data-v="${k}" aria-label="关闭 ${TABDEF[k].title}">${I.x(11)}</button></div>`).join('');
+}
+function crumbPath(key = S.tab) {
+  const def = TABDEF[key];
+  if (!def) return '';
+  if (def.kind === 'wf') return 'order-analytics / order_metrics / <b>order_metrics.workflow.yml</b>';
+  if (def.kind === 'yml') return 'order-analytics / order_metrics / resources / <b>order_metrics.yml</b>';
+  if (def.kind === 'sql') return 'Personal Space / Temp Query / <b>sql_query_1.sql</b>';
+  if (def.kind === 'projset') return 'order_mart / <b>Project Settings</b>';
+  return `<b>${def.title}</b>`;
+}
+function editor(attr = '') {
+  return `<section class="editor main-in" ${attr}><div class="etabs">${tabStrip()}<div class="tools"><button type="button" class="ibtn">${I.newfile(15)}</button><button type="button" class="ibtn">${I.search(15)}</button><button type="button" class="ibtn">${I.split(15)}</button>${projBtn(S.tab)}<button type="button" class="ibtn">${I.more(15)}</button></div></div>${editorBody()}</section>`;
+}
+function tabIcon(k) {
+  const kind = TABDEF[k].kind;
+  if (kind === 'sql') return '<span style="color:#e8684a;font-family:var(--mono);font-size:10px;border:1px solid #e8684a;border-radius:3px;padding:0 2px;line-height:12px">Sp</span>';
+  if (kind === 'wf') return `<span style="color:#2f6bff">${I.wf(14)}</span>`;
+  if (kind === 'yml') return '<span class="yml">!</span>';
+  if (kind === 'mr') return RAIL.mr;
+  if (kind === 'projset') return I.cog(14);
+  return RAIL[k] || '';
+}
+
+/* chat */
+function composer(where, wide) {
+  const draft = chat().draft;
+  return `<form class="composer" data-form="${where}"><textarea id="ta-${where}" rows="2" placeholder="Ask Diana, @ for context, / for commands" aria-label="给 Agent 发消息">${esc(draft)}</textarea>
+    <div class="bar"><span class="mode">${I.atom(12)} Agent ${I.chev(10)}</span>${I.plus(14)}${I.at(14)}<span style="font-family:var(--mono)">/</span><span class="auto">Auto ${I.chev(10)}</span><span class="ring"></span><button type="submit" class="send ${draft.trim() ? 'ready' : ''}" aria-label="发送">${I.arrowUp(13)}</button></div></form>`;
+}
+const sugs = where => `<div class="sugs">${['Explore and understand code', 'Review code and suggest changes', 'Fix issues and failures'].map(t => `<button type="button" data-act="suggest" data-where="${where}" data-v="${t}"><span class="o"></span>${t}</button>`).join('')}</div>`;
+function thread(msgs, wide) {
+  return `<div class="thread ${wide ? 'wide' : ''}" id="thread">${msgs.map(m => m.role === 'u' ? `<div class="mrow-u"><div class="msg-u">${esc(m.text)}</div></div>` : m.typing ? '<div class="msg-a"><span class="typing"><i></i><i></i><i></i></span></div>' : `<div class="msg-a"><span class="think">Thought for 3s</span><div class="steps"><div><span class="ok">${I.check(13)}</span>Read order_metrics.workflow.yml</div><div><span class="ok">${I.check(13)}</span>Checked 2 tasks and 1 dependency</div></div><div>${m.text}</div><button type="button" class="fchip" data-act="openfile" data-v="wfyml">${I.file(13)} order_metrics.workflow.yml</button></div>`).join('')}</div>`;
+}
+function agentSection(where, cls = '', attr = '') {
+  const wide = where === 'agent';
+  const fp = wide && filePanelOn();
+  let body;
+  if (chat().msgs.length) body = `${thread(chat().msgs, wide && !fp)}<div class="dock ${wide && !fp ? 'wide' : ''}" style="${fp ? 'padding:0 24px 20px' : ''}">${composer(where)}</div>`;
+  else if (wide) body = `<div class="chat-home ${fp ? '' : 'wide'}" style="${fp ? 'padding:0 40px 80px' : ''}"><h2 class="hello">Build in <span>Dev Agent</span></h2><div class="ctx-row"><span class="c">${I.folder(14)} order-analyses ${I.chev(12)}</span><span class="c">${I.branch(14)} main <span class="lock">${I.lock(11)}</span>${I.chev(12)}</span></div>${composer(where)}${sugs(where)}</div>`;
+  else body = `<div class="chat-home panel-narrow"><h2 class="hello">Build in <span>Dev Agent</span></h2>${composer(where)}${sugs(where)}</div>`;
+  const tabs = S.chats.map(c => `<div class="ctab ${c.id === S.chatId ? 'cur' : ''}"><button type="button" data-act="chat" data-v="${c.id}" title="${esc(c.title)}">${esc(c.title)}</button>${S.chats.length > 1 ? `<button type="button" class="x" data-act="closechat" data-v="${c.id}" aria-label="关闭 ${esc(c.title)}">${I.x(10)}</button>` : ''}</div>`).join('');
+  const head = `<div class="ap-head"><div class="ctabs" id="ctabs">${tabs}</div><button type="button" class="ibtn" data-act="addchat" title="新对话">${I.plus(16)}</button><button type="button" class="ibtn" title="历史">${I.history(16)}</button><button type="button" class="ibtn" title="更多">${I.more(16)}</button></div>`;
+  return `<section class="agent-sec ${wide ? 'wide' : 'narrow'} main-in ${cls}" ${attr} aria-label="Dev Agent">${wide ? (fp ? '' : quickBar()) : head}<div class="chat">${body}</div></section>`;
+}
+
+function agentAside(variant, cls = '') {
+  const cus = variant !== 'B';
+  const user = variant === 'C' || variant === 'D';
+  const foot = `<div class="afoot"><span class="nm">${user ? '<span class="avatar"></span>mark.chen' : ''}</span>${user ? `<button type="button" class="ibtn" data-act="customise" title="Settings">${I.cog(15)}</button>` : ''}<button type="button" class="ibtn" data-act="toggle" data-v="left" title="收起侧栏">${I.pLeft(16, true)}</button></div>`;
+  const home = S.agentView !== 'custom' && !chat().task && !chat().msgs.length;
+  const mine = S.chats.filter(c => c.msgs.length && !c.task);
+  if (variant === 'B' && S.agentView === 'custom') return `<aside class="aside white ${cls}" aria-label="Settings 分类">${settingsNav('agentB')}${foot}</aside>`;
+  return `<aside class="aside ${variant === 'B' || variant === 'C' ? 'white' : ''} ${cls}" aria-label="对话列表">
+    <button type="button" class="nav ${home ? 'cur' : ''}" data-act="newchat">${I.edit(16)}New Chat</button>
+    ${cus ? `<button type="button" class="nav ${S.agentView === 'custom' ? 'cur' : ''}" data-act="customise">${I.sliders(16)}Customise</button>` : ''}
+    <div class="lbl">Recent Task</div>
+    ${mine.map(c => `<button type="button" class="nav ${S.agentView !== 'custom' && c.id === S.chatId ? 'cur' : ''}" data-act="chat" data-v="${c.id}">${esc(c.title)}</button>`).join('')}
+    ${TASKS.map(t => `<button type="button" class="nav ${S.agentView !== 'custom' && chat().task === t.id ? 'cur' : ''}" data-act="task" data-v="${t.id}">${t.title}</button>`).join('')}
+    ${foot}
+  </aside>`;
+}
+function filePanel(variant, cls = '', attr = '') {
+  const icons = `<div class="fp-icons">${[['explorer', 'Workspace'], ['mr', 'Merge Request'], ['deploy', 'Release Center']].map(([k, t]) => `<button type="button" class="ibtn ${rpCur(k) ? 'cur-i' : ''}" data-act="nav" data-v="${k}" title="${t}">${RAIL[k]}</button>`).join('')}</div><span class="fp-sep"></span>`;
+  const head = `<div class="fp-tabs ${variant === 'D' ? 'flat' : ''}">${icons}<div class="fp-strip">${tabStrip(fpTab())}</div><div class="tools"><button type="button" class="ibtn">${I.plus(16)}</button>${projBtn(fpTab())}<button type="button" class="ibtn" data-act="rpfull" title="${S.rpFull ? '退出全屏' : '全屏（最大宽度）'}">${S.rpFull ? I.minimize(15) : I.maximize(15)}</button><button type="button" class="ibtn" data-act="rpclose" title="关闭面板">${I.x(13)}</button></div></div>`;
+  const crumb = `<div class="fp-crumb"><span class="path">${crumbPath(fpTab())}</span><span class="tools"><button type="button" class="ibtn">${I.search(15)}</button><button type="button" class="ibtn">${I.list(15)}</button><button type="button" class="ibtn">${I.more(15)}</button></span></div>`;
+  const ft = `<div class="fp-tree"><div class="resizer l" data-resize="fptree" title="拖拽调整宽度"></div><div class="branch-row" style="margin:2px 8px 6px"><div class="branch" style="height:28px;font-size:12px">${I.branch(13)}<span>branchname</span><span class="chev">${I.chev(11)}</span></div></div>${treeBody(true)}</div>`;
+  return `<aside class="fpanel ${S.rpFull ? 'full' : ''} ${cls}" ${attr} aria-label="右侧面板">${S.rpFull ? '' : '<div class="resizer l" data-resize="rp" title="拖拽调整宽度"></div>'}${head}${crumb}<div class="fp-body"><div class="fp-main">${editorBody(true, fpTab())}</div>${!TABDEF[fpTab()] || FILE_KINDS.includes(TABDEF[fpTab()].kind) ? (S.fpTreeOpen ? ft : edgeGrip('fptree')) : ''}</div></aside>`;
+}
+
+/* ---------------- scheme layouts ---------------- */
+function topbarA() {
+  const a = isAgent();
+  return `<header class="topbar ${a ? 'a-agent' : ''}"><div class="brand">${a ? LOGO_CUBE(28, true) : LOGO_NAVY(32)}<span>Data Studio</span></div><div style="padding-left:16px">${seg('IDE')}</div>
+    <div class="vsep" style="margin-left:16px"></div><button type="button" class="proj2"><span class="t"><small>DE e-commerce</small><b>order_mart</b></span>${I.chev(14)}</button><div class="vsep"></div>${searchBox()}
+    <div class="tb-right">${layoutBtns('LBR')}<div class="vsep" style="margin:0 8px"></div><span class="avatar"></span></div></header>`;
+}
+function topbarCD() {
+  const a = isAgent();
+  return `<header class="topbar"><div class="brand" style="font-size:16px">${LOGO_CUBE(26, a)}<span>Data Studio</span></div><div style="padding-left:14px;display:flex;gap:10px;align-items:center">${seg('Studio')}${projPill()}</div>
+    <div class="vsep" style="margin-left:12px"></div>${searchBox()}<div class="tb-right">${layoutBtns(a || treeStays() ? 'LBR' : 'BR')}</div></header>`;
+}
+
+/* Only the Agent section carries over between modes; editor and file panel just enter normally. */
+const FA = ' data-flip="agent"', FE = '';
+function renderA() {
+  const top = topbarA();
+  if (isAgent()) {
+    return `<div class="app">${top}<div class="row" style="flex:1">${S.agentLeft ? agentAside('A', 'a-wide slide-l') : miniAside('A')}${S.agentView === 'custom' ? agentSettings() : agentWork('A')}</div></div>`;
+  }
+  return `<div class="app">${top}<div class="row" style="flex:1">${railIDE()}${showLeft() ? sidePanel('', 'slide-l') : edgeGrip('tree')}${editor(FE)}${S.right ? agentSection('ide', 'slide-r', FA) : ''}</div></div>`;
+}
+function renderB() {
+  const a = isAgent();
+  const rail = a ? railAgentB('b-rail') : railIDE('b-rail', true);
+  const top = `<div class="b-top"><div class="b-name">${seg('IDE')}${projPill()}</div>${searchBox()}<div class="tb-right">${layoutBtns('LBR')}</div></div>`;
+  const body = a
+    ? `${S.agentLeft || S.agentView === 'custom' ? agentAside('B', 'slide-l') : ''}${S.agentView === 'custom' ? agentSettingsPage() : agentWork('B')}`
+    : `${showLeft() ? sidePanel('Studio Workspace', 'slide-l') : edgeGrip('tree')}${editor()}${S.right ? agentSection('ide', 'slide-r', FA) : ''}`;
+  return `<div class="app b-app"><div class="b-col"><div class="logo-cell">${LOGO_CUBE(26, a)}</div>${rail}</div><div class="b-sheet ${a ? 'agent' : ''}">${top}<div class="row" style="flex:1">${body}</div></div></div>`;
+}
+function renderC() {
+  const a = isAgent();
+  if (a) {
+    return `<div class="app gray">${topbarCD()}<div class="cards c-agent">${S.agentLeft ? `<div class="card slide-l">${agentAside('C')}</div>` : `<div class="card">${miniAside('C')}</div>`}${S.agentView === 'custom' ? `<div class="card" style="flex:1">${agentSettings()}</div>` : agentWork('C')}</div></div>`;
+  }
+  const first = `<div class="card">${railIDE('light', true)}${showLeft() ? sidePanel('Workspace', 'slide-l') : edgeGrip('tree')}</div>`;
+  return `<div class="app gray">${topbarCD()}<div class="cards c-ide">${first}${showLeft() ? gapGrip('tree') : ''}<div class="card" style="flex:1"${FE}>${editor()}</div>${S.right ? `<div class="card slide-r"${FA}>${agentSection('ide')}</div>` : ''}</div></div>`;
+}
+function renderD() {
+  const a = isAgent();
+  if (a) {
+    return `<div class="app gray">${topbarCD()}<div class="cards" style="padding:0 4px"><div class="card d-top" style="flex:1">${S.agentLeft ? agentAside('D', 'white slide-l') : miniAside('C')}${S.agentView === 'custom' ? agentSettings() : agentWork('D')}</div></div></div>`;
+  }
+  return `<div class="app gray">${topbarCD()}<div class="cards d-ide">${railIDE('bare w40', true)}<div class="card" style="flex:1">${showLeft() ? sidePanel('', 'soft slide-l') : edgeGrip('tree')}${editor(FE)}</div>${S.right ? `<div class="card slide-r"${FA}>${agentSection('ide')}</div>` : ''}</div></div>`;
+}
+
+/* ---------------- render ---------------- */
+const stage = document.getElementById('stage');
+const wrap = document.getElementById('wrap');
+function renderPicker() {
+  document.getElementById('schemes').innerHTML = SCHEMES.map((s, i) => `<button type="button" class="scheme" data-scheme="${s.id}" aria-pressed="${S.scheme === s.id}"><span class="k"><kbd>${i + 1}</kbd>${s.name}<span class="tag">${s.tag}</span></span><p>${s.desc}</p></button>`).join('');
+}
+const FILE_KINDS = ['sql', 'wf', 'yml'];
+/* The left panel is opened only on purpose (Workspace / Settings rail icon, expand toggle).
+   Switching tabs never opens it; opening a page such as MR closes it. */
+const showLeft = () => S.left;
+const gapGrip = kind => `<div class="gap-grip"><div class="resizer g" data-resize="${kind}" title="拖拽调整宽度"></div></div>`;
+const edgeGrip = kind => `<div class="edge-grip"><div class="resizer c" data-resize="${kind}-open" title="拖出资源树"></div></div>`;
+/* Scheme D keeps the asset tree open until the user closes it (top-right toggle or dragging the edge).
+   Its rail always selects exactly one item: the one the user picked last. Clicking a menu selects it;
+   switching tabs selects the menu for that tab (a file tab selects Studio). Studio never changes the tab. */
+const treeStays = () => sc() === 'D';
+/* Scheme C: switching tabs never opens or closes the tree. Studio is selected while the tree is open and a page
+   entry while its tab is active, so both can be on. A pinned tree ignores automatic closing (rail pages, Customise
+   return) but can still be dragged closed. */
+const isC = () => sc() === 'C';
+const pinnedTree = () => isC() && S.treePinned;
+const navFor = key => { const kind = TABDEF[key]?.kind; return kind === 'settings' ? 'settings' : kind === 'mr' || kind === 'page' ? key : 'explorer'; };
+const railCur = k => treeStays()
+  ? S.nav === k
+  : isC() ? (k === 'explorer' ? S.left && S.leftView === 'tree' : S.tab === k)
+  : S.left ? (k === 'explorer' ? S.leftView === 'tree' : k === 'settings' && S.leftView === 'settings')
+  : (k !== 'explorer' && k !== 'settings' && S.tab === k);
+const treeW = () => S.treeW || (sc() === 'B' ? 334 : 300);
+const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function snapFlip() {
+  const m = {};
+  stage.querySelectorAll('[data-flip]').forEach(el => { m[el.dataset.flip] = el.getBoundingClientRect(); });
+  return m;
+}
+/* The same section moves from its old box to its new one: it slides over and opens up to its new size. */
+function playFlip(before) {
+  const k = stage.getBoundingClientRect().width / 1728 || 1;
+  stage.querySelectorAll('[data-flip]').forEach(el => {
+    const a = before[el.dataset.flip];
+    if (!a || !el.animate) return;
+    const b = el.getBoundingClientRect();
+    const dx = (a.left - b.left) / k, dy = (a.top - b.top) / k;
+    const cw = Math.max(0, (b.width - a.width) / k), ch = Math.max(0, (b.height - a.height) / k);
+    el.classList.add('flipping'); el.style.position = 'relative'; el.style.zIndex = '3';
+    const anim = el.animate([
+      { transform: `translate(${dx}px, ${dy}px)`, clipPath: `inset(0 ${cw}px ${ch}px 0 round 12px)` },
+      { transform: 'translate(0px, 0px)', clipPath: 'inset(0 0 0 0 round 12px)' },
+    ], { duration: 460, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    anim.onfinish = anim.oncancel = () => { el.style.zIndex = ''; el.style.position = ''; el.classList.remove('flipping'); };
+  });
+}
+/* IDE left panel opens / closes by animating its width, so the editor grows and shrinks with it */
+let lastView = '';
+function animateLeft(prevPanel, prevW) {
+  const view = S.mode + S.scheme, same = lastView === view;
+  lastView = view;
+  if (!same || isAgent() || S.dragW || reduceMotion()) return;
+  const now = stage.querySelector('[data-leftpanel]:not([data-ghost])');
+  const k = stage.getBoundingClientRect().width / 1728 || 1;
+  const timing = { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' };
+  if (now && !prevPanel) {
+    const w = now.getBoundingClientRect().width / k;
+    stage.firstElementChild.classList.remove('anim-l');
+    now.animate([{ width: '0px' }, { width: w + 'px' }], timing);
+  } else if (!now && prevPanel && prevW > 0) {
+    const grip = stage.querySelector('[data-resize="tree-open"]');
+    if (!grip) return;
+    const slot = grip.parentElement;
+    prevPanel.style.pointerEvents = 'none'; prevPanel.setAttribute('data-ghost', '');
+    prevPanel.classList.remove('slide-l');
+    slot.parentNode.insertBefore(prevPanel, slot);
+    const a = prevPanel.animate([{ width: prevW + 'px' }, { width: '0px' }], { ...timing, fill: 'forwards' });
+    a.onfinish = a.oncancel = () => prevPanel.remove();
+  }
+}
+function render() {
+  renderPicker();
+  const html = { A: renderA, B: renderB, C: renderC, D: renderD }[sc()]();
+  const before = S.anim === 'mode' && !reduceMotion() ? snapFlip() : null;
+  const prevPanel = stage.querySelector('[data-leftpanel]:not([data-ghost])');
+  const prevW = prevPanel ? prevPanel.getBoundingClientRect().width / (stage.getBoundingClientRect().width / 1728 || 1) : 0;
+  stage.innerHTML = html;
+  stage.firstElementChild.style.setProperty('--tree-w', (S.dragW && S.dragW.tree != null ? S.dragW.tree : treeW()) + 'px');
+  stage.firstElementChild.style.setProperty('--rp-w', (S.dragW && S.dragW.rp != null ? S.dragW.rp : S.rpW) + 'px');
+  stage.firstElementChild.style.setProperty('--fptree-w', (S.dragW && S.dragW.fptree != null ? S.dragW.fptree : S.fpTreeW) + 'px');
+  if (before) playFlip(before);
+  if (S.anim) { stage.firstElementChild.classList.add('anim-' + S.anim); S.anim = null; }
+  animateLeft(prevPanel, prevW);
+  const t = document.getElementById('thread'); if (t) t.scrollTop = t.scrollHeight;
+  const box = document.getElementById('ctabs'), ct = box && box.querySelector('.ctab.cur');
+  if (ct) { if (ct.offsetLeft < box.scrollLeft) box.scrollLeft = ct.offsetLeft; else if (ct.offsetLeft + ct.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = ct.offsetLeft + ct.offsetWidth - box.clientWidth; }
+}
+function fit() {
+  const w = wrap.clientWidth;
+  const k = w / 1728;
+  stage.style.transform = `scale(${k})`;
+  wrap.style.height = Math.round(1000 * k) + 'px';
+}
+new ResizeObserver(fit).observe(wrap);
+fit();
+
+/* ---------------- actions ---------------- */
+const REPLY = 'The workflow <b>order_metrics</b> runs <code>prepare_revenue</code> twice in sequence, so the second run overwrites the first. I suggest renaming the downstream task to <code>publish_revenue</code> and pointing it at <code>dws_revenue_daily</code>. Want me to make the change on a work branch?';
+function openTab(k) { if (!S.tabs.includes(k)) S.tabs.push(k); S.tab = k; }
+function send(where, text) {
+  text = (text || '').trim();
+  if (!text || S.busy) return;
+  const c = chat(), list = c.msgs;
+  if (!list.length && !c.task) c.title = text.length > 22 ? text.slice(0, 22) + '…' : text;
+  list.push({ role: 'u', text }, { role: 'a', typing: true });
+  chat().draft = ''; S.agentView = 'chat';
+  S.busy = true; S.anim = 'msg2'; render();
+  setTimeout(() => { list[list.length - 1] = { role: 'a', text: REPLY }; S.busy = false; S.anim = 'msg'; render(); }, 900);
+}
+
+document.addEventListener('click', e => {
+  const sch = e.target.closest('[data-scheme]');
+  if (sch) { if (S.scheme === sch.dataset.scheme) return; S.scheme = sch.dataset.scheme; S.anim = 'scheme'; try { localStorage.setItem('fw-scheme', S.scheme); } catch (er) {} render(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || !stage.contains(el)) return;
+  const v = el.dataset.v;
+  switch (el.dataset.act) {
+    case 'mode':
+      if (S.mode === v) return;
+      S.mode = v; S.anim = 'mode';
+      if (v === 'agent') {
+        S.agentView = S.tab === 'settings' && (treeStays() || isC() || (S.left && S.leftView === 'settings')) ? 'custom' : 'chat';
+        if (S.agentView === 'custom') S.filePanel = true;
+      } else {
+        if (chat().msgs.length) S.right = true;
+        if (S.agentView === 'custom' && (treeStays() || isC())) { openTab('settings'); S.nav = 'settings'; if (isC() && !pinnedTree()) S.left = false; }
+        else if (S.agentView === 'custom') { openTab('settings'); S.nav = 'settings'; S.leftView = 'settings'; S.left = true; }
+        else if (S.leftView === 'settings') S.leftView = 'tree';
+      }
+      break;
+    case 'toggle':
+      /* Agent: the right button shows / hides the shortcut bar; with the panel open it closes the panel */
+      if (v === 'right' && isAgent()) { if (S.filePanel) { S.filePanel = false; S.rpFull = false; S.rpQuick = 'off'; } else { S.rpQuick = S.rpQuick === 'off' ? 'list' : 'off'; S.anim = 'quick'; } break; }
+      else if (v === 'bottom' && isAgent()) return;
+      else if (v === 'left' && isAgent()) S.agentLeft = !S.agentLeft;
+      else if (v === 'left') { S.left = !S.left; if (S.left && S.leftView === 'settings' && (S.tab !== 'settings' || treeStays())) S.leftView = 'tree'; }
+      else S[v] = !S[v];
+      if (isAgent() ? (v === 'right' ? S.filePanel : S.agentLeft) : S[v]) S.anim = { left: 'l', right: 'r', bottom: 'b' }[v];
+      break;
+    case 'nav':
+      if (v === 'explorer' && isAgent()) {
+        S.nav = 'explorer'; S.filePanel = true; S.fpTreeOpen = true;
+        if (!FILE_KINDS.includes(TABDEF[S.tab]?.kind)) S.tab = [...S.tabs].reverse().find(k => FILE_KINDS.includes(TABDEF[k].kind)) || null;
+      } else if (v === 'explorer' && treeStays()) {
+        /* we can't know which file the user wants, so Studio leaves the tab alone and just brings the tree back */
+        S.nav = 'explorer'; S.leftView = 'tree';
+        if (!S.left) { S.left = true; S.anim = 'l'; }
+      } else if (v === 'explorer') {
+        S.nav = 'explorer';
+        if (S.left && S.leftView === 'tree') { if (!pinnedTree()) S.left = false; } else { S.leftView = 'tree'; S.left = true; S.anim = 'l'; }
+      } else if (v === 'settings' && !isAgent() && (treeStays() || isC())) {
+        /* C/D: Settings is a tab with its categories inside; in C it behaves like the other rail pages */
+        S.nav = 'settings'; openTab('settings'); S.leftView = 'tree';
+        if (isC() && !pinnedTree() && S.tab === 'settings') S.left = false;
+      } else if (v === 'settings' && !isAgent()) {
+        S.nav = 'settings'; openTab('settings');
+        if (S.left && S.leftView === 'settings') S.left = false; else { S.leftView = 'settings'; S.left = true; S.anim = 'l'; }
+      } else { S.nav = v; openTab(v); if (isAgent()) S.filePanel = true; else if (!treeStays() && !pinnedTree()) S.left = false; }
+      break;
+    case 'tab': {
+      if (S.tab !== v) S.anim = 'tab';
+      const kind = TABDEF[v].kind;
+      if (isAgent()) {
+        if (kind === 'settings') { S.nav = 'settings'; S.agentView = 'custom'; S.agentLeft = true; }
+        else { if (S.agentView === 'custom') S.agentView = 'chat'; S.nav = kind === 'mr' || kind === 'page' ? v : 'explorer'; }
+      } else {
+        /* tab switches never open the left panel; an open panel follows along */
+        S.nav = kind === 'settings' ? 'settings' : kind === 'mr' || kind === 'page' ? v : 'explorer';
+        if (S.left) {
+          if (kind === 'settings') { if (!treeStays() && !isC()) S.leftView = 'settings'; }
+          else if (kind === 'mr' || kind === 'page' || kind === 'projset') { if (!treeStays() && !isC()) S.left = false; }
+          else if (S.leftView === 'settings') S.leftView = 'tree';
+        }
+      }
+      S.tab = v;
+      break;
+    }
+    case 'close': {
+      const i = S.tabs.indexOf(v); S.tabs.splice(i, 1);
+      if (S.tab === v) S.tab = S.tabs[Math.max(0, i - 1)] || null;
+      if (v === 'settings') { if (S.nav === 'settings') S.nav = 'explorer'; if (S.leftView === 'settings') S.leftView = 'tree'; if (S.agentView === 'custom') S.agentView = 'chat'; }
+      if (treeStays() && !isAgent()) S.nav = navFor(S.tab);
+      break;
+    }
+    case 'fold': S.open[v] = !S.open[v]; break;
+    case 'openfile':
+      S.sel = v;
+      if (isAgent()) S.filePanel = true;
+      if (v === 'wfyml') { openTab('wf'); S.nav = 'explorer'; }
+      else if (/^y\d$/.test(v)) { openTab('yml'); S.nav = 'explorer'; }
+      break;
+    case 'suggest': send(el.dataset.where, v); return;
+    case 'newchat':
+      leaveSettings(); S.anim = 'view'; S.agentView = 'chat';
+      if (chat().msgs.length || chat().task) newChat();
+      break;
+    case 'addchat': S.anim = 'chat'; newChat(); break;
+    case 'chat': leaveSettings(); if (S.chatId !== v) S.anim = isAgent() ? 'view' : 'chat'; S.chatId = v; S.agentView = 'chat'; break;
+    case 'closechat': {
+      const i = S.chats.findIndex(c => c.id === v);
+      S.chats.splice(i, 1);
+      if (!S.chats.length) newChat();
+      else if (S.chatId === v) S.chatId = S.chats[Math.max(0, i - 1)].id;
+      break;
+    }
+    case 'chatview':
+      if (S.agentView !== 'chat') S.anim = 'view';
+      if (isAgent()) S.agentLeft = true;
+      S.agentView = 'chat';
+      if (S.tab === 'settings') { S.nav = 'explorer'; S.tab = [...S.tabs].reverse().find(k => FILE_KINDS.includes(TABDEF[k].kind)) || [...S.tabs].reverse().find(k => k !== 'settings') || 'settings'; }
+      break;
+    case 'customise':
+      if (S.agentView !== 'custom') S.anim = 'view';
+      S.agentView = 'custom'; S.rpFull = false;
+      openTab('settings'); S.nav = 'settings';
+      break;
+    case 'setpage': if (S.setPage !== v) S.anim = 'tab'; S.setPage = v; S.setDirty = false; S.setSaved = false; break;
+    case 'sw':
+      S.sw[v] = !S.sw[v];
+      if (el.dataset.form === 'p') { S.pDirty = true; S.pSaved = false; }
+      else if (el.dataset.form) { S.setDirty = true; S.setSaved = false; }
+      break;
+    case 'pin': S.treePinned = !S.treePinned; if (S.treePinned) { S.left = true; S.leftView = 'tree'; } break;
+    case 'rquick': S.rpQuick = v; S.anim = 'quick'; break;
+    case 'rpfull': S.rpFull = !S.rpFull; S.anim = 'full'; break;
+    case 'rpclose': S.filePanel = false; S.rpFull = false; S.rpQuick = 'off'; break;
+    case 'pdirty': S.pDirty = true; S.pSaved = false; break;
+    case 'psave': S.pDirty = false; S.pSaved = true; break;
+    case 'projset':
+      if (S.tab !== 'projset') S.anim = 'tab';
+      openTab('projset');
+      if (isAgent()) S.filePanel = true;
+      else if (treeStays()) S.nav = navFor('projset');
+      else if (!isC()) S.left = false;
+      break;
+    case 'dirty': S.setDirty = true; S.setSaved = false; break;
+    case 'savesettings': S.setDirty = false; S.setSaved = true; break;
+    case 'task': {
+      leaveSettings();
+      const t = TASKS.find(x => x.id === v);
+      S.anim = 'view'; S.agentView = 'chat';
+      const open = S.chats.find(c => c.task === v);
+      if (open) S.chatId = open.id;
+      else newChat({ title: t.title, task: v, msgs: [{ role: 'u', text: t.q }, { role: 'a', text: REPLY }] });
+      break;
+    }
+    default: return;
+  }
+  render();
+});
+/* Drag to resize. Dragging below COLLAPSE closes the tree; dragging the edge grip of a closed tree pulls it back out.
+   Listeners sit on window so they survive the re-render that opens the panel. */
+const COLLAPSE = 120;
+stage.addEventListener('pointerdown', e => {
+  const h = e.target.closest('[data-resize]');
+  if (!h) return;
+  e.preventDefault();
+  const kind = h.dataset.resize, base = kind.replace('-open', ''), opening = kind.endsWith('-open');
+  const k = stage.getBoundingClientRect().width / 1728 || 1;
+  const x0 = e.clientX;
+  const w0 = opening ? 0 : base === 'tree' ? treeW() : base === 'rp' ? S.rpW : S.fpTreeW;
+  const sec = stage.querySelector('.agent-sec.wide');
+  const rpMax = sec ? Math.round(sec.getBoundingClientRect().width / k + S.rpW - 360) : 1100;
+  const [min, max] = base === 'tree' ? [200, 560] : base === 'rp' ? [420, Math.max(420, rpMax)] : [180, 420];
+  const cut = base === 'rp' ? 320 : COLLAPSE;
+  const varName = base === 'tree' ? '--tree-w' : base === 'rp' ? '--rp-w' : '--fptree-w';
+  if (opening) {
+    if (base === 'tree') { S.left = true; if (S.tab !== 'settings') S.leftView = 'tree'; } else S.fpTreeOpen = true;
+    S.dragW = { [base]: 0 }; render();
+  }
+  let w = w0;
+  document.body.classList.add('resizing');
+  const grip = stage.querySelector(`[data-resize="${base}"]`); if (grip) grip.classList.add('drag');
+  const move = ev => {
+    const d = (ev.clientX - x0) / k;
+    const raw = base === 'tree' ? w0 + d : w0 - d;
+    w = raw < cut ? 0 : Math.round(Math.min(max, Math.max(min, raw)));
+    stage.firstElementChild.style.setProperty(varName, w + 'px');
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    document.body.classList.remove('resizing');
+    S.dragW = null;
+    if (w === 0) { if (base === 'tree') S.left = false; else if (base === 'rp') { S.filePanel = false; S.rpFull = false; S.rpQuick = 'off'; } else S.fpTreeOpen = false; }
+    else if (base === 'tree') S.treeW = w; else if (base === 'rp') S.rpW = w; else S.fpTreeW = w;
+    render();
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+});
+stage.addEventListener('dblclick', e => {
+  const h = e.target.closest('[data-resize]'); if (!h) return;
+  const base = h.dataset.resize.replace('-open', '');
+  if (base === 'tree') { S.treeW = null; S.left = true; } else if (base === 'rp') S.rpW = 672; else { S.fpTreeW = 236; S.fpTreeOpen = true; }
+  render();
+});
+document.addEventListener('input', e => {
+  if (e.target.id && e.target.id.startsWith('setq-')) {
+    const id = e.target.id, pos = e.target.selectionStart;
+    S.setQuery = e.target.value; render();
+    const n = document.getElementById(id); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+    return;
+  }
+  if (e.target.id !== 'ta-ide' && e.target.id !== 'ta-agent') return;
+  chat().draft = e.target.value;
+  const btn = e.target.closest('form').querySelector('.send');
+  btn.classList.toggle('ready', !!e.target.value.trim());
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault(); send(f.dataset.form, f.querySelector('textarea').value);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'TEXTAREA') {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const f = e.target.closest('[data-form]'); send(f.dataset.form, e.target.value); }
+    return;
+  }
+  if (['1', '2', '3', '4'].includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { if (S.scheme === 'ABCD'[+e.key - 1]) return; S.scheme = 'ABCD'[+e.key - 1]; S.anim = 'scheme'; try { localStorage.setItem('fw-scheme', S.scheme); } catch (er) {} render(); }
+});
+document.getElementById('reset').addEventListener('click', () => { const k = S.scheme; S = fresh(); S.scheme = k; render(); });
+
+render();
+})();
+</script>

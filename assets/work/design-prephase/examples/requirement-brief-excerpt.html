@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook 2 接入 Agent 需求整理</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #172033;
+      --muted: #4f5f74;
+      --line: #d8e0ec;
+      --soft: #f7f9fc;
+      --blue: #2457d6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+    main { max-width: 1080px; margin: 0 auto; padding: 40px 36px 64px; }
+    .hero { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 0; }
+    .eyebrow { color: var(--blue); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 10px 0 12px; font-size: 36px; line-height: 1.18; letter-spacing: 0; }
+    .summary { max-width: 980px; color: var(--muted); font-size: 17px; line-height: 1.7; }
+    .grid { display: block; }
+    .card { padding: 24px 0 18px; margin: 0; border-bottom: 1px solid var(--line); }
+    .card h2 { margin: 0 0 14px; font-size: 22px; }
+    .card h3 { margin: 20px 0 10px; font-size: 17px; font-weight: 800; }
+    p, li { color: var(--muted); font-size: 16px; line-height: 1.68; }
+    strong { color: var(--text); font-weight: 800; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 7px 0; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .w1h-table { table-layout: auto; }
+    .w1h-table th { width: 112px; white-space: nowrap; }
+    .w1h-table td { width: auto; }
+    th, td { border: 1px solid var(--line); padding: 13px 14px; text-align: left; vertical-align: top; font-size: 14px; line-height: 1.5; }
+    th { background: var(--soft); color: var(--text); }
+    td { color: var(--muted); }
+    .note { border-left: 3px solid var(--blue); background: var(--soft); padding: 12px 14px; margin: 14px 0 0; color: var(--muted); }
+    .prompt-draft { margin-top: 18px; padding: 18px 20px; background: #f3f6fa; border: 0; border-radius: 8px; }
+    .prompt-draft h3 { margin-top: 0; }
+    .prompt-help { margin: 4px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .copy-row { display: block; }
+    .copy-output { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--text); background: #fff; font: inherit; }
+    .copy-button { margin-top: 12px; border: 1px solid #c8d6ff; border-radius: 10px; padding: 9px 12px; background: #fff; color: #1f3f9c; font-weight: 700; cursor: pointer; }
+    .copy-status { margin-left: 10px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) { main { padding: 28px 18px 52px; } h1 { font-size: 30px; } table { display: block; overflow-x: auto; } }
+  html,body{overflow:hidden}
+  main{padding:8px 18px 32px}
+  .summary{margin-top:0}
+  table{display:table;overflow:visible}
+  .card{padding:18px 0 14px}
+  .hero{margin-bottom:4px;padding-bottom:4px}
+  /* Opened as #peek: each section shows its heading and first lines, then fades out, so more of the outline fits. */
+  :root:has(#peek:target) .card{position:relative;max-height:210px;overflow:hidden;margin-bottom:10px;padding:16px 0 0;border-bottom:0}
+  :root:has(#peek:target) .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+  </style>
+</head>
+<body>
+  <span id="peek" hidden></span>
+  <main>
+    <header class="hero">
+      <p class="summary">Notebook 2 是 Studio 中面向 Python notebook 和数据探索的任务类型，支持多 cell、代码 / markdown / raw 格式以及持久化 output。本期需要将原 Studio Copilot 能力切换到 Studio Agent，并围绕数据探索、cell 指定、执行设置和多 cell diff 确认完成接入设计。</p>
+    </header>
+
+    <section class="card">
+      <h2>5W1H</h2>
+      <table class="w1h-table">
+        <tbody>
+          <tr><th>Who</th><td>Studio 中使用 Notebook 2 的用户；材料提到当前用户量不多，很多用户不知道 Notebook 2 入口。</td></tr>
+          <tr><th>Why</th><td>现有 Studio Copilot 需要下线并与 Agent 结合；Notebook 2 的多 cell、Python、output 保存和数据探索场景与 Spark / Presto 的单段 SQL 不同，需要单独适配。</td></tr>
+          <tr><th>What</th><td>将 Agent 接入 Notebook 2，覆盖从 0 数据探索、生成 / 修改 cell、修复报错、解释代码、整理 notebook、执行设置和 diff 确认。</td></tr>
+          <tr><th>Where</th><td>Notebook 2 notebook 页面、右侧 Agent 对话区域、输入区设置、cell 区域、Agent 回复中的 diff / 变更确认区域。</td></tr>
+          <tr><th>When</th><td>用户上传 CSV / PDF / 图片并发起分析、要求生成或修改 cell、指定已有 cell、处理报错、解释代码或整理 notebook 时。</td></tr>
+          <tr><th>How</th><td>用户通过自然语言与 Agent 交互；Agent 生成或修改 notebook cell，并根据用户设置决定只生成代码或边生成边执行 output。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Current Scope / Boundary</h2>
+      <ul>
+        <li>本期重点是 <strong>Notebook 2 接入 Agent</strong>，不是重做整个 notebook 样式；小范围样式调整可讨论，大改动可能不在首版范围内。</li>
+        <li><strong>Ask mode</strong> 暂不考虑；当前 Studio 主要做 Agent 执行模式，不做只回答不修改 notebook 的独立模式。</li>
+        <li>原 Studio Copilot 入口后续会下掉，并切换为 <strong>Studio Agent</strong> 入口。</li>
+      </ul>
+    </section>
+
+
+    <section class="grid">
+      <section class="card">
+        <h2>设计目标</h2>
+        <ul>
+          <li><strong>Notebook 2 Agent 入口</strong>需要替换原 Studio Copilot 入口，支持用户用自然语言在 Notebook 2 中生成、修改、解释和整理 notebook。</li>
+          <li><strong>数据探索流程</strong>需要支持用户上传 CSV / PDF / 图片后发起分析，由 Agent 生成多段 cell，并处理只生成代码与边生成边执行 output 两种路径。</li>
+          <li><strong>cell 指定能力</strong>需要让用户清楚告诉 Agent 要处理哪个 cell，覆盖系统编号、可选命名、当前选中 cell、Add to chat 和自然语言定位等方式；用户手动命名不是首版前置条件。</li>
+          <li><strong>cell 修改与解释场景</strong>需要支持生成 cell、修改已有 cell、修复报错、解释代码、删除 / 移动 cell、添加说明和生成 summary。</li>
+          <li><strong>Agent 输入区执行设置</strong>需要承载是否自动执行 notebook 代码的选择，并让用户在同一类操作中保持一致偏好。</li>
+          <li><strong>cell diff 确认</strong>需要展示一个或多个 notebook 文件下的多 cell 变更，支持按 notebook / cell 粒度查看和接受，并提供 accept all。</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>用户与影响范围</h2>
+        <p>本需求面向 Studio 内使用 Notebook 2 的用户，覆盖 notebook 数据探索、代码生成 / 修改、报错修复、代码解释和 notebook 整理场景。材料未提及具体权限层级、灰度范围或角色差异。</p>
+      </section>
+    </section>
+
+    <section class="card">
+      <h2>设计重点关注</h2>
+      <ul>
+        <li><strong>自动执行设置：</strong>用户需要在资源成本、风险代码、上下文依赖和效率之间做选择，设计需让“只生成”和“生成并执行”的差异可感知。</li>
+        <li><strong>复杂任务计划：</strong>Notebook 2 数据探索和重构可能生成较长 todo，设计需处理用户是否先看计划、如何中断以及如何让 Agent 重生成计划。</li>
+        <li><strong>cell 定位：</strong>Notebook 是多 cell 结构，设计需降低用户指定目标 cell 的成本；每个 cell 需要系统级稳定标识和展示编号，用户命名作为增强能力。</li>
+        <li><strong>cell 与 output 关系：</strong>Add to chat 默认是否包含 output 需要在交互上表达清楚，尤其是 output 格式多样且通常跟随 cell 出现。</li>
+        <li><strong>多层 diff：</strong>当一次操作同时修改多个 notebook 或同时涉及 notebook 与其他文件时，设计需明确 file、notebook 和 cell 的分组层级。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

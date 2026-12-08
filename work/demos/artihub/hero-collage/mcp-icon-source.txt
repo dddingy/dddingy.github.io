@@ -1,0 +1,2 @@
+MCP official mark paths: https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/favicon.svg
+Adaptation: transparent background, dark stroke.

@@ -1,0 +1,14 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 12V15C3 18.3137 5.6863 21 9 21H12" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M15.5 2V4H17.5V2H15.5Z" fill="currentColor"/>
+<path d="M15.5 20V22H17.5V20H15.5Z" fill="currentColor"/>
+<path d="M20 2V4H22V2H20Z" fill="currentColor"/>
+<path d="M11 2V4H13V2H11Z" fill="currentColor"/>
+<path d="M20 6.5V8.5H22V6.5H20Z" fill="currentColor"/>
+<path d="M20 11V13H22V11H20Z" fill="currentColor"/>
+<path d="M20 15.5V17.5H22V15.5H20Z" fill="currentColor"/>
+<path d="M20 20V22H22V20H20Z" fill="currentColor"/>
+<path d="M6.5 2V4H8.5V2H6.5Z" fill="currentColor"/>
+<path d="M2 2V4H4V2H2Z" fill="currentColor"/>
+<path d="M2 6.5V8.5H4V6.5H2Z" fill="currentColor"/>
+</svg>

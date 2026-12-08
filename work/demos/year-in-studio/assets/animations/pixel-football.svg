@@ -1,0 +1,73 @@
+<svg width="220" height="180" viewBox="0 0 220 180" style="image-rendering:pixelated;display:block" xmlns="http://www.w3.org/2000/svg">
+              <rect width="220" height="180" fill="#F5F0E8"/>
+              <rect x="0" y="140" width="220" height="40" fill="#2A7A4B"/>
+              <rect x="0" y="140" width="220" height="4" fill="#1A1A1A"/>
+              <rect x="0" y="140" width="20" height="40" fill="#256B43"/>
+              <rect x="40" y="140" width="20" height="40" fill="#256B43"/>
+              <rect x="80" y="140" width="20" height="40" fill="#256B43"/>
+              <rect x="120" y="140" width="20" height="40" fill="#256B43"/>
+              <rect x="160" y="140" width="20" height="40" fill="#256B43"/>
+              <rect x="200" y="140" width="20" height="40" fill="#256B43"/>
+              <rect x="104" y="48" width="104" height="92" fill="#1A1A1A" opacity="0.06"/>
+              <g stroke="#1A1A1A" stroke-width="1" opacity="0.5">
+                <line x1="122" y1="56" x2="122" y2="136"/>
+                <line x1="140" y1="56" x2="140" y2="136"/>
+                <line x1="158" y1="56" x2="158" y2="136"/>
+                <line x1="176" y1="56" x2="176" y2="136"/>
+                <line x1="194" y1="56" x2="194" y2="136"/>
+                <line x1="112" y1="68" x2="200" y2="68"/>
+                <line x1="112" y1="86" x2="200" y2="86"/>
+                <line x1="112" y1="104" x2="200" y2="104"/>
+                <line x1="112" y1="122" x2="200" y2="122"/>
+              </g>
+              <rect x="104" y="48" width="8" height="94" fill="#1A1A1A"/>
+              <rect x="200" y="48" width="8" height="94" fill="#1A1A1A"/>
+              <rect x="104" y="48" width="104" height="8" fill="#1A1A1A"/>
+              <rect x="104" y="136" width="104" height="6" fill="#1A1A1A"/>
+              <ellipse class="ball-shadow" cx="40" cy="156" rx="16" ry="5" fill="rgba(0,0,0,.18)"/>
+              <g class="ball-group">
+                <rect x="-12" y="-12" width="24" height="24" fill="#F5F0E8"/>
+                <rect x="-8" y="-15" width="16" height="4" fill="#F5F0E8"/>
+                <rect x="-15" y="-8" width="4" height="16" fill="#F5F0E8"/>
+                <rect x="11" y="-8" width="4" height="16" fill="#F5F0E8"/>
+                <rect x="-8" y="11" width="16" height="4" fill="#F5F0E8"/>
+                <rect x="-6" y="-7" width="12" height="8" fill="#1A1A1A"/>
+                <rect x="-12" y="2" width="8" height="8" fill="#1A1A1A"/>
+                <rect x="5" y="2" width="8" height="8" fill="#1A1A1A"/>
+                <rect x="-12" y="-12" width="24" height="3" fill="#1A1A1A"/>
+                <rect x="-12" y="9" width="24" height="3" fill="#1A1A1A"/>
+                <rect x="-14" y="-8" width="3" height="16" fill="#1A1A1A"/>
+                <rect x="11" y="-8" width="3" height="16" fill="#1A1A1A"/>
+                <rect x="-9" y="-15" width="18" height="3" fill="#1A1A1A"/>
+                <rect x="-9" y="12" width="18" height="3" fill="#1A1A1A"/>
+              </g>
+              <g class="goal-flash">
+                <rect x="132" y="78" width="6" height="6" fill="#E8C84A"/>
+                <rect x="148" y="64" width="6" height="6" fill="#C8392B"/>
+                <rect x="166" y="72" width="6" height="6" fill="#2255CC"/>
+                <rect x="184" y="86" width="6" height="6" fill="#E8C84A"/>
+                <rect x="140" y="104" width="6" height="6" fill="#C8392B"/>
+                <rect x="158" y="112" width="6" height="6" fill="#2255CC"/>
+                <rect x="178" y="108" width="6" height="6" fill="#E8C84A"/>
+                <rect x="120" y="92" width="5" height="5" fill="#2255CC"/>
+                <rect x="196" y="80" width="5" height="5" fill="#C8392B"/>
+                <rect x="150" y="54" width="5" height="5" fill="#2A7A4B"/>
+                <rect x="188" y="122" width="5" height="5" fill="#2A7A4B"/>
+              </g>
+            <style><![CDATA[
+.ball-group{animation:ball-bounce-travel 3.2s ease-in-out infinite;transform-origin:center}
+.ball-shadow{animation:ball-shadow-travel 3.2s ease-in-out infinite}
+.goal-flash{opacity:0;animation:goal-flash-pop 3.2s steps(1,end) infinite;transform-origin:158px 96px}
+.goal-flash rect{transform-origin:center;animation:confetti-pop 3.2s steps(1,end) infinite}
+.goal-flash rect:nth-child(2n){animation-delay:.04s}
+.goal-flash rect:nth-child(3n){animation-delay:.08s}
+@keyframes ball-bounce-travel{
+  0%{transform:translate(40px,125px) scale(1)}10%{transform:translate(64px,78px) scale(.96)}20%{transform:translate(88px,125px) scale(1.04)}30%{transform:translate(112px,92px) scale(.97)}40%{transform:translate(136px,125px) scale(1.03)}52%{transform:translate(150px,104px) scale(.98)}64%{transform:translate(160px,118px) scale(1.02)}72%{transform:translate(156px,108px) scale(1)}78%{transform:translate(158px,100px) scale(.94)}82%{transform:translate(158px,96px) scale(.72);opacity:1}86%{transform:translate(158px,94px) scale(.36);opacity:0}99%{transform:translate(40px,125px) scale(1);opacity:0}100%{transform:translate(40px,125px) scale(1);opacity:1}
+}
+@keyframes ball-shadow-travel{
+  0%{cx:40;rx:16;opacity:.18}10%{cx:64;rx:9;opacity:.10}20%{cx:88;rx:16;opacity:.18}30%{cx:110;rx:10;opacity:.12}40%{cx:132;rx:15;opacity:.17}50%{cx:150;rx:11;opacity:.13}60%{cx:160;rx:15;opacity:.17}68%{cx:158;rx:13;opacity:.14}76%{cx:158;rx:10;opacity:.08}82%{cx:158;rx:7;opacity:.04}86%{opacity:0}99%{cx:40;rx:16;opacity:0}100%{cx:40;rx:16;opacity:.18}
+}
+@keyframes goal-flash-pop{0%,80%{opacity:0;transform:scale(.55)}84%{opacity:1;transform:scale(1.18)}90%{opacity:1;transform:scale(1.34)}96%{opacity:.85;transform:scale(1.48)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes confetti-pop{0%,80%{opacity:0;transform:translate(0,0) scale(.6)}84%{opacity:1;transform:translate(0,0) scale(1)}90%{opacity:1;transform:translate(0,-4px) scale(1.1)}96%{opacity:.9;transform:translate(0,-8px) scale(1)}100%{opacity:0;transform:translate(0,-10px) scale(.85)}}
+@media(prefers-reduced-motion:reduce){.ball-group,.ball-shadow,.goal-flash,.goal-flash rect{animation:none!important}.ball-group{transform:translate(158px,96px) scale(.72)}.goal-flash{opacity:1;transform:scale(1)}.goal-flash rect{opacity:1;transform:none}}
+]]></style></svg>

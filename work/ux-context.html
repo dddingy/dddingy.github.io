@@ -1,0 +1,541 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>设计上下文工程 · UX Context</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"><style>
+:root{--ink:#1F2528;--text:#3E4849;--body:#445050;--muted:#778083;--line:#F0F1F1;--line-strong:#E6E8E8;--rule:#D8DCDA;--soft:#FAFBFB;--hatch:#EEF0EE;--grid:#E8EBE9;--mark:#363D3C;--focus:#1D6FFF;--f-sans:"Geist","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--f-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:14px/1.5 var(--f-sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.page{max-width:1180px;margin:0 auto;padding:0 36px 90px}
+h1,h2,h3,h4,h5{margin:0;font-weight:650;text-wrap:balance}p{margin:0}strong,b{font-weight:600}
+.skip{position:fixed;top:-60px;left:16px;padding:8px 12px;background:var(--ink);color:#FFFFFF;z-index:20}.skip:focus{top:12px}
+.switcher{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#FFFFFF;border-bottom:1px solid var(--line-strong);display:flex;justify-content:center;gap:clamp(16px,2.5vw,30px);padding:13px 16px;margin:0 0 48px}
+.switcher a{font:10px var(--f-mono);color:var(--muted);letter-spacing:.02em;text-decoration:none;white-space:nowrap;padding:0 0 5px;border-bottom:1px solid transparent}.switcher a:hover,.switcher a.on{color:var(--ink)}.switcher a.on{font-weight:600;border-color:var(--ink)}
+.head{position:relative;isolation:isolate;overflow:hidden;padding:6px 0 26px;scroll-margin-top:76px}.head::before,.head::after{content:"";position:absolute;z-index:-1;pointer-events:none;transform:skew(-28deg);background:repeating-linear-gradient(-45deg,transparent 0 4px,var(--hatch) 4px 5px)}.head::before{opacity:.74;width:47%;height:225%;top:-88%;left:7%}.head::after{opacity:.62;width:24%;height:210%;top:-53%;right:-1%}.head h1{font-size:29px;letter-spacing:-.05em;line-height:1.15}
+.content{padding-top:38px}
+.content h2{font-size:1.375rem;letter-spacing:-.02em;margin:64px 0 18px;scroll-margin-top:80px;line-height:1.4}.content>h2:first-of-type{margin-top:34px}.content h2 .n{font:500 1.25rem var(--f-mono);color:var(--muted);margin-right:10px}
+.content h3{display:block;font-size:1.0625rem;letter-spacing:-.01em;margin:38px 0 12px;line-height:1.5;scroll-margin-top:80px}.content h4{font-size:.9375rem;margin:28px 0 10px;line-height:1.5;scroll-margin-top:80px}.content h5{font-size:.8125rem;font-weight:600;color:var(--text);margin:22px 0 8px;line-height:1.6}.content .retrieval-steps>h5,.content .retrieval-steps>pre{margin-left:16px}
+.content p,.content .lead{font-size:14px;line-height:1.75;color:var(--text);margin:0 0 15px;max-width:900px}.content>.lead{max-width:860px}.content #ip36,.content #ie2ejd{margin-bottom:6px}
+.content ul,.content ol{margin:8px 0 20px;padding-left:20px;color:var(--body);font-size:14px;line-height:1.8}.content li{margin:4px 0}.content li p{margin-bottom:6px}
+.content code{font:11px var(--f-mono);overflow-wrap:anywhere}.content pre{white-space:pre;overflow-x:auto;border:1px solid var(--line-strong);background:var(--soft);padding:16px;margin:10px 0 22px;color:var(--body);font:11px/1.85 var(--f-mono)}
+.tw{border:1px solid var(--line-strong);margin:8px 0 21px;overflow-x:auto}
+.content table{border-collapse:collapse;text-align:left;width:100%;min-width:640px;margin:0;table-layout:auto}
+.content th{font:500 10px var(--f-mono);letter-spacing:.04em;color:#52605F;background:var(--soft);border-bottom:1px solid var(--line-strong);padding:10px 12px;white-space:nowrap;text-align:left;vertical-align:top}
+.content td{vertical-align:top;color:var(--body);font-size:12px;line-height:1.6;padding:11px 12px;border-bottom:1px solid var(--line);overflow-wrap:break-word}
+.content th:not(:last-child),.content td:not(:last-child){border-right:1px solid var(--line)}.content tr:last-child td{border-bottom:0}.content td b,.content td strong{color:var(--ink)}.content td p,.content td li,.content td ul,.content td ol{font-size:12px;line-height:1.6}.content td p{margin-bottom:6px}.content td p:last-child{margin-bottom:0}.content td ul,.content td ol{margin:4px 0;padding-left:16px}
+.content #ipdtsje table{min-width:820px;table-layout:fixed}.content #ipdtsje th:first-child,.content #ipdtsje td:first-child{width:12%}.content #ipdtsje th:nth-child(2),.content #ipdtsje td:nth-child(2){width:27%}.content #ipdtsje th:nth-child(3),.content #ipdtsje td:nth-child(3){width:25%}.content #ipdtsje th:last-child,.content #ipdtsje td:last-child{width:36%}
+.content #context-naming-note{min-width:820px;table-layout:fixed}.content #context-naming-note th:first-child,.content #context-naming-note td:first-child{width:22%}.content #context-naming-note th:nth-child(2),.content #context-naming-note td:nth-child(2){width:41%}.content #context-naming-note th:last-child,.content #context-naming-note td:last-child{width:37%}
+.content #iecc36f{min-width:780px;table-layout:fixed}.content #iecc36f th:first-child{width:14%}.content #iecc36f th:nth-child(2){width:13%}.content #iecc36f th:nth-child(3){width:24%}.content #iecc36f th:last-child{width:49%}.content #iipilns{min-width:760px;table-layout:fixed}.content #iipilns th:first-child{width:18%}.content #iipilns th:last-child{width:38%}
+.comparison-note,.task-path-detail,.comparison-note.design-context-supplement{margin:24px 0 26px;padding:0;background:transparent}.content .comparison-title,.content .task-path-detail h4,.content .design-context-supplement h3{margin:0 0 10px;font-size:14px}.content .reference-note,.content .english-note{font-size:11px;color:var(--muted);margin:8px 0 18px}.content #id37jxx,.content #i2hdrv{font-size:11px;color:var(--muted)}
+.content figure{margin:20px 0 26px;overflow-x:auto;break-inside:avoid}.content figure svg,.content figure img{display:block;width:100%;height:auto}.content .context-architecture svg{min-width:680px;max-width:960px}.content .diagram-design-flowchart svg{min-width:720px;max-width:960px}.content .usage-flow img{min-width:960px}.content figure text{font-family:var(--f-sans)}.content figcaption{margin-top:8px;font:10px/1.8 var(--f-mono);color:var(--muted)}
+.content .sequence{margin:20px 0;padding:14px 0;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);font-size:12px;color:var(--body)}.sequence span+span::before{content:" → ";color:var(--muted)}
+.legacy-footer{margin-top:58px;padding-top:16px;border-top:1px solid var(--line-strong);font:10px/1.8 var(--f-mono);color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.legacy-footer a{text-decoration:none}.legacy-footer a:hover{color:var(--ink)}
+@media(max-width:760px){.page{padding:0 16px 56px}.switcher{gap:22px;justify-content:flex-start;overflow-x:auto;margin-bottom:32px}.head h1{font-size:27px}.content{padding-top:28px}.content h2{font-size:1.25rem;margin-top:44px}.content h3{font-size:1rem}.content h4{font-size:.875rem}.content .retrieval-steps>h5,.content .retrieval-steps>pre{margin-left:12px}.content pre{font-size:10px}.content .context-architecture svg,.content .diagram-design-flowchart svg{min-width:720px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{.switcher,.skip{display:none}.page{max-width:none;padding:0}.head::before,.head::after{display:none}.content{padding-top:20px}.tw,.content figure{overflow:visible}.content table,.content figure svg,.content figure img{min-width:0!important}.content pre{white-space:pre-wrap}.content h2,.content h3,.content h4,.content h5{break-after:avoid}.content tr{break-inside:avoid}}
+
+.supplement-material{margin:24px 0 26px;border:1px solid var(--line-strong);background:#FFFFFF}.supplement-material>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:12px 16px;font-size:13px;font-weight:600;line-height:1.5;color:var(--ink);background:var(--soft)}.supplement-material>summary::marker{content:""}.supplement-material>summary::-webkit-details-marker{display:none}.supplement-material>summary::after{content:"";width:6px;height:6px;flex:0 0 6px;margin-left:3px;border-right:1px solid var(--muted);border-bottom:1px solid var(--muted);transform:rotate(-45deg)}.supplement-material[open]>summary::after{transform:rotate(45deg)}.supplement-material>summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}.supplement-label{font:400 11px var(--f-sans);color:var(--muted);margin-left:auto;white-space:nowrap}.supplement-content{padding:12px 16px;background:var(--soft)}.content .supplement-content>p{font-size:13px}.content .supplement-content>.reference-note{font-size:11px;margin-bottom:0}.supplement-content .tw{margin:12px 0}
+
+.content .supplement-content>:first-child{margin-top:0}.content .supplement-content>:last-child{margin-bottom:0}.content .supplement-content>ol,.content .supplement-content>ul{margin:0;padding-left:20px}.content .supplement-content li{margin:0 0 8px;line-height:1.65}.content .supplement-content li:last-child{margin-bottom:0}.content .supplement-content li>p{margin:0;line-height:1.65}.content .supplement-content table,.content .supplement-content th,.content .supplement-content td{background:#FFFFFF}
+
+.content .knowledge-entry-flow svg{display:block;width:100%;height:auto;min-width:960px;max-width:none}
+.content>.concept-label{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.concept-sync{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 32px;border:1px solid var(--line-strong)}.concept-sync>div{padding:20px 24px 22px}.concept-sync>div+div{border-left:1px solid var(--line-strong)}.concept-sync dt{font-size:15px;font-weight:600;color:var(--ink)}.concept-sync dd{margin:10px 0 0;font-size:13px;line-height:1.75;color:var(--text)}
+@media(max-width:760px){.concept-sync{grid-template-columns:1fr}.concept-sync>div+div{border-left:0;border-top:1px solid var(--line-strong)}}
+
+/* Portfolio project layout, shared with Design Prephase. */
+.page{padding-block:48px 90px}
+.head{padding:8px 0 26px}
+.head::before,.head::after{display:none}
+.head h1{font-size:clamp(2rem,1.5rem + 1.2vw,2.25rem);font-weight:700;letter-spacing:-.03em}
+.project-subtitle{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:10px}
+.content h2{font-size:clamp(1.375rem,1.25rem + .4vw,1.5rem);font-weight:700}
+.content h3{font-size:clamp(1.0625rem,1rem + .2vw,1.125rem);font-weight:600}
+.content p,.content .lead,.content>.lead{max-width:none}
+@media(max-width:760px){.page{padding:32px 16px 56px}}
+.in-reader .sc-head,.in-reader .sc-foot,.in-reader .skip{display:none}
+.concept-list{list-style:none;margin:12px 0 0;padding:0}.concept-list li{position:relative;padding-left:16px;font-size:14px;line-height:1.75;color:var(--text,#3E4849)}.concept-list li+li{margin-top:6px}.concept-list li::before{content:"";position:absolute;left:2px;top:.8em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}.concept-list b{font-weight:600;color:var(--ink,#1F2528)}
+</style><script>if(window.top!==window.self)document.documentElement.classList.add("in-reader")</script><!-- site-chrome -->
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js" defer></script>
+<!-- /site-chrome -->
+</head><body id="top">
+<!-- site-header -->
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>UX Context</b></div><nav class="sc-ruler" aria-label="Chapters"><a href="#section-1"><i>01</i><span>UX Context 的价值</span></a><a href="#ieme6"><i>02</i><span>什么是上下文工程</span></a><a href="#ivyqa817"><i>03</i><span>Flowwork：参考与 Insight</span></a><a href="#io6zzavm"><i>04</i><span>UX Context @ Design</span></a><a href="#iblxt0sw"><i>05</i><span>阶段性目标与有效性验证</span></a><a href="#practice-issues"><i>06</i><span>实践中的问题与调整</span></a><a href="#it26yph"><i>07</i><span>开放问题</span></a></nav></div></header>
+<!-- /site-header -->
+<a class="skip" href="#main">跳到正文</a><main class="page" id="main"><header class="head"><h1 id="ide9">UX Context <span class="project-subtitle">设计上下文工程</span></h1></header><article id="i4xb" class="content"><p class="concept-label">名词解释</p><ul class="concept-list">
+<li><b>UX Context：</b>让 AI 理解“这个产品对谁、在什么情况下、为何以及应如何设计”的经过筛选、提炼并组织的信息。</li>
+<li><b>Research：</b>完整的设计前期阶段：需求理解、业务与现状梳理、用户/场景分析、案例研究和设计方向收敛。它的产物是这次设计可直接使用的上下文。</li>
+<li><b>Context Engineering：</b>让上下文在设计过程中被持续读取、使用、沉淀和更新。各阶段一边使用已有上下文，一边产生新的上下文，只有已确认、可复用的内容才进入长期 Context Wiki。</li>
+</ul><h2 id="section-1">1. UX Context 的价值</h2><p id="i35p3vcn" class="lead">UX Context 的价值不在于新增一套知识库，而在于把已有的产品、业务、研究、品牌和设计规范，按当前设计任务筛选、组合成 Design Agent 真正需要的输入。它能减少重复解释和设计返工，提高 AI 生成结果与真实产品场景、业务约束和现有体验的一致性，并将经过确认的决策沉淀为后续任务可复用的设计资产。</p><h2 id="ieme6">2. 什么是上下文工程</h2><p id="i11hl">上下文工程不是再建一套业务知识库，而是在任务发生时，组织出当前任务真正需要使用的 Context。</p><figure class="context-architecture"><svg viewBox="0 0 760 208" role="img" aria-labelledby="context-architecture-title context-architecture-desc" id="i6pmqbr"><title id="context-architecture-title">业务知识到 Design Agent 的上下文工程链路</title><desc id="context-architecture-desc">业务 Knowledge Base 经由 Context Wiki 被组织成当前任务的 Context，供 Design Agent 使用；新材料回写到 Context Wiki，供后续任务调用。</desc><defs><marker id="context-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#161616">
+</polygon></marker></defs><path d="M192 72 H216 M392 72 H424 M576 72 H616" fill="none" stroke="#161616" stroke-width="1.2" marker-end="url(#context-architecture-arrow)">
+</path><path d="M688 112 V152 Q688 160 680 160 H292 Q284 160 284 152 V112" fill="none" stroke="#5f5f5f" stroke-width="1" stroke-dasharray="5 5" marker-end="url(#context-architecture-arrow)">
+</path><rect x="24" y="32" width="168" height="80" rx="6" fill="#fff" stroke="#161616" stroke-width="1.2">
+</rect><text x="108" y="62" text-anchor="middle" fill="#161616" font-size="13" font-weight="600" font-family="PingFang SC, sans-serif">业务 Knowledge Base</text><text x="108" y="82" text-anchor="middle" fill="#5f5f5f" font-size="11" font-family="PingFang SC, sans-serif">业务知识 · 设计资产 · 设计知识</text><text x="108" y="97" text-anchor="middle" fill="#5f5f5f" font-size="11" font-family="PingFang SC, sans-serif">设计师维护</text><rect x="216" y="32" width="176" height="80" rx="6" fill="#fff" stroke="#161616" stroke-width="1.2">
+</rect><text x="304" y="62" text-anchor="middle" fill="#161616" font-size="14" font-weight="600" font-family="PingFang SC, sans-serif">Context Wiki</text><text x="304" y="82" text-anchor="middle" fill="#5f5f5f" font-size="11" font-family="PingFang SC, sans-serif">提炼的知识与已确认结论</text><text x="304" y="97" text-anchor="middle" fill="#5f5f5f" font-size="11" font-family="PingFang SC, sans-serif">按任务索引，记录来源与状态</text><rect x="424" y="32" width="152" height="80" rx="6" fill="#fff" stroke="#161616" stroke-width="1.2">
+</rect><text x="500" y="78" text-anchor="middle" fill="#161616" font-size="14" font-weight="600" font-family="PingFang SC, sans-serif">Context</text><rect x="616" y="32" width="144" height="80" rx="6" fill="#161616" stroke="#161616" stroke-width="1.2">
+</rect><text x="688" y="78" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="PingFang SC, sans-serif">Design Agent</text><text x="488" y="188" text-anchor="middle" fill="#5f5f5f" font-size="12" font-family="PingFang SC, sans-serif">新材料回写 Context Wiki，供后续任务调用</text></svg></figure><p>上下文工程包含两部分：</p><table><thead><tr><th>组成部分</th><th>作用</th></tr></thead><tbody><tr><td>Context Wiki</td><td>组织被维护业务的项目知识，例如用户、流程、权限、设计决策、已验证的设计前期洞察。</td></tr><tr><td>上下文工程的方法与规则</td><td>如何收集、判断、分类、索引、更新和使用这些知识，例如什么能作为证据、何时长期沉淀、冲突和未知如何处理、如何按任务调用。</td></tr></tbody></table><p>Context Wiki 承载知识；上下文工程的方法与规则负责知识的收集、判断、索引、调用、更新和使用。</p><ul id="iw4h0tv"><li id="i5d7i"><strong id="i658i">业务 Knowledge Base：</strong>由设计师维护的原始、长期业务和设计知识。</li><li id="izvfm"><strong>Context：</strong>为一次具体任务组织出的最小相关信息，包含本次需求、相关业务知识、当前产出，以及描述这些信息来源和可信边界的 metadata。</li><li id="iby4l"><strong>Context Wiki：</strong>承载已确认可复用的业务知识和设计结论，并按关系组织成知识地图；每条知识保留对应的 metadata。</li><li id="i5teh57"><strong>上下文工程：</strong>建设和维护 Context Wiki，并让信息持续运转的方法与规则：如何按任务生成 Context、判断新材料能否沉淀、处理冲突和未知、更新旧结论。</li></ul><details id="ipdtsje" class="supplement-material"><summary><span id="ihud1g6l">KB vs. Memory vs. Context Wiki</span><span class="supplement-label">延伸阅读</span></summary><div class="supplement-content"><table><thead><tr><th id="i5pkv1g">维度</th><th id="izyn14k">Knowledge Base（KB）</th><th id="i8yyz9j">Memory</th><th id="iamryc8">Context Wiki</th></tr></thead><tbody><tr><td>本质</td><td id="i806y1x">资料与知识的存放库</td><td>AI 的信息保留与调用机制</td><td>项目知识的持续整理与任务导航层</td></tr><tr><td>主要回答</td><td>“有哪些资料？”</td><td>“这次任务要记住什么？”</td><td>“当前任务该读什么、信什么？”</td></tr><tr><td>内容</td><td>文档、规范、FAQ、研究、设计资料</td><td>用户偏好、历史结论、任务状态、会话摘要</td><td>已提炼的概念、规则、关系和决策；来源、确认状态、适用范围、时效、未知、冲突和 Gap 作为 metadata / 状态字段管理</td></tr><tr><td>来源</td><td>人工录入或系统同步</td><td id="isdi79">对话、任务过程、显式保存</td><td>通常从 KB、设计稿、代码、研究、会议等材料提炼</td></tr><tr><td>生命周期</td><td>长期，随资料版本更新</td><td>可短期、会话级或长期；应有遗忘规则</td><td>长期，但持续核验时效、冲突和适用范围</td></tr><tr><td>使用方式</td><td>搜索、浏览、RAG 检索</td><td>系统按规则写入和取回</td><td>按任务选择最小必要信息，再回源验证</td></tr><tr><td>关系</td><td id="ijoyry">可作为 Context Wiki 的原始材料来源</td><td>是 Context Engineering 管理的一类输入</td><td>可作为 AI 当前 UX Context 的高质量、可追溯来源</td></tr></tbody></table></div></details><h3 id="i3b3feh">2.1 Context 包括什么</h3><ul><li><strong>任务输入：</strong>本次需求、目标、用户/场景、范围与预期输出。</li><li id="iibkr2k"><strong id="i4f3tnac">本次任务材料：</strong>当前任务已经产生的调研结论、设计要求、设计稿、评审反馈等。</li><li id="i6mholhb"><strong>相关业务知识：</strong>从业务 KB 或 wiki 读到的规则、流程、已有设计、Figma、历史决策等。</li><li id="ivimn0vm"><strong>Metadata 与状态：</strong>描述上述信息的来源、确认状态、适用范围和时效；未知项、冲突与 Gap 用于标记尚未解决的边界。</li></ul><p id="ib88w7f6">即：本次要做什么、已有哪些相关知识、这次已产出什么；以及每条信息的性质、依据、适用范围和仍不能自行假设的部分。</p><h3 id="i18lbn">2.2 Context Wiki 包含什么</h3><p id="id1r0mk">Context Wiki 组织可复用的通用设计知识、业务项目知识及其来源、状态和适用范围；上下文工程的方法与规则通过 task-path 为任务提供读取导航，知识也可以在不同项目之间按业务范围、来源和状态被调用。</p><table><tbody><tr><td id="i19i0i">通用设计知识</td><td id="i8zw79">设计价值观、设计原则、设计系统、通用模式与约束。</td></tr><tr><td>业务项目知识</td><td>用户与场景、业务对象、流程、权限、业务规则、已有页面 / Figma、业务内设计决策、已验证的 Research 洞察。</td></tr></tbody></table><p id="iviayuy9">每条知识由“知识正文”和元数据（metadata）两部分组成。正文回答“知道什么”；元数据记录来源、确认状态、适用范围与时效。未知项、冲突与 Gap 是与知识关联的待处理状态，不是正文内容。</p><details id="i613y7c5" class="supplement-material"><summary><span id="im7rth65">Design Context @ Figma</span><span class="supplement-label">延伸阅读</span></summary><div class="supplement-content"><p id="in2um1oa">参考 Figma 的拆解，Design Context 可以看作六个相互重叠的内容层面。它们不是另一个知识库，也不是 metadata 字段；这些内容可以被提炼为项目 / 设计知识，并在具体任务中按需进入 Context。</p><table class="design-context-table"><thead><tr><th id="iqow4cgd">层面</th><th id="in5nijgb">回答什么</th><th id="izhycr1g">典型信息</th></tr></thead><tbody><tr><td><strong>User context</strong><br/>用户上下文</td><td>谁在使用，以及此刻要完成什么？</td><td>目标、心智模型、技术能力、情绪状态、文化背景</td></tr><tr><td><strong>Environmental context</strong><br/>环境上下文</td><td>在什么条件下使用？</td><td>设备、屏幕尺寸、环境光、可用注意力</td></tr><tr><td><strong>Business / product context</strong><br/>业务与产品上下文</td><td>业务要达成什么，当前有什么约束？</td><td>产品阶段、成功标准、业务约束、团队交付能力</td></tr><tr><td><strong>Brand / design system context</strong><br/>品牌与设计系统上下文</td><td>什么才符合已有产品体验？</td><td>品牌语气、颜色、字体、间距、组件行为、设计规范</td></tr><tr><td><strong>Technical / platform context</strong><br/>技术与平台上下文</td><td>什么方案能在现实技术条件下工作？</td><td>平台规范、性能预算、无障碍要求、工程约束</td></tr><tr><td><strong>Medium / platform conventions</strong><br/>媒介与平台惯例</td><td>用户对这种媒介已经期待什么？</td><td>原生移动端、Web、邮件等不同媒介的交互惯例</td></tr></tbody></table><p id="ifmaw041" class="reference-note">参考：<a href="https://www.figma.com/resource-library/design-context-ai/#what-design-context-includes" target="_blank" rel="noopener noreferrer">Figma — What design context includes</a></p></div></details><h3 id="ib8h4h0f">2.3 索引与检索</h3><ul id="ivf5lgny"><li id="ixs9q3kh"><strong id="i3gj46p">索引（Indexing）</strong>：提前整理“有哪些 context、分别在哪里、适用于什么任务”。除记录知识页位置外，还需定义内容的分类、命名、关联关系和权威级别，例如当前业务规则优先于旧版方案，正式规范优先于临时讨论。索引解决的是“去哪里找、哪些内容更可信”的问题。</li><li id="imbx4aus"><span id="i7pwkp2b">检索（Retrieval）</span>：用户提出具体任务后，系统根据任务语言和任务类型，从索引中缩小范围、选择并读取当前需要的 context。检索解决的是“这次读什么、按什么顺序读、哪些内容不应读”的问题，避免将所有资料同时加载造成噪音。</li></ul><p id="ivf5lgny-2">可以将整个环节理解为一次地图导航：Wiki 知识页是地图上的地点，<code dir="ltr">Context index</code> 是可查询的地图目录，context retrieval protocol 是通用的导航规则，task route 是完成一类任务的推荐路线；检索则是沿着这条路线实际读取相关内容。</p><p id="isorzaq2">例如“设计 DataSuite 的 MCP 创建页”，检索规则可以规定：先明确当前任务和业务对象，再读取相关的 MCP 创建流程、Tool 配置与权限规则、DataSuite 已有业务决策，以及现有页面和 Figma。若当前业务缺少可复用模式，再补充跨业务参考案例。</p><pre id="i0etr2hr">用户任务：帮我设计 DataSuite 的 MCP 创建页
+        ↓
+按任务索引命中：设计 MCP 创建页
+        ↓
+读取 MCP 创建流程 → Tool 与权限规则 → DataSuite 现有页面与设计决策
+        ↓
+必要时补充跨业务参考案例</pre><details id="iiq1jh" class="supplement-material"><summary><span id="iscywe">Context Architecture @ NN/G</span><span class="supplement-label">延伸阅读</span></summary><div class="supplement-content"><ol start="1"><li><p id="i7gn98f"><b>先盘点 context 生态<br/></b>不只整理知识库，还要一起考虑：系统指令与 guardrails、RAG 检索内容、Skills、Tools/MCP、长期记忆、当前会话和用户 prompt。运行时由这些来源动态组成 context。 <a href="https://www.nngroup.com/articles/context-architecture/">NN/G</a></p></li><li><p id="i5pgpyn"><b>结构化 context<br/></b>为内容建立层级、分类和权威性规则，例如：正式且当前的产品规则优先于团队笔记，核心流程优先于边缘案例，废弃资料不参与检索。这样减少噪音，而不是让模型在所有资料里猜。 <a href="https://www.nngroup.com/articles/context-architecture/">NN/G</a></p></li><li><p id="i9uhjcg"><b>提升可发现性<br/></b>用 taxonomy、统一词汇和清晰命名，让用户任务能匹配到正确的知识或 skill。例如用“重置密码”而不是内部术语“credential-recovery workflow”。名称、描述和分类不应重叠或含糊。 <a href="https://www.nngroup.com/articles/context-architecture/">NN/G</a></p></li><li><p id="ibn9ztx"><b>按用户心智模型建立关联<br/></b>定义概念之间的关系：用户说的“无法登录”对应“账号访问”，可能关联“密码重置”“账户解锁”“身份验证”。文章称这类关系结构为 ontology，它帮助 AI 缩小范围并正确选择工具。 <a href="https://www.nngroup.com/articles/context-architecture/">NN/G</a></p></li><li><p id="ivp9kei"><b>设计检索与优先级<br/></b>检索时先按任务分类缩小候选范围，再按权威性、时效性、适用范围选择内容；不要把所有 context 全部加载。文章特别强调 context 越多不一定越好，过量会增加成本、延迟和错误率。 <a href="https://www.nngroup.com/articles/context-architecture/">NN/G</a></p></li><li><p id="i7y2xrg"><b>为记忆设规则<br/></b>明确什么该记住、如何索引、何时检索、保存多久。例如无障碍偏好可跨会话保留，当前排障过程只在本次会话可用，已解决的问题归档。 <a href="https://www.nngroup.com/articles/context-architecture/">NN/G</a></p></li></ol></div></details><h2 id="ivyqa817">3. Flowwork：参考与 Insight</h2>
+<p>Flowwork 是一套围绕 Context Wiki 组织知识沉淀、任务调用和持续维护的系统：由项目 Contract 约定范围与规则，再由一组分工 skill 完成初始化、沉淀、查询、维护和下游调用。</p>
+<h3>3.1 使用流程</h3>
+<pre>收集会议、PRD、设计稿、代码和评审反馈等新材料
+        ↓
+判断可否沉淀：来源可信度、适用范围与时效
+        ↓
+写入或更新 Context Wiki；冲突和未知记录为 Gap
+        ↓
+按任务读取所需上下文并完成工作
+        ↓
+将任务中验证的新结论回写 Context Wiki</pre>
+<h3>3.2 系统构成</h3>
+<table><thead><tr><th>组成</th><th>作用</th></tr></thead><tbody>
+<tr><td>项目 Contract</td><td><code>context-wiki.yaml</code> 定义项目范围、知识类型、来源优先级、证据要求、时效、权限和术语；规定哪些内容可以沉淀、如何记录未知与冲突，以及更新和回写的边界。</td></tr>
+<tr><td>总入口</td><td>识别任务类型、当前阶段和交付目标，选择对应的 task-path，并追踪缺失信息、未完成事项和最终回写。</td></tr>
+<tr><td>分工 skill</td><td>分别负责初始化 Wiki、接收并沉淀新材料、按任务查询并组合 Context Pack、健康检查与定期维护，以及为下游 Agent 建立消费入口。</td></tr>
+</tbody></table>
+<h3>3.3 导航机制</h3>
+<p>Flowwork 通过 index、alias 和 task-path 提供三层导航。</p>
+<table><thead><tr><th>导航项</th><th>作用</th></tr></thead><tbody>
+<tr><td>index</td><td>知识目录，列出知识页及其入口。</td></tr>
+<tr><td>alias</td><td>术语映射，将简称、旧称或不同叫法定位到同一规范知识页。</td></tr>
+<tr><td>task-path</td><td>面向重复任务的执行路线：何时触发、先读什么、按什么顺序读、需要做哪些判断、何时停止或分支、如何验证覆盖度。任务范围相同就复用并检查 Coverage，读取路径明显不同才新建或拆分。</td></tr>
+</tbody></table>
+<details class="supplement-material"><summary><span>task-path 的最小结构</span><span class="supplement-label">延伸阅读</span></summary><div class="supplement-content"><p>一份 task-path 是一个完整的 Markdown 文档，而不只是其中的读取步骤。</p><table><thead><tr><th>部分</th><th>说明</th></tr></thead><tbody>
+<tr><td>Trigger</td><td>什么任务或输入会触发这条路径。</td></tr>
+<tr><td>Minimal read path</td><td>最少要读哪些知识页、材料和来源，以及推荐顺序。</td></tr>
+<tr><td>Decisions</td><td>执行过程中的关键判断、术语边界和取舍规则。</td></tr>
+<tr><td>Stop or branch</td><td>什么时候停止推断、向人确认、转入另一条路径或建立 Gap。</td></tr>
+<tr><td>Verification</td><td>如何检查来源、状态、时效、覆盖度和结论是否可用。</td></tr>
+<tr><td>Coverage</td><td>这条路径已覆盖什么，明确没有覆盖什么。</td></tr>
+<tr><td>Evaluation</td><td>如何判断这条路径是否减少遗漏、重复读取和返工。</td></tr>
+</tbody></table></div></details>
+<h3>3.4 沉淀机制</h3>
+<table><thead><tr><th>机制</th><th>作用</th></tr></thead><tbody>
+<tr><td>Contract 约束</td><td><code>context-wiki.yaml</code> 定义范围、证据、时效、权限和回写方式。</td></tr>
+<tr><td>来源与知识分层</td><td>原始材料保留在 source；Context Wiki 维护可复用、可追溯的知识结论。</td></tr>
+<tr><td>不确定性可追踪</td><td>冲突、过期、待确认和缺口以状态或 Gap 保留，并指向后续处理。</td></tr>
+<tr><td>入口同步</td><td>知识变化时同步检查 index、alias 和 task-path，保证后续任务可以找到。</td></tr>
+<tr><td>按需回写</td><td>支持直接写入、提交候选供确认、仅显式请求时写入三种方式。</td></tr>
+</tbody></table>
+<h3>3.5 Insight</h3>
+<ul>
+<li><strong>先定义知识的边界与规则。</strong>用 Contract 说明业务范围、来源、证据、时效、权限和回写方式。</li>
+<li><strong>原始材料与可复用知识分层。</strong>保留来源，Wiki 维护经过提炼、可追溯的结论。</li>
+<li><strong>围绕任务组织调用。</strong>明确当前任务需要读什么、按什么顺序读，以及何时停止或向人确认。</li>
+<li><strong>让未知与缺口持续可见。</strong>保留冲突、待核验项和 Gap，指向后续处理。</li>
+<li><strong>让使用结果反哺知识。</strong>任务中验证的新结论回到 Wiki，知识变化后同步检查调用入口。</li>
+</ul>
+<p>可借鉴的是“产生与维护 → 发现并处理 Gap / 来源问题 → 在真实任务中使用 → 使用结果反哺上下文”的闭环。</p>
+<h2 id="io6zzavm">4. UX Context @ Design</h2><p id="iy7v6y1">上下文工程为 Design Agent 组织并提供与任务相关的 Context；Design Agent 基于这些 Context 完成设计，并将过程中产生的项目理解、设计决策、评审证据和 Gap 按确认状态回写到 Context Wiki；是否同步到业务 Knowledge Base 由设计师判断。</p><figure class="usage-flow"><img src="../assets/work/ux-context/usage-flow.png" alt="按阶段使用与沉淀上下文流程图" class="usage-flow-image"/></figure><p>下表明确各阶段需要读取的 Context，以及确认后应沉淀的内容。</p><table class="design-phase-table"><thead><tr><th>设计阶段</th><th id="iobti8">读取什么</th><th id="i6qkpu">沉淀什么</th></tr></thead><tbody><tr><td>设计前</td><td id="i2br2t7">本次任务素材 → 项目上下文</td><td>有证据、后续会复用的项目理解进入项目上下文</td></tr><tr><td>设计中</td><td>本次需求分析 → 设计上下文</td><td>—</td></tr><tr><td>设计后</td><td>—</td><td>设计完成后统一沉淀：已确认的方案与取舍、评审与验证结论，以及相关决策的新增、调整、替代或废弃状态</td></tr></tbody></table><p id="isdtobo"><strong>项目上下文：</strong>用于理解项目与任务，包含当前业务的对象、用户、场景、流程、权限、价值观；相关来源、未知项、冲突和 Gap。</p><p><strong>设计上下文：</strong>用于继承已有设计知识与约束，包含与本次需求相关的设计决策、模式、组件、交互约束、Figma；必要的流程 / 权限边界；需要时的跨业务相似设计方案。</p><p id="id37jxx">* 两个 Pack 都不应包含全量会议记录、无关业务线内容、未筛选原始资料或无关历史设计。</p><div id="ii5xcy" class="ux-context-structure"><h3 id="iwoxum">4.1 UX Context Structure</h3><table><thead><tr><th>部分</th><th>职责</th></tr></thead><tbody><tr><td>知识层</td><td>Smart / DataSuite / Space 各自的 Context Wiki；每套 Wiki 包含项目上下文和设计上下文</td></tr><tr><td>调用与维护层</td><td>先根据需求生成供 Research 使用的 Context Pack；再根据 Brief 生成供 Design Agent 设计时参考的 Context Pack；处理来源、冲突、未知和 Gap</td></tr><tr><td>消费效果验证层</td><td id="ilne6x">验证 Design Agent 的方案是否遵守 Context 中的关键约束，以及 Context 是否减少遗漏、冲突和返工；据此更新知识、调用方式或 Gap</td></tr></tbody></table><p id="i2hdrv">* 上下文工程按任务为 Design Agent 组织 Context，并接收设计过程中的新材料；Design Agent 基于 Context 完成设计。验证层只检查 Context 是否被正确使用、是否减少遗漏与返工，不评价 Design Agent 的设计能力。</p><h4 id="ibac9l">4.1.1 知识层目录结构</h4><p id="i0khb1">每个业务项目独立维护一套 Context Wiki，只沉淀经确认、可长期复用的项目知识与设计知识。不同业务的 Wiki 相互独立，不混合存放。</p><table id="iao98o"><thead><tr></tr></thead><tbody><tr></tr><tr></tr></tbody></table><pre id="i3jiob">business-lines/
+├── data-suite/
+│   └── context-wiki/
+│       ├── common-context/
+│       │   ├── context.md          # 通用与业务共用的事实、原则与约束
+│       │   └── design-assets.md    # 通用与业务共用的设计资产入口
+│       └── products/
+│           └── data-quality/
+│               ├── product-context.md  # 产品定位与边界、用户角色与目标、业务对象及关系、流程、权限、业务规则、术语
+│               ├── design-context.md   # 当前已上线或已确认的页面与入口、页面职责、已确认设计决策、交互模式、复用边界、产品内设计约束
+│               ├── research-insights.md # 已验证的研究洞察、证据摘要、适用用户/场景、对设计的影响
+│               └── design-gotchas.md   # 真实发生过的设计反例：错误做法、为什么错、后果、正确做法
+├── smart/
+│   └── context-wiki/
+│       ├── design-assets.md
+│       ├── product-context.md
+│       ├── design-context.md
+│       ├── research-insights.md
+│       └── design-gotchas.md
+└── space/
+    └── context-wiki/
+        ├── common-context/
+        └── products/
+            └── ...</pre><p id="imwnxak">每个业务独立维护自己的 Context Wiki；多产品业务可用 common-context 存放通用与业务共用知识。</p><table id="context-naming-note"><thead><tr><th>文件</th><th>沉淀内容与形成方式</th><th>不放什么</th></tr></thead><tbody><tr><td><code>context.md</code></td><td>主要作为索引，指向已有 Knowledge Base 中通用与业务共用的事实、体验原则和设计约束；任务中产生且经确认可跨产品复用的内容，也在此补充索引</td><td>单个产品专属知识、任务临时信息、未经确认的结论</td></tr><tr><td><code>design-assets.md</code></td><td>主要作为索引，指向已有 Knowledge Base 中的设计规范，以及 Figma、设计系统和组件资产；索引随原资产更新</td><td>任务中新产生的产品理解、研究洞察和设计决策</td></tr><tr><td><code>product-context.md</code></td><td>从任务理解和需求澄清中提炼，经确认后沉淀为产品定位、用户、业务对象、流程、权限、业务规则和术语</td><td>页面如何设计、研究原文、未确认结论</td></tr><tr><td><code>design-context.md</code></td><td>从设计、评审和实现过程中确认，沉淀已采纳方案、设计决策、交互模式、复用边界、交互约束和取舍理由</td><td>业务规则原文、访谈原文、未经验证的偏好</td></tr><tr><td><code>research-insights.md</code></td><td>从调研与验证中提炼，沉淀关于用户、场景和问题的已验证洞察，以及相关证据和设计影响</td><td>具体设计方案、访谈逐字稿、问卷原始数据、未验证假设</td></tr><tr><td><code>design-gotchas.md</code></td><td>从设计使用、评审和复盘中收集真实错误案例，记录错误做法、原因、后果和正确做法</td><td>普通设计规则、预测性风险、产品逻辑事实</td></tr></tbody></table><pre id="ipkc6v4"># General Design Context
+
+## 设计价值观
+- 清晰优先于装饰。
+- 让用户在操作前理解影响范围。
+
+## 通用体验原则
+- 高风险操作提供确认或撤销路径。
+- 状态不只依赖颜色表达。
+
+## 通用模式与约束
+- 表单校验在用户可修正时就近出现。
+- 键盘可达、对比度和屏幕阅读器信息必须满足无障碍要求。</pre><h4 id="iwfemi">4.1.2 知识单元结构</h4>
+<p id="imys8hu">一个 <code>##</code> 小节是一个知识单元。Metadata 注释紧跟标题，正文到下一个同级标题之前结束；业务、产品和知识类型由文件路径确定。</p>
+<pre id="iry32r8">Knowledge Item
+= 文件路径 + ## 标题 + Metadata 注释 + 知识正文</pre>
+<table class="knowledge-item-table"><thead><tr><th>部分</th><th>包含内容</th></tr></thead><tbody>
+<tr><td>定位结构</td><td>文件路径、文件名、<code>## 标题</code>；不重复填写可由路径推导的范围。</td></tr>
+<tr><td>知识正文</td><td>可独立复用的规则、事实、洞察或设计决策；补充路径和标题无法表达的适用条件。</td></tr>
+<tr><td>必填 Metadata</td><td><code>status</code>、<code>source</code>、<code>review_at</code>；具体必填项以业务 Contract 为准。</td></tr>
+<tr><td>可选 Metadata</td><td><code>labels</code> 补充检索信号，<code>supersedes</code> 记录替代关系；有实际价值时才添加，不要求固定标签。</td></tr>
+</tbody></table>
+<div class="knowledge-item-example"><h5>知识单元格式</h5>
+<p>文件位置：<code>products/&lt;product&gt;/design-context.md</code>，具体路径由业务 Contract 声明。</p>
+<pre>## &lt;知识标题&gt;
+&lt;!--
+status: &lt;confirmed | draft | superseded | deprecated&gt;
+source: &lt;仓库相对路径，或“材料类型：原始文件名”&gt;
+review_at: &lt;YYYY-MM-DD | TBD&gt;
+--&gt;
+
+&lt;可复用的规则、事实、洞察或设计决策；写清路径和标题未表达的适用条件。&gt;</pre></div>
+<ul>
+<li><strong>status：</strong>基础状态为 <code>confirmed</code>、<code>draft</code>、<code>superseded</code>、<code>deprecated</code>，使用 Contract 声明的集合。<code>confirmed</code> 表示已在线发生且可验证，或已确认进入本次需求范围；新的设计知识与 Design Gotcha 先为 <code>draft</code>，Review 合并后才能转为 <code>confirmed</code>。</li>
+<li><strong>source：</strong>用于溯源。仓库文件使用相对路径，聊天上传材料使用“材料类型：原始文件名”；多个来源使用字符串列表。</li>
+<li><strong>review_at：</strong>记录最近一次确认或复核日期，不是到期日。确认日期使用 <code>YYYY-MM-DD</code>；尚未确认的草稿或无法核实日期的历史记录使用 <code>TBD</code>。本地草稿一律为 <code>draft</code>，日期为 <code>TBD</code>。</li>
+</ul>
+<p><code>pending-confirmation</code>、<code>unknown</code>、<code>conflict</code>、<code>gap</code> 是返回用户确认的检查状态，不是知识生命周期状态，不写入知识 Metadata 或持久化文件。</p>
+<p id="iufsgvj">Smart、DataSuite、Space 的 Context Wiki 相互独立。遇到相似设计场景时，可以参考另一业务的设计方案；是否采纳仍由当前业务重新判断，并写入当前业务自己的设计上下文。</p><h3 id="iksnb3">4.2 索引方式</h3><div class="index-methods"><p>UX Context 的检索应采用以下组合策略：</p><ol><li>路径过滤：先限定 Data Suite / Data Quality</li><li>标签 + 标题 + 全文：找明确的对象、任务、角色</li><li>向量检索：补召回同义表达和隐含相关内容</li><li>规则：强制加载必须遵守的内容</li></ol></div><div class="retrieval-steps"><h4>4.2.1 检索步骤</h4><p>向量检索只解决“意思相近但词不同”；范围、权限、状态、对象、产品归属必须先由结构化过滤保证正确。</p><h5 id="iyj9h4f">1. 先用结构过滤确定范围</h5><pre>任务：设计 Data Quality 的 Rule 创建页
+范围：data-suite → data-quality
+优先文件：product-context + design-context + research-context</pre><h5 id="ioydedw">2. 再用任务词匹配小节</h5><pre>关键词：Rule、创建、数据生产者、页面、Table
+匹配方式：
+- 标题命中：Rule 创建流程
+- 标签命中：object:rule、task:create
+- 正文全文命中：Rule、创建</pre><h5 id="i1ourns">3. 按优先级排序并组装</h5><pre>当前产品 &gt; Data Suite common-context &gt; 通用知识
+confirmed &gt; draft
+标题/标签命中 &gt; 正文命中
+更具体的小节 &gt; 泛化原则</pre></div><div class="retrieval-labels"><h4>4.2.2 检索标签</h4><p>标签补充目录、文件名和标题表达不出来的信息。工具根据路径自动生成范围标签；人工标签为可选，仅在有助于检索时补充；状态和来源作为 Metadata 一并参与筛选与排序。</p><table id="iecc36f"><colgroup><col id="idifj9k"/><col id="if6inlc"/><col id="i6fmeew"/><col id="ihwy0mn"/></colgroup><thead><tr><th>来源</th><th>字段</th><th>用于什么</th><th>示例</th></tr></thead><tbody><tr><td>自动（路径）</td><td>业务线</td><td>限定业务范围</td><td><code>data-suite</code> → <code>business_line:data-suite</code></td></tr><tr><td>自动（路径）</td><td>产品</td><td>限定产品归属</td><td><code>data-quality</code> → <code>product:data-quality</code></td></tr><tr><td>自动（文件名）</td><td>Context 类型</td><td>区分知识用途</td><td><code>design-context.md</code> → <code>context_type:design</code></td></tr><tr><td>人工标签</td><td><code>object</code></td><td>业务对象</td><td><code>object:rule</code>、<code>object:table</code></td></tr><tr><td>人工标签</td><td><code>task</code></td><td>用户任务</td><td><code>task:create</code>、<code>task:troubleshoot</code></td></tr><tr id="module-tag-row"><td>人工标签</td><td><code>module</code></td><td>功能模块</td><td><code>module:rule-management</code>, <code>module:monitoring</code></td></tr><tr><td>人工标签</td><td><code>role</code></td><td>会影响流程或权限的角色</td><td><code>role:data_producer</code></td></tr><tr><td>人工标签</td><td><code>dimension</code></td><td>区分 UX 知识关注面</td><td><code>dimension:user</code>、<code>dimension:workflow</code>、<code>dimension:interaction</code>、<code>dimension:content</code>、<code>dimension:visual</code></td></tr><tr><td>Metadata</td><td><code>status</code></td><td>筛选确认状态并参与排序</td><td><code>confirmed</code>、<code>draft</code>、<code>superseded</code>、<code>deprecated</code></td></tr><tr><td id="ijtnmr">Metadata</td><td><code>source</code></td><td>回溯知识来源</td><td id="ixx1w7xi">Figma: Data Quality Rule Create<br/>PRD: Data Quality v2.1</td></tr></tbody></table></div><h3 id="icktlji">4.3 知识录入</h3><div class="conflict-check"></div><div class="knowledge-extraction"><h4 id="i94vbh">4.3.1 现有知识库接入</h4><p>这是用于建立和补齐 Context Wiki 的批量整理工作：从现有知识库中筛选、去重，提炼首批可复用知识。它处理的是已有知识，而不是当前任务产生的增量设计结论。</p><table><thead><tr><th>环节</th><th>内容</th><th>产出物</th></tr></thead><tbody><tr><td>初始化</td><td>在当前业务项目中创建独立的 Context Wiki，配置本业务 Contract，并建立项目知识与设计知识的目录骨架。</td><td><code>context-wiki.yaml</code>、目录骨架</td></tr><tr><td>接入已有 KB</td><td>读取其他业务已整理好的历史资料，筛选与当前 Wiki 和后续设计任务相关的稳定知识。</td><td id="ii1z9m">—（外部输入，不是本阶段产出）</td></tr><tr><td>提炼并写入 Wiki</td><td>将用户与角色、业务对象、规则、权限、流程、现有页面模式和设计约束写入当前业务项目的 Context Wiki；按本业务 Contract 登记来源、更新索引，并保留状态和适用范围。</td><td>初始 Context Wiki、来源登记、索引、Gap / Conflict</td></tr></tbody></table></div><h4 id="i2ihkf">4.3.2 GitLab MR Review 与知识入库</h4><p>这一机制的首要目的，是控制 Context Wiki 中设计知识的质量。Design Agent 任务完成后，<code>context-curation</code> 将检查通过的设计知识与 Design Gotcha 整理为 Wiki 改动并提交至 GitLab Draft MR；设计团队按节奏异步 Review，只有通过并合并到主分支的内容才成为可检索的 Context。</p><table><thead><tr><th>环节</th><th>内容</th><th>结果</th></tr></thead><tbody><tr><td id="idiic2s">生成 Wiki 改动</td><td>从 Design Agent 中已确认、可复用的 Research 结论、设计决策和评审结果整理出 Wiki 改动。</td><td>变更分支</td></tr><tr><td>提交 Draft MR</td><td>将改动提交为 GitLab Draft MR；主分支的 Context Wiki 保持不变。</td><td>待设计 Review 的 MR</td></tr><tr><td>设计 Review</td><td>设计团队按节奏核对证据、体验逻辑、可复用性、适用范围及与已有知识的一致性。</td><td>通过、要求修改或关闭 MR</td></tr><tr><td>合并入库</td><td>仅通过 Review 的 MR 合并到主分支；<code>context-retrieval</code> 只读取主分支中的已确认知识。</td><td>Confirmed Context Wiki</td></tr></tbody></table><h4 id="i2ihkf-2">4.3.3 冲突检查与状态更新</h4><p id="i4uyieg">新知识写入 Wiki 前，<code>context-curation</code> 会将它与当前业务项目的 Context Wiki 中已有知识进行比对，判断是否重复、冲突或可能过期。系统先按路径和 Context 类型缩小范围，再通过标题、人工标签和语义检索，查找同一对象、同一任务、同一适用范围下的已确认知识进行比对；例如编辑 Rule 创建流程时，优先检查带有 <code>object:rule</code>、<code>task:create</code> 的小节。</p><figure aria-label="知识入库确认流程图" class="diagram-design-flowchart knowledge-entry-flow"><svg id="iv87l7g" viewBox="0 0 1320 408" role="img" aria-labelledby="knowledge-entry-flow-title knowledge-entry-flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="knowledge-entry-flow-title">知识入库确认流程</title>
+<desc id="knowledge-entry-flow-desc">候选知识先与已有知识比对；重复、冲突、可能过期或信息不足时暂停写入并返回用户确认。检查通过后，项目知识与已采用的 Research Insight 按授权直接更新，设计知识与 Design Gotcha 经 Draft MR、设计 Review 和合并后进入 Context Wiki。</desc>
+<defs>
+<marker id="knowledge-entry-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#778083"/></marker>
+<marker id="knowledge-entry-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#363D3C"/></marker>
+<marker id="knowledge-entry-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#778083"/></marker>
+</defs>
+<rect width="1320" height="408" fill="#FFFFFF"/>
+<!-- Connections precede nodes; every off-axis turn uses an 8px elbow. -->
+<g fill="none" stroke="#778083" stroke-width="1" marker-end="url(#knowledge-entry-arrow)">
+<path data-edge="candidate-compare" d="M200 144 H248"/>
+<path data-edge="compare-check" d="M448 144 H488"/>
+<path data-edge="check-type" d="M568 144 H632"/>
+<path data-edge="check-confirm" d="M528 184 V296"/>
+<path data-edge="confirm-compare" d="M432 328 H356 Q348 328 348 320 V176" stroke-dasharray="4 4"/>
+<path data-edge="type-project" d="M688 104 V88 Q688 80 696 80 H824"/>
+<path data-edge="type-design" d="M688 184 V248 Q688 256 696 256 H824"/>
+<path data-edge="project-wiki" d="M1048 80 H1080 Q1088 80 1088 88 V120 Q1088 128 1096 128 H1120"/>
+<path data-edge="design-wiki" d="M1048 256 H1080 Q1088 256 1088 248 V184 Q1088 176 1096 176 H1120"/>
+</g>
+<!-- Branch captions sit clear of their connectors and node outlines. -->
+<g font-family="Geist, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="12" fill="#778083" text-anchor="middle">
+<rect x="580" y="120" width="40" height="16" fill="#FFFFFF"/><text x="600" y="132">通过</text>
+<rect x="464" y="224" width="56" height="24" fill="#FFFFFF"/><text x="492" y="240">需确认</text>
+<rect x="284" y="224" width="56" height="24" fill="#FFFFFF"/><text x="312" y="240">确认后</text>
+<rect x="720" y="48" width="80" height="24" fill="#FFFFFF"/><text x="760" y="64" font-size="16">项目知识</text>
+<rect x="720" y="224" width="80" height="24" fill="#FFFFFF"/><text x="760" y="240" font-size="16">设计知识</text>
+</g>
+<g font-family="Geist, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" fill="#1F2528">
+<g data-node="candidate">
+<rect x="40" y="112" width="160" height="64" rx="4" fill="#FFFFFF" stroke="#D8DCDA"/>
+<text x="56" y="140" font-size="16" font-weight="600">候选知识</text>
+<text x="56" y="160" font-size="12" fill="#778083">新增或修改知识</text>
+</g>
+<g data-node="compare">
+<rect x="248" y="112" width="200" height="64" rx="4" fill="#FFFFFF" stroke="#D8DCDA"/>
+<text x="264" y="140" font-size="16" font-weight="600">检索并比对</text>
+<text x="264" y="160" font-size="12" fill="#778083">来源、适用条件与已有结论</text>
+</g>
+<g data-node="check" text-anchor="middle">
+<path d="M528 104 L568 144 L528 184 L488 144 Z" fill="#FFFFFF" stroke="#D8DCDA"/>
+<text x="528" y="148" font-size="16" font-weight="500">通过？</text>
+</g>
+<g data-node="type" text-anchor="middle">
+<path d="M688 104 L744 144 L688 184 L632 144 Z" fill="#FFFFFF" stroke="#D8DCDA"/>
+<text x="688" y="148" font-size="16" font-weight="500">知识类型</text>
+</g>
+<g data-node="project-write">
+<rect x="824" y="40" width="224" height="88" rx="4" fill="#FFFFFF" stroke="#D8DCDA"/>
+<text x="840" y="68" font-size="16" font-weight="600">直接更新</text>
+<text x="840" y="92" font-size="12" fill="#778083">含已采用的 Research Insight</text>
+<text x="840" y="112" font-size="12" fill="#445050">按授权提交</text>
+</g>
+<g data-node="design-review">
+<rect x="824" y="216" width="224" height="80" rx="4" fill="#FFFFFF" stroke="#D8DCDA"/>
+<text x="840" y="244" font-size="16" font-weight="600">Draft MR · 设计 Review</text>
+<text x="840" y="268" font-size="12" fill="#778083">含 Design Gotcha</text>
+<text x="840" y="284" font-size="12" fill="#445050">通过 Review 后合并</text>
+</g>
+<g data-node="wiki">
+<rect x="1120" y="112" width="160" height="80" rx="4" fill="#FAFBFB" stroke="#363D3C" stroke-width="1.2"/>
+<text x="1136" y="144" font-size="16" font-weight="600">Context Wiki</text>
+<text x="1136" y="168" font-size="12" fill="#445050">confirmed 知识</text>
+</g>
+<g data-node="confirm">
+<rect x="432" y="296" width="192" height="64" rx="4" fill="#FAFBFB" stroke="#D8DCDA" stroke-dasharray="4 4"/>
+<text x="448" y="324" font-size="16" font-weight="600">返回用户确认</text>
+<text x="448" y="344" font-size="12" fill="#778083">重复、冲突、过期或信息不足</text>
+</g>
+</g>
+</svg></figure><p id="i4uyieg-2">候选知识先与当前业务 Wiki 比对。重复、冲突、旧知识可能过期或信息不足时，返回用户确认并暂停写入；检查通过后，项目知识与已采用的 Research Insight 可按授权直接更新，设计知识与 Design Gotcha 进入 Draft MR，由设计团队 Review 并合并。其他业务 Wiki 和通用设计知识只作为参考，不参与当前业务的冲突判断。</p><table><thead><tr id="iwbz67u"><th id="i9kejp1">知识类型</th><th id="iyyvxfl">进入冲突检查前</th><th>人工确认与处理</th></tr></thead><tbody><tr id="io7nwqk"><td id="i1puuvl">项目知识</td><td>由 context-curation 与已有项目知识比对。</td><td>检查通过直接入库；真实冲突、旧知识可能过期或信息不足时，回到 Design Agent，由当前用户（设计师、产品或开发）确认。</td></tr><tr><td id="iyue53i">设计知识</td><td>由 context-curation 与已有设计知识比对。</td><td>检查通过后进入 GitLab Draft MR；设计团队 Review 并合并后才能入库。发现冲突或信息不足时，先返回用户确认，暂停写入与交付。</td></tr></tbody></table><p id="conflict-result-intro"><code>context-curation</code> 将检查结果归为以下六类，并按对应规则处理。</p><table id="iipilns"><thead><tr><th id="it5zhj6">检查结果</th><th id="i0p72ct">定义与举例</th><th id="io7x301">系统处理</th></tr></thead><tbody><tr><td id="i58c9j1">无冲突</td><td id="ihohulo"><strong>定义：</strong>没有同对象、同任务、同范围的已有知识，或已有知识与新结论可以同时成立且不重复。<br/><strong>举例：</strong>首次录入“Data Quality 的 Rule 支持批量启用”，Wiki 中没有同范围的相关规则。</td><td id="icwwqac">可作为新增知识进入后续确认流程。</td></tr><tr><td id="irbsyti">重复</td><td id="i9tcj8f"><strong>定义：</strong>新旧知识的结论、适用条件和范围相同。<br/><strong>举例：</strong>两处都说明“Rule 挂在 Table 上”。</td><td id="it6s4jf">提示合并，保留一个权威位置。</td></tr><tr><td id="iex64fm">可共存</td><td id="i9dpg6a"><strong>定义：</strong>结论看似不同，但适用范围或条件不同，因此可以同时成立。<br/><strong>举例：</strong>Shared 规定默认使用 Table；Data Quality 规定移动端异常处理使用紧凑列表。</td><td id="iw3ytwm">不冲突；分别保留，并写清各自的适用条件。</td></tr><tr><td id="iomsbko">真实冲突</td><td id="itvdsh4"><strong>定义：</strong>同一对象、任务和适用范围下，新旧结论不能同时成立。<br/><strong>举例：</strong>两处对同一角色能否编辑已发布 Rule 给出相反结论。</td><td id="ihmmyin">不允许两条同时作为 <code>confirmed</code> 召回；返回新旧结论、来源与适用条件，等待对应角色确认；确认前不写入 Wiki，也不提交 MR。</td></tr><tr><td id="i5js805">旧知识可能过期</td><td id="i8ni8om"><strong>定义：</strong>新材料与旧知识不一致，且新材料的版本或时间更新，但尚不能自动确认旧知识已经失效。<br/><strong>举例：</strong>旧 Figma 决策与新版 PRD 不一致。</td><td id="i65108y">标记旧知识待核验；确认后更新或废弃，新材料在确认前不进入 <code>confirmed</code>。</td></tr><tr><td id="ijgpga7">信息不足</td><td id="im9mrph"><strong>定义：</strong>缺少来源、适用范围、条件或明确结论，无法完成冲突判断。<br/><strong>举例：</strong>材料只写“使用紧凑列表”，但没有说明对应的产品和使用场景。</td><td id="ibpeeiz">转为 Gap，不写入正式知识。</td></tr></tbody></table><p>如果新结论确认取代旧结论，直接更新原有知识小节；GitLab 会保留修改历史。只有适用范围不同、可以同时成立时，才分别保留两条知识并写清各自条件。</p><p>只有合并到主分支且为 <code>confirmed</code> 的知识可被 <code>context-retrieval</code> 读取；<code>draft</code> 默认不进入 Context Pack。如果 Wiki 中仍存在未解决冲突，<code>context-retrieval</code> 不召回相关知识，并标记为 Gap，等待下一次知识维护时处理。</p><h3 id="inchqfw">4.4 Skill Capability</h3><table><thead><tr><th>能力</th><th>使用要求</th></tr></thead><tbody><tr><td>项目范围、来源、状态和规则</td><td>必须</td></tr><tr><td id="ijturvl">接收、评估并沉淀新材料（包括 Design Agent 设计后交回的候选结论、冲突和 Gap）</td><td>必须</td></tr><tr><td id="ig3wbu6">按任务查询和组合 Context Pack</td><td>必须</td></tr><tr><td>轻量健康检查</td><td>需要，但可先轻量</td></tr><tr><td>初始化 GitLab Wiki 并接入首批 KB</td><td>新业务首次需要；业务知识库更新时也需要</td></tr><tr><td>总入口和任务调度</td><td>需要整合为 Design Agent 的任务入口，不一定独立暴露</td></tr><tr><td>定期自动巡检</td><td>后期需要</td></tr></tbody></table><h3>4.5 交付物</h3><pre id="ivk7sdw">Codex
+└── UX Context skillpack
+    ├── knowledge-base-ingestion   ← Design Agent 之外
+    ├── context-retrieval
+    └── context-curation
+
+GitLab：每个业务项目各自维护 Context Wiki
+├── data-suite/
+│   └── context-wiki/
+│       ├── context-wiki.yaml
+│       ├── product-context.md
+│       └── design-context.md
+├── smart/
+│   └── context-wiki/
+│       └── context-wiki.yaml
+└── space/
+    └── context-wiki/
+        └── context-wiki.yaml</pre><table><thead><tr><th>交付物</th><th>位置</th><th>说明</th></tr></thead><tbody><tr><td>UX Context Wiki + Contract</td><td>GitLab</td><td>每个业务项目各自维护一套 Context Wiki 与本业务的 context-wiki.yaml Contract。</td></tr><tr><td><code>knowledge-base-ingestion</code></td><td>Codex</td><td>用于批量把已有 KB 提炼为 Wiki 知识。</td></tr><tr><td><code>context-retrieval</code></td><td>Codex</td><td id="irgh19k">Research 前读取 Research Context；设计前读取 Design Context。</td></tr><tr><td><code>context-curation</code></td><td>Codex</td><td>Research 后提炼已验证洞察；设计和评审后将已确认的设计决策、模式和约束写回 Wiki；未确认内容标记为候选、Conflict 或 Gap。</td></tr></tbody></table></div><h2 id="iblxt0sw">5. 阶段性目标与有效性验证</h2><h3 id="i0m97p1l-3">5.1 阶段性目标</h3><table><thead><tr><th>阶段目标</th><th>完成标准</th><th>时间</th></tr></thead><tbody><tr><td>跑通沉淀</td><td>在真实 DataSuite 项目中，能把需求、会议、调研、设计过程中的有效信息记录为结构化上下文。</td><td rowspan="3">第 1–2 周</td></tr><tr><td>跑通检索与调用</td><td>给定具体需求，Design Agent 能从已有上下文中找出相关内容，排除无关信息，并在生成前使用。</td></tr><tr><td>跑通更新维护</td><td>新需求、设计决策或评审反馈进入后，能更新旧结论、标记冲突和待确认项，而非不断堆新资料。</td></tr><tr><td>跑通完整闭环</td><td>实现“记录 → 找到 → 使用 → 设计产出 → 回写更新”的循环，并能控制上下文质量与规模。</td><td>1 周</td></tr><tr><td>验证设计增益</td><td>用同一真实需求对比“仅需求”和“需求 + Context”的产出，验证是否减少关键遗漏、冲突、澄清与返工。</td><td>TBD</td></tr></tbody></table><h3 id="i6xdoty6">5.2 实施顺序</h3><ol><li><strong>确定试点：</strong>选择一个业务和一项真实 Design Agent 任务，明确参与角色与验证指标。</li><li><strong>初始化 Wiki：</strong>建立 <code>context-wiki.yaml</code>、通用层和业务层目录，并确定范围、来源、状态及读写规则。</li><li><strong>接入现有知识：</strong>用 <code>knowledge-base-ingestion</code> 从已有 KB 提炼首批知识，形成可用的 Context 基础。</li><li><strong>接入检索与调用：</strong>将 <code>context-retrieval</code> 接入 Design Agent，在 Research、设计和评审阶段按任务读取相关 Context。</li><li><strong>接入提炼与沉淀：</strong>由 <code>context-curation</code> 检查新结论与已有知识；项目知识检查通过直接写入，有问题时回到 Design Agent 确认；设计知识经 Draft MR Review 后合并。</li><li><strong>跑通完整闭环：</strong>在试点任务中验证“检索 → 使用 → 提炼 → 确认 → 更新 Wiki”的全过程。</li><li id="izwh50b"><strong>根据结果迭代：</strong>依据知识遗漏、冲突、重复澄清和设计返工情况，调整 Contract、检索规则与沉淀规则。</li></ol><h3 id="i0m97p1l-2">5.3 验证有效性</h3><p id="ihrqj9ix">分三层验证：</p><table><thead><tr><th>层级</th><th id="iaoiltt5">要验证什么</th><th>方法</th></tr></thead><tbody><tr><td>知识质量</td><td>Wiki 中的内容是否可信、仍有效、范围明确</td><td>检查来源、确认状态、时效、冲突和 Gap</td></tr><tr><td>使用正确性</td><td>Design Agent 是否真正使用了正确的 Context</td><td>为 Context Pack 标记来源；检查设计结果是否满足其中的关键业务和设计约束</td></tr><tr><td>设计增益</td><td>有 Context 是否让设计结果更好</td><td>用同一真实任务比较“只给需求”与“需求 + Context Pack”；尽量由不了解输入来源的评审者对照</td></tr></tbody></table><p id="ixzzv3ti">重点观察：关键遗漏和业务 / 设计冲突是否减少；评审中重复补背景、重复澄清是否减少；首轮评审返工是否减少；已确认决策是否被正确复用。</p><h2 id="practice-issues">6. 实践中的问题与调整</h2>
+
+<h3 id="wiki-routing-issue">6.1 整理知识时，路由不到正确的 Wiki</h3>
+<p>输入材料后，知识整理有时无法定位到正确的业务 Wiki，影响后续读取、比对和写入。</p>
+<p><strong>调整：增加 <code>context-routing</code>。</strong>在读取或沉淀知识前，先根据任务材料识别业务，再通过统一的 Registry 定位业务仓库和 Wiki Contract，验证后交给 <code>context-retrieval</code> 或 <code>context-curation</code>。</p>
+<p>业务不明确、映射缺失或仓库无法验证时，返回具体原因和需要确认的信息，暂停后续读写。业务识别、仓库映射和知识整理各自有明确的职责。</p>
+
+<h3 id="knowledge-quality-issue">6.2 不同材料生成的知识，有的少，有的乱</h3>
+<p>不同来源的材料生成的知识，在数量、关键内容覆盖和组织方式上不一致。需要先明确什么值得沉淀，再用统一标准判断提炼质量。</p>
+<h4>明确知识范围与事实要求</h4>
+<p>只沉淀材料直接支持、适用条件明确、会影响后续同类任务的事实、已确认规则与决策。内容必须已经发生且可验证，或已确认进入本次需求范围；讨论中的建议、计划、假设和未经采用的发现保留在任务材料中。</p>
+<h4>建立统一的知识质量标准</h4>
+<table class="knowledge-quality-criteria"><thead><tr><th>标准</th><th>检查什么</th></tr></thead><tbody>
+<tr><td>事实与依据</td><td>每条结论是否能回指材料；是否把推测、建议或计划写成了事实；是否补入材料没有的信息。</td></tr>
+<tr><td>关键内容覆盖</td><td>材料中会影响后续判断的规则、约束和已确认结论是否遗漏。材料未提供的信息不算漏提。</td></tr>
+<tr><td>结构与边界</td><td>每个知识单元是否表达可独立复用的结论，适用条件和分类是否明确，同义重复和混合内容是否被识别。</td></tr>
+<tr><td>可追溯与可用性</td><td>来源、状态和复核日期是否准确；后续任务能否据此理解结论、核对依据并判断是否适用。</td></tr>
+</tbody></table>
+<p><strong>待验证：对比不同 source 的提炼质量。</strong>选择会议纪要、PRD、Research 和设计评审等材料，先人工标出各份材料中应提炼的关键事实，再用同一套标准检查错误、遗漏、重复和分类混杂。比较时同时考虑材料本身的信息量与明确程度，记录不同来源的优势和缺口。</p>
+
+<h3 id="knowledge-boundary-issue">6.3 有的知识边界不明确</h3>
+<p>例如“流程”既可能描述产品规则，也可能描述交互设计。同一份材料往往同时包含两类信息，按材料名称整体分类容易产生混淆。</p>
+<p><strong>调整：按每条知识回答的问题分类。</strong></p>
+<table class="knowledge-boundary-examples"><thead><tr><th>类型</th><th>回答什么</th><th>流程类材料中的内容</th></tr></thead><tbody>
+<tr><td>产品知识</td><td>产品提供什么能力、谁能做什么、何时允许或禁止。</td><td>提交与审批的前置条件、角色权限、业务状态流转，以及状态变化后允许的动作。进入 <code>product-context.md</code>。</td></tr>
+<tr><td>设计知识</td><td>用户如何看到、操作并理解这些产品能力。</td><td>从哪个页面进入、操作步骤如何组织、处理中显示什么，以及成功或失败时如何反馈。进入 <code>design-context.md</code>。</td></tr>
+</tbody></table>
+<p>一个候选同时包含两类信息时，拆成独立知识单元，分别进入对应文件。分类依据是结论的含义；同一份流程材料可以产生不同类型的知识。</p>
+
+<h2 id="it26yph">7. 开放问题</h2>
+<p>知识单元格式、确认状态和读写边界已经明确。接下来需要在真实任务中验证：什么信息值得提供、提供多少，以及这套机制能否持续带来收益。</p>
+
+<h3 id="i6up7of">7.1 哪些设计材料真正有帮助？</h3>
+<p>已有页面、设计决策理由、评审记录和 Research 原始证据，分别能补足哪些判断？提炼后的知识是否已经足够，什么情况下仍需要回源查看细节？当前 skill 只对 Contract 登记的 KB 来源继续检索；这一范围是否覆盖实际需要，也要通过任务验证。</p>
+<p>可以固定任务输入，分别补充不同类型的材料，比较关键约束是否更完整、误解是否减少。原始研究数据尤其需要控制粒度：补充多少片段就能支持判断，什么时候反而掩盖了重点？</p>
+
+<h3 id="iop93ey">7.2 Context 应该提供到什么程度？</h3>
+<p>“最小充分”已经是检索原则，但具体的知识粒度、读取量和停止条件仍需实测。同一任务逐步增加 Context 时，新增信息从什么时候开始不再改变判断？是否会出现重复内容、局部例外和相似方案互相干扰的情况？</p>
+<p>需要同时观察关键遗漏、无关信息比例、读取量和耗时。Wiki 扩大后，也要验证当前按次构建的临时索引能否保持检索质量与速度，依据实际瓶颈再调整检索方式。</p>
+
+<h3 id="context-use-validation">7.3 如何判断 AI 确实用对了 Context？</h3>
+<p>来源标注能说明读过什么，还需要检查这些信息是否真正约束了方案。例如权限规则是否体现在可见入口和操作状态中，流程限制是否影响了路径，已有设计决策是否被正确复用。</p>
+<p>当结果出错时，怎样区分“没有检索到”“Context Pack 没有保留关键条件”和“生成时没有遵守”？需要建立从关键约束到设计结果的对照方式，同时验证人工核对的成本能否接受。</p>
+
+<h3 id="context-reuse-boundaries">7.4 一个项目的结论，能复用到什么程度？</h3>
+<p>已确认的结论仍有适用范围。用户、业务对象、权限、任务频率或平台发生变化后，哪些条件会让原方案失效？知识写得过于具体，可能难以复用；写得过于抽象，又可能失去原有约束。</p>
+<p>可以追踪同一知识在后续任务中的采纳情况：哪些直接沿用，哪些需要改写，哪些必须放弃。跨业务内容继续作为参考，由当前业务重新判断；复用结果可帮助验证适用条件需要写到多细。</p>
+
+<h3 id="context-maintenance">7.5 谁来维护持续变化的知识？</h3>
+<p>产品规则、设计稿或组件发生变化后，哪些知识需要触发复核？由谁确认影响范围、处理替代关系，并跟进任务返回的冲突和 Gap？<code>review_at</code> 记录了最近一次复核日期，但后续由谁接手、何时处理，仍需要明确的协作安排。</p>
+<p id="ine4dc6">维护也有成本：如果每次任务都产生大量候选知识和 Review 请求，是否会超过团队的处理能力？需要记录提炼、确认、Review 和更新所花的时间，与减少的重复澄清和返工一起评估。</p>
+
+<h3 id="inktlkch">7.6 模型变化后，哪些规则需要重新验证？</h3>
+<p id="ipl77plz">当前的知识粒度、标签、例外提示和材料筛选方式，是基于现有工作方式形成的。模型和工具能力变化后，哪些处理仍然必要，哪些可以简化，哪些反而需要更严格的约束？</p>
+<p>可以保留一组有代表性的真实任务，在相同需求、知识版本和评估标准下复测。除了比较输出质量，也观察读取量、耗时和人工维护成本，判断变化来自模型、检索方式还是知识本身。</p>
+</article></main>
+<!-- site-footer -->
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+<!-- /site-footer -->
+<script>
+(() => {
+  const paragraph = document.getElementById('i2jlnc0g');
+  if (!paragraph) return;
+  paragraph.remove();
+})();
+</script><script>
+(() => {
+  const heading = document.getElementById('i2ihkf-2');
+  const first = heading?.nextElementSibling;
+  const second = document.getElementById('in2ywcm');
+  if (!first || first.tagName !== 'P') return;
+  first.innerHTML = '新知识写入 Wiki 前，<code>context-curation</code> 会将它与当前业务项目的 Context Wiki 中已有知识进行比对，判断是否重复、冲突或可能过期。系统先按路径和 Context 类型缩小范围，再通过标题、人工标签和语义检索，查找同一对象、同一任务、同一适用范围下的已确认知识进行比对；例如编辑 Rule 创建流程时，优先检查带有 <code>object:rule</code>、<code>task:create</code> 的小节。';
+  if (second) second.remove();
+})();
+</script><script>
+(() => {
+  const phase = document.getElementById('iblxt0sw');
+  const validation = document.getElementById('i0m97p1l');
+  const questions = document.getElementById('it26yph');
+
+  if (phase) phase.textContent = '5. 阶段性目标与有效性验证';
+  if (validation && validation.tagName === 'H2') {
+    const subsection = document.createElement('h3');
+    subsection.id = validation.id;
+    subsection.textContent = '如何验证有效性';
+    validation.replaceWith(subsection);
+  }
+  if (questions) questions.textContent = '7. 开放问题';
+
+  const phaseLink = document.querySelector('.page-anchor a[href="#iblxt0sw"]');
+  const validationLink = document.querySelector('.page-anchor a[href="#i0m97p1l"]');
+  const questionsLink = document.querySelector('.page-anchor a[href="#it26yph"]');
+  if (phaseLink) phaseLink.textContent = '5. 阶段性目标与有效性验证';
+  if (validationLink) validationLink.closest('li')?.remove();
+  if (questionsLink) questionsLink.textContent = '7. 开放问题';
+})();
+</script><script>
+(() => {
+  const sourceCell = document.querySelector('#iecc36f tbody tr:last-child td:last-child');
+  if (sourceCell) {
+    sourceCell.innerHTML = 'Figma 设计稿：Data Quality 的 Rule Create 页面<br/>PRD 文档：Data Quality v2.1';
+  }
+})();
+</script><script>
+(() => {
+  const resultTable = document.getElementById('iipilns');
+  const knowledgeTypeTable = document.getElementById('i9kejp1')?.closest('table');
+  if (resultTable && knowledgeTypeTable) resultTable.before(knowledgeTypeTable);
+})();
+</script><script>
+(() => {
+  const resultTable = document.getElementById('iipilns');
+  const knowledgeTypeTable = document.getElementById('i9kejp1')?.closest('table');
+  const intro = document.getElementById('conflict-result-intro');
+  if (!resultTable || !knowledgeTypeTable || !intro) return;
+  knowledgeTypeTable.after(intro);
+})();
+</script><script>
+(() => {
+  const directoryTree = document.getElementById('i3jiob');
+  if (!directoryTree) return;
+
+  directoryTree.textContent = `business-lines/
+├── data-suite/
+│   └── context-wiki/
+│       ├── common-context/
+│       │   ├── context.md          # 通用与业务共用的事实、原则与约束
+│       │   └── design-assets.md    # 通用与业务共用的设计资产入口
+│       └── products/
+│           └── data-quality/
+│               ├── product-context.md  # 产品定位与边界、用户角色与目标、业务对象及关系、流程、权限、业务规则、术语
+│               ├── design-context.md   # 当前已上线或已确认的页面与入口、页面职责、已确认设计决策、交互模式、复用边界、产品内设计约束
+│               ├── research-insights.md # 已验证的研究洞察、证据摘要、适用用户/场景、对设计的影响
+│               └── design-gotchas.md   # 真实发生过的设计反例：错误做法、为什么错、后果、正确做法
+├── smart/
+│   └── context-wiki/
+│       ├── design-assets.md
+│       ├── product-context.md
+│       ├── design-context.md
+│       ├── research-insights.md
+│       └── design-gotchas.md
+└── space/
+    └── context-wiki/
+        ├── common-context/
+        └── products/
+            └── ...`;
+  document.querySelector('.markdown-file-note')?.remove();
+  document.querySelector('.general-context-structure')?.remove();
+  const generalContextNote = document.getElementById('imwnxak');
+  if (generalContextNote) {
+    generalContextNote.textContent = '每个业务独立维护自己的 Context Wiki；多产品业务可用 common-context 存放通用与业务共用知识。';
+    let contextNamingTable = document.getElementById('context-naming-note');
+    if (contextNamingTable?.tagName !== 'TABLE') {
+      const replacementTable = document.createElement('table');
+      replacementTable.id = 'context-naming-note';
+      if (contextNamingTable) {
+        contextNamingTable.replaceWith(replacementTable);
+      } else {
+        generalContextNote.insertAdjacentElement('afterend', replacementTable);
+      }
+      contextNamingTable = replacementTable;
+    }
+    contextNamingTable.innerHTML = `
+      <thead><tr><th>文件</th><th>沉淀内容与形成方式</th><th>不放什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>context.md</code></td><td>主要作为索引，指向已有 Knowledge Base 中通用与业务共用的事实、体验原则和设计约束；任务中产生且经确认可跨产品复用的内容，也在此补充索引</td><td>单个产品专属知识、任务临时信息、未经确认的结论</td></tr>
+        <tr><td><code>design-assets.md</code></td><td>主要作为索引，指向已有 Knowledge Base 中的设计规范，以及 Figma、设计系统和组件资产；索引随原资产更新</td><td>任务中新产生的产品理解、研究洞察和设计决策</td></tr>
+        <tr><td><code>product-context.md</code></td><td>从任务理解和需求澄清中提炼，经确认后沉淀为产品定位、用户、业务对象、流程、权限、业务规则和术语</td><td>页面如何设计、研究原文、未确认结论</td></tr>
+        <tr><td><code>design-context.md</code></td><td>从设计、评审和实现过程中确认，沉淀已采纳方案、设计决策、交互模式、复用边界、交互约束和取舍理由</td><td>业务规则原文、访谈原文、未经验证的偏好</td></tr>
+        <tr><td><code>research-insights.md</code></td><td>从调研与验证中提炼，沉淀关于用户、场景和问题的已验证洞察，以及相关证据和设计影响</td><td>具体设计方案、访谈逐字稿、问卷原始数据、未验证假设</td></tr>
+        <tr><td><code>design-gotchas.md</code></td><td>从设计使用、评审和复盘中收集真实错误案例，记录错误做法、原因、后果和正确做法</td><td>普通设计规则、预测性风险、产品逻辑事实</td></tr>
+      </tbody>`;
+  }
+  const retrievalPriority = document.getElementById('i1ourns')?.nextElementSibling;
+  if (retrievalPriority?.tagName === 'PRE') {
+    retrievalPriority.textContent = retrievalPriority.textContent.replace('Data Suite shared-context', 'Data Suite common-context');
+  }
+})();
+</script><script>
+(() => {
+  const packNote = document.getElementById('id37jxx');
+  if (packNote && !packNote.textContent.trim().startsWith('*')) {
+    packNote.textContent = `* ${packNote.textContent.trim()}`;
+  }
+})();
+</script><script>
+(() => {
+  const responsibilityNote = document.getElementById('i2hdrv');
+  if (responsibilityNote) {
+    responsibilityNote.textContent = '* 上下文工程按任务为 Design Agent 组织 Context，并接收设计过程中的新材料；Design Agent 基于 Context 完成设计。验证层只检查 Context 是否被正确使用、是否减少遗漏与返工，不评价 Design Agent 的设计能力。';
+  }
+  const wikiStructureIntro = document.getElementById('i0khb1');
+  if (wikiStructureIntro) {
+    wikiStructureIntro.textContent = '每个业务项目独立维护一套 Context Wiki，只沉淀经确认、可长期复用的项目知识与设计知识。不同业务的 Wiki 相互独立，不混合存放。';
+  }
+  const phaseTable = document.querySelector('.design-phase-table');
+  const phaseRows = phaseTable?.tBodies[0]?.rows;
+  if (phaseRows?.length >= 3) {
+    phaseRows[0].cells[1].textContent = '本次任务素材 → 项目上下文';
+    phaseRows[0].cells[1].style.whiteSpace = 'nowrap';
+    phaseRows[1].cells[1].textContent = '本次需求分析 → 设计上下文';
+    phaseRows[1].cells[2].textContent = '—';
+    phaseRows[2].cells[1].textContent = '—';
+    phaseRows[2].cells[2].textContent = '设计完成后统一沉淀：已确认的方案与取舍、评审与验证结论，以及相关决策的新增、调整、替代或废弃状态';
+  }
+  const projectContextDefinition = document.getElementById('isdtobo');
+  const projectContextLabel = projectContextDefinition?.querySelector('strong');
+  if (projectContextLabel) {
+    projectContextLabel.textContent = '项目上下文：';
+  }
+  const designContextDefinition = projectContextDefinition?.nextElementSibling;
+  const designContextLabel = designContextDefinition?.querySelector('strong');
+  if (designContextLabel) {
+    designContextLabel.textContent = '设计上下文：';
+  }
+  const sourceExample = document.getElementById('ixx1w7xi');
+  if (sourceExample) {
+    sourceExample.innerHTML = 'Figma: Data Quality Rule Create<br>PRD: Data Quality v2.1';
+  }
+  const retrievalTagTable = sourceExample?.closest('table');
+  if (retrievalTagTable && !document.getElementById('module-tag-row')) {
+    const tagRows = [...retrievalTagTable.tBodies[0].rows];
+    const taskRow = tagRows.find((row) => row.cells[1]?.textContent.trim() === 'task');
+    const moduleRow = retrievalTagTable.tBodies[0].insertRow(taskRow ? taskRow.sectionRowIndex + 1 : 5);
+    moduleRow.id = 'module-tag-row';
+    moduleRow.innerHTML = '<td>人工标签</td><td><code>module</code></td><td>功能模块</td><td><code>module:rule-management</code>, <code>module:monitoring</code></td>';
+  }
+  const retrievalTagIntro = retrievalTagTable?.previousElementSibling;
+  if (retrievalTagIntro?.tagName === 'P') {
+    retrievalTagIntro.textContent = '标签补充目录、文件名和标题表达不出来的信息。工具根据路径自动生成范围标签；人工标签为可选，仅在有助于检索时补充；状态和来源作为 Metadata 一并参与筛选与排序。';
+  }
+  const retrievalUsage = document.getElementById('irgh19k');
+  if (retrievalUsage) {
+    retrievalUsage.textContent = 'Research 前读取 Research Context；设计前读取 Design Context。';
+  }
+  document.getElementById('i3fpji')?.remove();
+})();
+</script><script>
+(() => {
+ const article=document.querySelector('article.content');
+ // Run after the original document's content updates, including inserted tables.
+ article.querySelectorAll('table').forEach(table=>{if(!table.parentElement.classList.contains('tw')){const wrap=document.createElement('div');wrap.className='tw';table.before(wrap);wrap.append(table);}});
+ const headings=[...article.querySelectorAll(':scope > h2')];
+ headings.forEach(h=>{
+  const text=h.textContent.trim();const number=text.match(/^(\d+)\.\s*/);
+  if(number){const n=document.createElement('span');n.className='n';n.textContent=number[1]+'.';h.replaceChildren(n,document.createTextNode(text.slice(number[0].length)));}
+ });
+ const links=[...document.querySelectorAll('.switcher a')];const targets=links.map(a=>document.getElementById(a.hash.slice(1)));let scheduled=false;
+ function spy(){let current=0;targets.forEach((h,i)=>{if(h&&h.getBoundingClientRect().top<140)current=i;});links.forEach((a,i)=>{const active=i===current;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});scheduled=false;}
+ addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(spy);}},{passive:true});addEventListener('resize',spy);spy();
+})();
+</script></body></html>

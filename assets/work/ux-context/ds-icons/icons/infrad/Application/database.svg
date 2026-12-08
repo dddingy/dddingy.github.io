@@ -1,0 +1,8 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 2H4V22H20V2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8 6.25C8.5523 6.25 9 5.8023 9 5.25C9 4.69772 8.5523 4.25 8 4.25C7.4477 4.25 7 4.69772 7 5.25C7 5.8023 7.4477 6.25 8 6.25Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8 13C8.5523 13 9 12.5523 9 12C9 11.4477 8.5523 11 8 11C7.4477 11 7 11.4477 7 12C7 12.5523 7.4477 13 8 13Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8 19.75C8.5523 19.75 9 19.3023 9 18.75C9 18.1977 8.5523 17.75 8 17.75C7.4477 17.75 7 18.1977 7 18.75C7 19.3023 7.4477 19.75 8 19.75Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M20 8.5H4V15.5H20V8.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M20 2H4V22H20V2Z" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>

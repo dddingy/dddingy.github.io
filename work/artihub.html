@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="ArtiHub：设计师与 AI 协作做设计的实践。使用 Codex、ImageGen 和 Figma MCP，在设计稿、React 原型与浏览器之间迭代，完成产品结构、视觉与交互设计。">
+  <title>ArtiHub · DING Yue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="agent-case.css">
+  <link rel="stylesheet" href="site-chrome.css">
+  <script>document.documentElement.classList.add("sc-on")</script>
+  <script src="site-chrome.js" defer></script>
+  <style>
+    :root { --page-header-height:49px; --page-viewport-height:100dvh; }
+    html { scroll-snap-type:y mandatory; }
+    html:has(.sc-head) { scroll-padding-top:var(--page-header-height); }
+    /* Hero follows Year in Studio (.vd). */
+    .vd { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-content: start; margin: 0 calc(-1 * var(--side)); padding: clamp(64px, 10vh, 112px) var(--side) clamp(56px, 8vh, 88px); box-sizing: border-box; background: #fff; color: var(--ink); }
+    .vd-l { grid-column: 2 / 6; }
+    .vd h1 { margin: 0; font-size: clamp(44px, 4.4vw, 76px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; }
+    .vd-q { margin: clamp(56px, 8vh, 96px) 0 24px; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.45; font-weight: 500; letter-spacing: -.02em; }
+    .vd-src { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--ink); }
+    .vd-r { grid-column: 7 / 12; }
+    .vd-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0 0 clamp(48px, 7vh, 80px); font-size: 13px; line-height: 1.6; }
+    .vd-f dt { color: var(--muted); }
+    .vd-f dd { margin: 0; font-weight: 600; text-wrap: pretty; }
+    .vd-r p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--body); }
+    .vd-r p + p { margin-top: 18px; }
+    @media (max-width: 1000px) { .vd { display: block; padding: 64px var(--side); } .vd-r { margin-top: 56px; } }
+    .artihub-intro { padding-top:64px; margin-bottom:48px; }
+    .artihub-intro .eyebrow { margin-bottom:16px; font-size:12px; letter-spacing:.1em; }
+    .artihub-intro h1 { font-size:clamp(40px,5vw,64px); line-height:1.1; letter-spacing:-.04em; }
+    .artihub-intro .hero-lede { margin-top:20px; max-width:20em; font-size:18px; }
+    .artihub-intro .row-media { padding-top:34px; }
+    .artihub-intro .copy { max-width:48em; font-size:15px; line-height:1.9; }
+    #intro, #demo, #workflow, #review { scroll-margin-top:16px; }
+    #intro, #workflow, #review { scroll-snap-align:start; }
+    .sc-foot { scroll-snap-align: end; }
+    #demo { scroll-margin-top:0; scroll-snap-align:start; scroll-snap-stop:always; }
+    /* Reuse IDE Agent's case-row / row-copy / row-media layout and reading type. */
+    .design-workflow, .design-review { margin-bottom:96px; }
+    .read-comfort .row-copy .copy { font-size:14px; line-height:1.8; }
+    .design-workflow, .design-review, .project-return { padding-inline:clamp(0px, 4vw, 80px); }
+    @media(max-width:680px) { .design-workflow, .design-review, .project-return { padding-inline:0; } }
+    /* Sections below the demo follow Year in Studio (.story-section). */
+    .story-sub { margin-bottom:10px; color:var(--muted); font:500 12px/1.5 "Geist Mono",ui-monospace,monospace; letter-spacing:.08em; }
+    .design-workflow .row-copy h2, .design-review .row-copy h2 { font-weight:600; }
+    .design-review .case-row { margin-bottom:40px; }
+    .design-review .case-row:last-child { margin-bottom:0; }
+    .illus-board { display:grid; gap:28px; padding:32px; background:#f6f6f6; }
+    .illus-board.illus-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:0; background:none; }
+    .illus-card { display:grid; grid-template-rows:subgrid; grid-row:span 3; row-gap:0; min-width:0; padding:24px; background:#f6f6f6; }
+    .illus-card > figure { display:contents; }
+    .tok-swatches { display:grid; gap:6px; margin:0; padding:16px; list-style:none; background:#fff; }
+    .tok-swatches li { display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:10px; font-size:12px; line-height:1.4; color:var(--ink); }
+    .tok-swatches i { width:28px; height:18px; }
+    .tok-swatches[data-tip] { position:relative; cursor:default; outline:none; }
+    .tok-swatches[data-tip]::after { content:attr(data-tip); position:absolute; left:16px; right:16px; bottom:calc(100% + 6px); z-index:2; padding:8px 12px; border-radius:4px; background:#1F2528; color:#fff; font-size:12px; line-height:1.6; opacity:0; visibility:hidden; transition:opacity .15s; pointer-events:none; }
+    .tok-swatches[data-tip]:focus-visible::after { opacity:1; visibility:visible; }
+    .cursor-tip { position:fixed; z-index:50; max-width:280px; padding:8px 12px; border-radius:4px; background:#1F2528; color:#fff; font-size:12px; line-height:1.6; pointer-events:none; opacity:0; transition:opacity .12s; }
+    .cursor-tip.on { opacity:1; }
+    .tok-swatches em { font-style:normal; color:var(--muted); }
+    .tok-flow { display:grid; align-content:center; gap:8px; padding:16px; background:#fff; font-size:12px; line-height:1.45; color:var(--muted); }
+    .tok-flow b { display:block; font-weight:500; color:var(--ink); }
+    .tok-src { padding:10px 12px; border:1px solid #e6e6e6; }
+    .tok-src-head { display:flex; align-items:center; gap:10px; }
+    .tok-src i { flex:none; width:28px; height:28px; }
+    .tok-entry { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:10px 0 0; }
+    .tok-entry dt { color:var(--muted); }
+    .tok-entry dd { margin:0; color:var(--ink); }
+    .tok-arrow { padding-left:12px; }
+    .tok-arrow::before { content:"↓ "; }
+    .tok-outs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .tok-outs div { min-width:0; padding:10px 12px; border:1px solid #e6e6e6; overflow-wrap:anywhere; }
+    .tok-wide { grid-column:1 / -1; }
+    .tok-layers { display:grid; gap:4px; margin:0; padding:0; list-style:none; font-size:12px; line-height:1.55; }
+    .tok-layers li { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:16px; padding:14px 16px; background:#fff; color:var(--muted); }
+    .tok-layers b { font-size:13px; font-weight:500; color:var(--ink); }
+    .tok-layers em { display:block; font-style:normal; font-size:12px; font-weight:400; color:var(--muted); }
+    .illus-card > figure.tok-shot img { aspect-ratio:auto; object-fit:initial; background:#fff; }
+    .illus-card.tok-merge { grid-column:1 / -1; grid-row:auto; grid-template-rows:auto 1fr auto; grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr); }
+    .tm-h1 { grid-area:1 / 1; } .tm-h2 { grid-area:1 / 3; }
+    .tm-m1 { grid-area:2 / 1; } .tok-to { grid-area:2 / 2; display:grid; place-items:center; } .tm-m2 { grid-area:2 / 3; }
+    .tm-c1 { grid-area:3 / 1; } .tm-c2 { grid-area:3 / 3; }
+    .tok-wide .illus-explore figure { display:block; }
+    .illus-frame { position:relative; }
+    .illus-frame img { aspect-ratio:5/3; object-fit:contain; }
+    .illus-note { position:absolute; top:12px; left:14px; right:14px; font-size:12px; line-height:1.55; color:var(--muted); }
+    .illus-card > figure img { aspect-ratio:5/3; object-fit:cover; }
+    .illus-card > figure:not(.illus-shot) img { object-fit:contain; }
+    .illus-card .illus-stack { aspect-ratio:5/3; }
+    .illus-card .illus-stack figure { width:75%; }
+    .illus-card .illus-stack figure:nth-child(2) { left:12.5%; }
+    .illus-board .board-heading { margin-bottom:12px; }
+    .illus-explore { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .illus-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .illus-origin { width:min(100%,420px); }
+    .illus-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; align-items:start; }
+    .illus-stack { position:relative; width:100%; aspect-ratio:1065/420; }
+    .illus-stack figure { position:absolute; width:55%; }
+    .illus-stack figure:nth-child(1) { left:0; top:0; }
+    .illus-stack figure:nth-child(2) { left:22.5%; top:50%; transform:translateY(-50%); }
+    .illus-stack figure:nth-child(3) { right:0; bottom:0; }
+    .illus-stack-cap { margin-top:8px; font-size:12px; line-height:1.55; color:var(--muted); }
+    .illus-row .illus-origin { width:100%; }
+    .illus-board figure { min-width:0; margin:0; }
+    .illus-board img { display:block; width:100%; height:auto; background:#fff; }
+    .illus-compare img { aspect-ratio:5/3; object-fit:cover; }
+    .illus-compare img[src*="consistency-"] { object-position:left top; }
+    .illus-board figcaption { margin-top:8px; font-size:12px; line-height:1.55; color:var(--muted); }
+    .illus-steps { margin-top:20px; }
+    .illus-board figcaption strong { display:block; color:var(--ink); font-weight:500; }
+    @media (max-width:680px) { .illus-board { padding:16px; } .illus-board.illus-cards { grid-template-columns:1fr; padding:0; } .illus-card { padding:16px; } .tok-layers li { grid-template-columns:1fr; gap:2px; } .illus-card.tok-merge { grid-template-columns:minmax(0,1fr); grid-template-rows:none; } .tok-merge > * { grid-area:auto !important; } .tok-to { padding:8px 0; } .tok-to svg { transform:rotate(90deg); } .tm-h2 { order:5; } .tm-m2 { order:6; } .tm-c2 { order:7; } .tm-c1 { order:3; } .tok-to { order:4; } .illus-compare { grid-template-columns:1fr; } .illus-row { grid-template-columns:1fr; gap:28px; } .illus-row .illus-origin { width:min(100%,420px); } .illus-stack { width:min(100%,420px); } }
+    .story-part { margin:0 0 48px; padding-inline:clamp(0px, 4vw, 80px); color:var(--ink); font:500 12px/1.5 "Geist Mono",ui-monospace,monospace; letter-spacing:.08em; scroll-margin-top:16px; }
+    @media (max-width:680px) { .story-part { padding-inline:0; margin-bottom:32px; } }
+    .review-roles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .review-role { padding:24px; background:#fff; }
+    .review-role h3 { margin:0 0 20px; font-size:20px; font-weight:500; }
+    .review-role ul { display:grid; gap:12px; margin:0; padding:0; list-style:none; font-size:14px; line-height:1.7; color:#555; }
+    .review-feedback { margin-top:24px; font-size:13px; line-height:1.8; color:#666; }
+    .method-route { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; margin-bottom:24px; }
+    .method-route strong { display:block; font-size:18px; font-weight:500; }
+    .method-route small { display:block; margin-top:8px; font-size:13px; color:#666; }
+    .method-route > span { color:#888; }
+    .method-rules { display:grid; gap:20px; margin:0; padding:24px; background:#fff; }
+    .method-rules > div { display:grid; grid-template-columns:90px 1fr; gap:16px; font-size:14px; line-height:1.7; }
+    .method-rules dt { color:#777; }
+    .method-rules dd { margin:0; }
+    .component-entrypoints { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .component-entrypoints span { padding:16px 8px; background:#fff; font-size:13px; text-align:center; }
+    .component-connector { margin:14px 0; text-align:center; color:#888; font-size:13px; line-height:1.8; }
+    .component-core { padding:24px; background:#fff; text-align:center; }
+    .component-core strong { display:block; font-size:18px; font-weight:500; }
+    .component-core p { margin-top:12px; font-size:14px; line-height:1.8; color:#666; }
+    .project-demo {
+      position:relative; isolation:isolate; overflow:clip;
+      display:grid; align-content:center;
+      height:calc(var(--page-viewport-height) - var(--page-header-height));
+      padding:24px var(--side); margin:0 calc(-1 * var(--side)) 48px;
+      border:0;
+      background:
+        radial-gradient(70% 90% at 0% 100%,rgba(228,98,66,.55),transparent 72%),
+        radial-gradient(55% 75% at 30% 110%,rgba(244,130,165,.45),transparent 72%),
+        radial-gradient(75% 95% at 100% 0%,rgba(84,138,240,.55),transparent 72%),
+        radial-gradient(55% 75% at 68% -10%,rgba(160,128,236,.45),transparent 72%),
+        linear-gradient(135deg,#f6d9d6 0%,#e6dcf2 50%,#d6e2fb 100%);
+    }
+    .project-demo::before {
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background-image:radial-gradient(rgba(40,48,64,.16) 1px,transparent 1.4px);
+      background-size:20px 20px;
+      background-position:center;
+      mask-image:radial-gradient(ellipse at center,transparent 30%,#000 85%);
+    }
+    .demo-trail { position:absolute; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; }
+    .demo-viewport { --demo-chrome-height:36px; position:relative; z-index:1; overflow:clip; width:calc(1440px * var(--demo-scale, 1) + 2px); max-width:100%; height:calc(900px * var(--demo-scale, 1) + var(--demo-chrome-height) + 2px); margin-inline:auto; border:1px solid #aebbbf; border-radius:8px; background:#f7f8fa; box-shadow:none; }
+    .demo-toolbar { display:flex; align-items:center; gap:12px; height:var(--demo-chrome-height); padding:0 12px; border-bottom:1px solid #d9dcdf; background:#ebedef; }
+    .demo-window-dots { display:flex; flex:none; gap:6px; width:42px; }
+    .demo-window-dots span { width:8px; height:8px; border-radius:50%; background:#e8a29c; }
+    .demo-window-dots span:nth-child(2) { background:#e4c17c; }
+    .demo-window-dots span:nth-child(3) { background:#91bfa0; }
+    .demo-address { width:50%; max-width:460px; height:24px; margin-inline:auto; border:1px solid #dcdfe2; border-radius:4px; background:#fff; color:#6b6f73; font-size:11px; line-height:22px; text-align:center; }
+    .demo-toolbar::after { content:''; flex:none; width:42px; }
+    .demo-frame { display:block; width:1440px; height:900px; border:0; background:#fff; transform:scale(var(--demo-scale, 1)); transform-origin:top left; }
+    .project-demo[data-docked="false"] .demo-frame { pointer-events:none; }
+    .demo-entry { display:none; position:absolute; inset:0; z-index:1; }
+    .project-demo[data-docked="false"] .demo-entry { display:block; }
+
+.flow-map { --ink:#1F2528; --muted:#7C8486; --rule:#D3D8D7; --arrow:#A6AEAD; display:grid; gap:4px; }
+.flow-map figure { min-width:0; margin:0; padding:24px 28px 28px; background:#F7F7F7; }
+.flow-map figcaption { margin-bottom:20px; font-size:13px; font-weight:500; line-height:1.5; color:var(--ink); }
+.flow-map figcaption span { margin-right:12px; font-weight:400; color:var(--muted); }
+.flow-scroll { overflow-x:auto; }
+.flow-map svg { display:block; width:100%; height:auto; margin-inline:auto; font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif; }
+.flow-map .lane { font-size:12px; fill:var(--muted); }
+.flow-map .box { fill:#fff; stroke:var(--rule); stroke-width:.75; }
+.flow-map .box.key { fill:var(--ink); stroke:var(--ink); }
+.flow-map .name { font-size:13px; font-weight:500; fill:var(--ink); text-anchor:middle; }
+.flow-map .key + .name { fill:#fff; }
+.flow-map .edge { fill:none; stroke:var(--arrow); stroke-width:.75; stroke-linejoin:round; }
+.flow-map .note { font-size:11px; fill:var(--muted); }
+@media(max-width:680px) { .flow-map figure { padding:16px; } .flow-map svg { min-width:520px; } }
+
+    @media(min-width:681px){.design-workflow > .row-copy.is-sticky{position:sticky;align-self:start}}
+    .project-return { padding:0 0 40px; font-size:13px; scroll-snap-align:end; }
+    .project-return a { text-decoration:none; }
+    @media(max-width:680px) {
+      html { scroll-snap-type:y proximity; }
+      .artihub-intro { padding-top:32px; margin-bottom:32px; gap:24px; }
+      .artihub-intro .row-media { padding-top:0; }
+      .artihub-intro .hero-lede { font-size:17px; }
+      .artihub-intro .copy { font-size:14px; }
+      .review-roles { grid-template-columns:1fr; }
+      .review-role { padding:20px; }
+      .method-route { grid-template-columns:1fr; gap:12px; }
+      .method-route > span { font-size:0; }
+      .method-route > span::after { content:'↓'; font-size:16px; }
+      .method-rules { padding:20px; }
+      .method-rules > div { grid-template-columns:1fr; gap:4px; }
+      .component-entrypoints { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .demo-viewport { --demo-chrome-height:32px; }
+
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="sc-head">
+    <div class="sc-in">
+      <a class="sc-mark" href="../index.html" aria-label="DING! — 全部项目">
+        <svg viewBox="0 0 358 100" aria-hidden="true">
+          <path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/>
+          <path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/>
+          <path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/>
+          <path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/>
+        </svg>
+      </a>
+      <div class="sc-title"><b>ArtiHub</b></div>
+      <nav class="sc-ruler" aria-label="项目导航">
+        <a href="#intro"><i>01</i><span>项目介绍</span></a>
+        <a href="#demo"><i>02</i><span>Demo</span></a>
+        <a href="#design-workflow"><i>03</i><span>设计工作流</span></a>
+        <a href="#project-review"><i>04</i><span>设计实现</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="case-content">
+    <section class="vd" id="intro" aria-labelledby="project-title">
+      <div class="vd-l">
+        <h1 id="project-title">ArtiHub</h1>
+        <p class="vd-q">“管理与分享 AI 产物的<br>团队工作台。”</p>
+      </div>
+      <div class="vd-r">
+        <dl class="vd-f">
+          <div><dt>项目</dt><dd>Shopee · ArtiHub</dd></div>
+          <div><dt>时间</dt><dd>2026 Q3</dd></div>
+          <div><dt>角色</dt><dd>体验设计</dd></div>
+          <div><dt>方式</dt><dd>Vibe Design</dd></div>
+        </dl>
+        <p>ArtiHub 将团队用 AI 生成的网页、文档、图片和视频集中到个人与团队空间，便于查找、预览和复用。</p>
+        <p>我负责体验设计，和前端团队协作：用 Codex 在前端仓库里搭建页面与交互，代码由前端评审合并；用 ImageGen 探索插图方向，再通过 Figma MCP 在设计稿和代码之间来回调整。</p>
+      </div>
+    </section>
+    <section class="project-demo" id="demo" aria-label="ArtiHub 交互演示" data-docked="false">
+      <canvas class="demo-trail" aria-hidden="true"></canvas>
+      <div class="demo-viewport">
+        <div class="demo-toolbar" aria-hidden="true">
+          <div class="demo-window-dots"><span></span><span></span><span></span></div>
+          <div class="demo-address">ArtiHub</div>
+        </div>
+        <iframe class="demo-frame" src="demos/artihub/?v=20261111-trash" title="ArtiHub 交互 Demo" allow="fullscreen; clipboard-write" loading="eager"></iframe>
+        <a class="demo-entry" href="#demo" aria-label="进入 ArtiHub Demo"></a>
+      </div>
+    </section>
+    <p class="story-part" id="design-workflow">DESIGN WORKFLOW</p>
+    <section class="case-row design-workflow read-comfort" id="workflow" aria-labelledby="workflow-title">
+      <div class="row-copy">
+        <p class="story-sub">WORKFLOW</p>
+        <h2 id="workflow-title">设计工作流：Codex 直接写 React，我在 Figma 中调整。</h2>
+        <div class="copy">
+          <p>以往设计稿评审后交给前端开发。这次我在本地拉取前端代码仓库，由 Codex 直接生成 React 页面，和前端用同一套技术栈，并接上后端接口，可以用线上测试环境的数据。也可以只要前端样式、代入假数据，不依赖后端，搭得更快。UI 方案在 Figma 中调整：Codex 通过 Figma MCP 把页面画到 Figma，我调整细节，做出首页 4 套方案，再把节点链接交给 Codex 更新代码。交互和其他细节直接让 Codex 在代码里改，我在浏览器中验收，验收后的代码由前端评审合并，不用再按设计稿重写界面。</p>
+        </div>
+      </div>
+      <div class="row-media">
+<div class="flow-map">
+<figure><figcaption><span>以前</span>Figma 设计稿交给前端</figcaption><div class="flow-scroll"><svg viewBox="0 0 640 156" style="max-width:640px" role="img" aria-label="以前：设计师理解需求、在 Figma 中绘制界面、评审确认，反馈后回到绘制界面修改；确认后将设计稿与标注交给前端实现界面。"><defs><marker id="fa1" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0.5 0.5 L5.5 3 L0.5 5.5" fill="none" stroke="#A6AEAD" stroke-width=".75" stroke-linejoin="round"/></marker></defs><text class="lane" x="0" y="64">设计师</text><text class="lane" x="0" y="136">前端</text><rect class="box" x="72" y="44.0" width="96" height="32"/><text class="name" x="120" y="64.5">理解需求</text><rect class="box" x="212" y="44.0" width="96" height="32"/><text class="name" x="260" y="64.5">绘制界面</text><rect class="box" x="352" y="44.0" width="96" height="32"/><text class="name" x="400" y="64.5">评审确认</text><rect class="box" x="492" y="116.0" width="96" height="32"/><text class="name" x="540" y="136.5">实现界面</text><path class="edge" d="M168 60 L212 60" marker-end="url(#fa1)"/><path class="edge" d="M308 60 L352 60" marker-end="url(#fa1)"/><path class="edge" d="M400 44 L400 30 Q400 24 394 24 L266 24 Q260 24 260 30 L260 44" marker-end="url(#fa1)"/><text class="note" x="330" y="16" text-anchor="middle">反馈修改</text><path class="edge" d="M448 60 L534 60 Q540 60 540 66 L540 116" marker-end="url(#fa1)"/><text class="note" x="548" y="100">设计稿与标注</text></svg></div></figure>
+<figure><figcaption><span>现在</span>UI 方案在 Figma 调整，交互直接由 Codex 改代码</figcaption><div class="flow-scroll"><svg viewBox="0 0 640 228" style="max-width:640px" role="img" aria-label="现在：Codex 在前端代码仓库中生成 React 页面，通过 Figma MCP 画到 Figma；设计师在 Figma 中调整细节与 UI 方案，把节点交给 Codex 更新代码；交互问题直接反馈给 Codex 改代码，需要时继续调整；验收后的代码交给前端评审合并。"><defs><marker id="fa2" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0.5 0.5 L5.5 3 L0.5 5.5" fill="none" stroke="#A6AEAD" stroke-width=".75" stroke-linejoin="round"/></marker></defs><text class="lane" x="0" y="64">设计师</text><text class="lane" x="0" y="136">Codex</text><text class="lane" x="0" y="208">前端</text><rect class="box" x="72" y="116" width="96" height="32"/><text class="name" x="120" y="136.5">生成 React</text><rect class="box key" x="212" y="44" width="96" height="32"/><text class="name" x="260" y="64.5">Figma 调整</text><rect class="box" x="352" y="116" width="96" height="32"/><text class="name" x="400" y="136.5">更新代码</text><rect class="box" x="492" y="188" width="96" height="32"/><text class="name" x="540" y="208.5">评审合并</text><path class="edge" d="M168 132 L254 132 Q260 132 260 126 L260 76" marker-end="url(#fa2)"/><text class="note" x="176" y="124">Figma MCP</text><path class="edge" d="M308 60 L394 60 Q400 60 400 66 L400 116" marker-end="url(#fa2)"/><text class="note" x="408" y="96">Figma 节点 · 交互反馈</text><path class="edge" d="M448 132 L470 132 Q476 132 476 126 L476 30 Q476 24 470 24 L266 24 Q260 24 260 30 L260 44" marker-end="url(#fa2)"/><text class="note" x="368" y="16" text-anchor="middle">继续调整</text><path class="edge" d="M400 148 L400 198 Q400 204 406 204 L492 204" marker-end="url(#fa2)"/><text class="note" x="408" y="180">验收后的代码</text></svg></div></figure>
+</div>
+      </div>
+    </section>
+    <p class="story-part" id="project-review">IMPLEMENTATION</p>
+    <section class="design-review read-comfort" id="review" aria-labelledby="review-title">
+      <article class="case-row">
+        <div class="row-copy">
+          <p class="story-sub">ILLUSTRATION</p>
+          <h2 id="review-title">首页插图：先定内容，再探索方向，最后用代码实现。</h2>
+          <div class="copy">
+            <p>AI 生成的图片常有细节不准确、内容杂乱、文字变形的问题。同样用 AI，设计师生成图片需要方法、逻辑和审美。</p><p>内容沿用开发示意图的逻辑：多个来源汇入 ArtiHub，再在浏览器中查看与分享。先用 ImageGen 探索方向，再提供参考图，让 AI 学习其中的风格和视觉语言，并适配产品 UI 风格。最后由 Codex 用 HTML、SVG 和 CSS 实现，在首页实际尺寸下验收。</p>
+          </div>
+        </div>
+        <div class="row-media">
+          <div class="illus-board illus-cards">
+            <div class="illus-card">
+              <p class="board-heading">开发用 AI 生成</p>
+              <figure><div class="illus-frame"><img src="../assets/work/artihub/illustration-original-frontend-crop.jpg" alt="前端实现的原首页示意图：Claude Code、Codex 和本地上传经虚线汇入 ArtiHub Logo，再指向结果卡片" loading="lazy"><p class="illus-note">多个来源汇入 ArtiHub，再在浏览器中查看与分享</p></div><figcaption>内容是对的，但视觉表达较弱、AI 感强，放在首页显得产品化程度低。</figcaption></figure>
+            </div>
+            <div class="illus-card">
+              <p class="board-heading">方向探索</p>
+              <div class="illus-stack">
+                <figure><img src="../assets/work/artihub/illustration-explore-editorial.jpg" alt="ImageGen 生成的剪纸风格插图：输入来源汇入 ArtiHub Logo，再展开为三个浏览器窗口" loading="lazy"></figure>
+                <figure><img src="../assets/work/artihub/illustration-explore-radial.jpg" alt="ImageGen 生成的放射构图插图：橙色圆形中心的 ArtiHub Logo 连接输入与预览窗口" loading="lazy"></figure>
+                <figure><img src="../assets/work/artihub/illustration-explore-isometric.jpg" alt="ImageGen 生成的等距线稿插图：输入经细线汇入 Logo，再到浏览器预览" loading="lazy"></figure>
+              </div>
+              <p class="illus-stack-cap">用 ImageGen 探索不同方向：剪纸、平面、3D 等风格，但还是难以摆脱 AI 味。</p>
+            </div>
+            <div class="illus-card">
+              <p class="board-heading">提供参考图探索视觉风格</p>
+              <figure class="illus-shot"><img src="../assets/work/artihub/illustration-v13-imagegen.jpg" alt="按参考图风格并换成产品橘色生成的插图：来源汇入 ArtiHub Logo，再展开为浮动的浏览器窗口" loading="lazy"><figcaption>给 AI 参考图，让它学习其中的风格和视觉语言来画。</figcaption></figure>
+            </div>
+            <div class="illus-card">
+              <p class="board-heading">代码重建和细节微调</p>
+              <figure class="illus-shot"><img src="../assets/work/artihub/illustration-v14-code.jpg" alt="Codex 用 HTML、原始 SVG Logo 和 CSS 重建的首页插图" loading="lazy"><figcaption>用 HTML、SVG 和 CSS 重建，提炼视觉锚点，并和产品 UI 风格更一致。</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="case-row" id="design-tokens" aria-labelledby="design-tokens-title">
+        <div class="row-copy">
+          <p class="story-sub">CONSISTENCY</p>
+          <h2 id="design-tokens-title">设计一致性：先盘点，再收进一处，由 AI 同步。</h2>
+          <div class="copy">
+            <p>AI 按局部上下文生成代码，同样的组件和样式在不同页面各写一版，颜色、字号等取值分散，改了一处，其他地方不会跟着变。生成 Demo 的过程中，产生了 285 个不同的颜色值，品牌主色就有 6 个。</p><p>我先盘点现有用法，定下规则，再写进唯一来源：菜单改为共用组件，颜色与字体写进 tokens.json，由脚本生成 CSS 变量和 Figma Variables。每个语义 token 都写明用途和状态，供 AI 按用途选用。之后由 AI 同步到所有页面。</p>
+          </div>
+        </div>
+        <div class="row-media">
+          <div class="illus-board illus-cards tokens-board">
+            <div class="illus-card tok-wide">
+              <p class="board-heading">组件架构</p>
+              <ol class="tok-layers">
+                <li><b>ArtiHub<em>业务组件层</em></b><span>字体（Infrad 规范）、图标（Material Symbols）、颜色（tokens.json）、业务组件（菜单、作品卡片、侧栏等）</span></li>
+                <li><b>Fluid Functionalism<em>UI 组件库</em></b><span>组件的结构、默认尺寸、状态样式与交互动效，经 shadcn registry 以源码形式引入</span></li>
+                <li><b>Base UI<em>Headless 组件</em></b><span>无样式基础组件，负责状态管理、键盘交互、焦点管理与可访问性</span></li>
+              </ol>
+              <p class="illus-stack-cap">Base UI 负责行为与可访问性，Fluid Functionalism 负责样式结构与动效，ArtiHub 在此之上封装业务组件、接入设计 token。</p>
+            </div>
+            <div class="illus-card tok-merge">
+              <p class="board-heading tm-h1">盘点：同一个主色，6 个值</p>
+              <p class="board-heading tm-h2">收进一处：tokens.json</p>
+              <ul class="tok-swatches tm-m1" tabindex="0" data-tip="AI 每次只看当前要改的文件，不知道别处已经定过主色，就按描述写一个相近的橘色；有的组件引用了变量，又另写一个兜底值；后来调颜色时，也只改到眼前这一处。">
+                  <li><i style="background:#E76343"></i><span>#E76343</span><em>15 处</em></li>
+                  <li><i style="background:#EE6040"></i><span>#EE6040</span><em>8 处</em></li>
+                  <li><i style="background:#E46242"></i><span>#E46242</span><em>4 处</em></li>
+                  <li><i style="background:#EF6348"></i><span>#EF6348</span><em>4 处</em></li>
+                  <li><i style="background:#D85838"></i><span>#D85838</span><em>3 处</em></li>
+                  <li><i style="background:#C95035"></i><span>#C95035</span><em>2 处</em></li>
+              </ul>
+              <div class="tok-to" aria-hidden="true"><svg viewBox="0 0 24 12" width="24" height="12"><path d="M0 6 H22 M17 1 L22 6 L17 11" fill="none" stroke="#A6AEAD" stroke-width="1.2"/></svg></div>
+              <div class="tok-flow tm-m2">
+                <div class="tok-src">
+                  <div class="tok-src-head"><i style="background:#E46242"></i><span><b>tokens.json</b>orange/500 · #E46242</span></div>
+                  <dl class="tok-entry">
+                    <dt>语义</dt><dd>brand.primary，引用 orange/500</dd>
+                    <dt>用途</dt><dd>唯一的主色。按钮、勾选、选中态、链接、品牌图标都用它。</dd>
+                    <dt>悬停</dt><dd>主色 90% 不透明度，不另设色值</dd>
+                    <dt>状态</dt><dd>已定</dd>
+                  </dl>
+                </div>
+                <p class="tok-arrow">脚本生成</p>
+                <div class="tok-outs">
+                  <div><b>CSS 变量</b>--color-brand-primary</div>
+                  <div><b>Figma Variables</b>color/brand/primary → orange/500</div>
+                </div>
+              </div>
+              <p class="illus-stack-cap tm-c1">AI 在不同页面各写一版，主色散落在 36 处。</p>
+              <p class="illus-stack-cap tm-c2">只保留一个主色，代码和 Figma 用同一份取值。</p>
+            </div>
+            <div class="illus-card tok-wide">
+              <p class="board-heading">统一后的组件</p>
+              <figure class="tok-shot"><img src="../assets/work/artihub/consistency-components.jpg?v=2" alt="统一后的 ArtiHub 组件：首页操作按钮、New Artifact 按钮与侧栏导航、作品卡片、安装步骤与标签页、“更多”菜单" loading="lazy"></figure>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></div><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+  <script>
+    // Fit the desktop prototype to both the page width and available screen height.
+    const demoSection = document.querySelector('.project-demo');
+    const demoViewport = document.querySelector('.demo-viewport');
+    const compactScreen = window.matchMedia('(max-width:680px)');
+    function updateDemoDock() {
+      const snapOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const docked = compactScreen.matches || Math.abs(demoSection.getBoundingClientRect().top - snapOffset) < 6;
+      demoSection.dataset.docked = String(docked);
+    }
+    function fitDemo() {
+      const headerHeight = document.querySelector('.sc-head').getBoundingClientRect().height;
+      const screenHeight = window.visualViewport?.height || window.innerHeight;
+      document.documentElement.style.setProperty('--page-header-height', `${headerHeight}px`);
+      document.documentElement.style.setProperty('--page-viewport-height', `${screenHeight}px`);
+      const demoStyle = getComputedStyle(demoSection);
+      const availableHeight = demoSection.clientHeight - parseFloat(demoStyle.paddingTop) - parseFloat(demoStyle.paddingBottom);
+      const availableWidth = demoSection.clientWidth - parseFloat(demoStyle.paddingLeft) - parseFloat(demoStyle.paddingRight);
+      const chromeHeight = parseFloat(getComputedStyle(demoViewport).getPropertyValue('--demo-chrome-height'));
+      const fit = Math.min((availableWidth - 2) / 1440, (availableHeight - chromeHeight - 2) / 900);
+      const scale = Math.min(1, compactScreen.matches ? fit : fit * 0.86);
+      demoViewport.style.setProperty('--demo-scale', Math.max(0.01, scale));
+      updateDemoDock();
+    }
+    // Let page scrolling reach the demo before its iframe receives wheel events.
+    let dockFrame = 0;
+    window.addEventListener('scroll', () => {
+      if (dockFrame) return;
+      dockFrame = requestAnimationFrame(() => {
+        dockFrame = 0;
+        updateDemoDock();
+      });
+    }, { passive:true });
+    compactScreen.addEventListener('change', updateDemoDock);
+    // While docked, wheel over the margin around the window scrolls the demo instead of leaving the section.
+    const demoFrame = document.querySelector('.demo-frame');
+    demoSection.addEventListener('wheel', event => {
+      if (demoSection.dataset.docked !== 'true' || event.ctrlKey) return;
+      const frameDoc = demoFrame.contentDocument;
+      if (!frameDoc) return;
+      const rect = demoFrame.getBoundingClientRect();
+      const scale = rect.width / 1440;
+      const x = (Math.min(Math.max(event.clientX, rect.left + 1), rect.right - 1) - rect.left) / scale;
+      const y = (Math.min(Math.max(event.clientY, rect.top + 1), rect.bottom - 1) - rect.top) / scale;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 900 : 1;
+      const dy = event.deltaY * unit;
+      // Try the content under the pointer first, then the main content area.
+      for (const [px, py] of [[x, y], [840, 450]]) {
+        for (let el = frameDoc.elementFromPoint(px, py); el && el.nodeType === 1; el = el.parentElement) {
+          const style = frameDoc.defaultView.getComputedStyle(el);
+          const scrollable = /(auto|scroll)/.test(style.overflowY) || el === frameDoc.scrollingElement;
+          if (!scrollable || el.scrollHeight <= el.clientHeight) continue;
+          const canMove = dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+          if (!canMove) continue;
+          event.preventDefault();
+          el.scrollTop += dy;
+          return;
+        }
+      }
+    }, { passive:false });
+    new ResizeObserver(fitDemo).observe(demoSection);
+    window.addEventListener('resize', fitDemo);
+    window.visualViewport?.addEventListener('resize', fitDemo);
+    fitDemo();
+    // Grid cells light up under the pointer and fade out (10px grid; every other cell sits on a 20px background dot).
+    (() => {
+      const canvas = document.querySelector('.demo-trail');
+      const ctx = canvas.getContext('2d');
+      const finePointer = window.matchMedia('(hover:hover) and (pointer:fine)');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion:reduce)');
+      const CELL = 10, SIZE = 6, LIFE = 900;
+      const colors = ['#E46242', '#F482A5', '#548AF0', '#A080EC'];
+      const cells = new Map();
+      let width = 0, height = 0, originX = 0, originY = 0, last = null, frame = 0;
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        width = demoSection.clientWidth; height = demoSection.clientHeight;
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        originX = ((width / 2 - CELL / 2) % CELL + CELL) % CELL;
+        originY = ((height / 2 - CELL / 2) % CELL + CELL) % CELL;
+      }
+      function light(x, y, now) {
+        const col = Math.floor((x - originX) / CELL), row = Math.floor((y - originY) / CELL);
+        const key = col + ',' + row;
+        if (cells.has(key)) { cells.get(key).born = now; return; }
+        cells.set(key, { col, row, born: now, color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+      function draw(now) {
+        frame = 0;
+        ctx.clearRect(0, 0, width, height);
+        for (const [key, cell] of cells) {
+          const age = (now - cell.born) / LIFE;
+          if (age >= 1) { cells.delete(key); continue; }
+          ctx.globalAlpha = 0.85 * (1 - age);
+          ctx.fillStyle = cell.color;
+          ctx.fillRect(originX + cell.col * CELL + (CELL - SIZE) / 2, originY + cell.row * CELL + (CELL - SIZE) / 2, SIZE, SIZE);
+        }
+        ctx.globalAlpha = 1;
+        if (cells.size) frame = requestAnimationFrame(draw);
+      }
+      demoSection.addEventListener('pointermove', event => {
+        if (!finePointer.matches || reduceMotion.matches) return;
+        const rect = demoSection.getBoundingClientRect();
+        const x = event.clientX - rect.left, y = event.clientY - rect.top, now = performance.now();
+        // Fill cells between samples so fast moves leave a continuous trail.
+        const steps = last ? Math.max(1, Math.ceil(Math.hypot(x - last.x, y - last.y) / (CELL / 2))) : 1;
+        for (let i = 1; i <= steps; i++) {
+          light(last ? last.x + (x - last.x) * i / steps : x, last ? last.y + (y - last.y) * i / steps : y, now);
+        }
+        last = { x, y };
+        if (!frame) frame = requestAnimationFrame(draw);
+      });
+      demoSection.addEventListener('pointerleave', () => { last = null; });
+      new ResizeObserver(resize).observe(demoSection);
+      resize();
+    })();
+    // Tooltip that follows the pointer for elements with data-tip.
+    (() => {
+      const tip = document.createElement('div');
+      tip.className = 'cursor-tip'; tip.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tip);
+      const place = e => {
+        const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+        let x = e.clientX + pad, y = e.clientY + pad;
+        if (x + w > innerWidth - 8) x = e.clientX - pad - w;
+        if (y + h > innerHeight - 8) y = e.clientY - pad - h;
+        tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      };
+      document.querySelectorAll('[data-tip]').forEach(el => {
+        el.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; tip.textContent = el.dataset.tip; place(e); tip.classList.add('on'); });
+        el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') place(e); });
+        el.addEventListener('pointerleave', () => tip.classList.remove('on'));
+      });
+    })();
+    const reviewCopies = [...document.querySelectorAll('.read-comfort .case-row > .row-copy, .design-workflow > .row-copy')];
+    function fitReviewCopy() {
+      reviewCopies.forEach(copy => {
+        const media = copy.parentElement.querySelector('.row-media');
+        const sticky = window.innerWidth > 680 && media && media.offsetHeight > copy.offsetHeight + 40 && copy.offsetHeight < window.innerHeight - 120;
+        copy.classList.toggle('is-sticky', sticky);
+        copy.style.top = sticky ? '80px' : '';
+      });
+    }
+    const reviewObserver = new ResizeObserver(fitReviewCopy);
+    reviewCopies.forEach(copy => { reviewObserver.observe(copy); reviewObserver.observe(copy.parentElement.querySelector('.row-media')); });
+    window.addEventListener('resize', fitReviewCopy);
+    fitReviewCopy();
+  </script>
+</body>
+</html>

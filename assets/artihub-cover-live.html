@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtiHub cover</title>
+<!--
+  ArtiHub cover, live: the demo homepage (layout A · Gradient) zooms in to its hero illustration and back (9s loop).
+  The page is a still capture with the illustration and the Studio Agent / MCP buttons hidden (artihub-cover-live-base.svg, built by
+  output/cover-previews/build_artihub_cover.py, LAYOUT=a SUFFIX=-a-plate); the running illustration
+  (work/demos/artihub/hero-collage) sits in the exact spot it has in the demo, so it moves with the camera.
+  Geometry (canvas 1200 x 960): window screenshot at (64, 162), 1440 x 900 layout px drawn at 1072 / 1440.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e6dcf2; }
+  .stage { position: absolute; left: 0; top: 0; width: 1200px; height: 960px; overflow: hidden; transform-origin: 0 0; }
+  .cam { position: absolute; inset: 0; transform-origin: 0 0; animation: cam 9s infinite; will-change: transform; }
+  .cam > img { position: absolute; left: 0; top: 0; width: 1200px; height: 960px; }
+  /* demo layout space: 1440 x 900, scaled into the window */
+  .page { position: absolute; left: 64px; top: 162px; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(.744444); }
+  .hero { position: absolute; left: 740px; top: 0; width: 660px; height: 300px; overflow: hidden; }
+  .hero iframe { position: absolute; left: .41px; top: 21.31px; width: 657.59px; height: 324.73px; border: 0; background: transparent; }
+  @keyframes cam {
+    0%, 12% { transform: none; animation-timing-function: cubic-bezier(.66, 0, .2, 1); }
+    /* camera rect in demo layout px: x 880–1350, y 0–376 (5:4) */
+    30%, 80% { transform: translate(-2466.31px, -555.60px) scale(3.4297); animation-timing-function: cubic-bezier(.66, 0, .2, 1); }
+    96%, 100% { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cam { animation: none; } }
+</style>
+<div class="stage" id="stage">
+  <div class="cam">
+    <img src="artihub-cover-live-base.svg?v=3" alt="">
+    <div class="page">
+      <div class="hero"><iframe src="../work/demos/artihub/hero-collage/index.html?embed" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+    </div>
+  </div>
+</div>
+<script>
+  var st = document.getElementById("stage");
+  function fit() {
+    var k = Math.max(innerWidth / 1200, innerHeight / 960);  // fill the frame, like object-fit: cover
+    st.style.transform = "translate(" + (innerWidth - 1200 * k) / 2 + "px," + (innerHeight - 960 * k) / 2 + "px) scale(" + k + ")";
+  }
+  addEventListener("resize", fit); fit();
+</script>
+</html>

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/><meta content="IDE Agent：丁玥的产品设计项目，完整呈现问题、方案取舍、交互细节与项目复盘。" name="description"/><title>IDE Agent · DING Yue</title><link href="agent-case.css" rel="stylesheet"/><!-- site-chrome -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js?v=4" defer></script>
+<!-- /site-chrome -->
+<style>
+/* IDE Agent hero: editorial first screen. Title left, one large paragraph right, small blocks below; then AI 辅助 → AI 主导 on a grey panel */
+.ib-hero { margin-bottom: 128px; }
+.ib-intro { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; column-gap: 24px; min-height: calc(100svh - 64px); padding: clamp(48px, 7vh, 96px) 0 clamp(48px, 8vh, 104px); box-sizing: border-box; }
+.ib-side { position: absolute; left: 0; bottom: clamp(48px, 8vh, 104px); writing-mode: vertical-rl; transform: rotate(180deg); font: 400 11px/1 "Geist Mono", monospace; letter-spacing: .16em; color: var(--muted); }
+.ib-head { grid-column: 2 / 6; }
+.ib-kick { display: flex; gap: 12px; align-items: center; margin: 0 0 28px; font-size: 12px; color: var(--muted); }
+.ib-kick i { width: 28px; height: 1px; background: currentColor; }
+.ib-head h1 { margin: 0; font-size: clamp(56px, 6.4vw, 112px); line-height: .95; font-weight: 600; letter-spacing: -.05em; }
+.ib-say { grid-column: 7 / 13; margin: 0; text-wrap: pretty; font-size: clamp(22px, 2vw, 32px); line-height: 1.5; font-weight: 500; letter-spacing: -.02em; color: #b9babc; }
+.ib-say b { font-weight: 500; color: var(--ink); }
+.ib-text { grid-column: 7 / 10; grid-row: 3; align-self: start; margin: 0; font-size: 13px; line-height: 1.8; color: var(--body); }
+.ib-facts { grid-column: 11 / 13; grid-row: 3; align-self: start; display: grid; gap: 16px; margin: 0; font-size: 13px; line-height: 1.6; }
+.ib-facts dt { color: var(--muted); }
+.ib-facts dd { margin: 0; color: var(--ink); text-wrap: pretty; }
+.ib-board { display: grid; grid-template-columns: 40fr 64px 60fr; align-items: end; margin: 0; padding: clamp(32px, 4vw, 72px); background: #2A2A2A; }
+.ib-shot { margin: 0; min-width: 0; }
+.ib-shot figcaption { margin-bottom: 18px; font-size: 13px; line-height: 1.6; color: #9a9a9a; }
+.ib-shot figcaption b { display: block; margin-top: 2px; font-size: 16px; font-weight: 500; color: #fff; }
+.ib-shot img { width: 100%; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.14); background: #fff; }
+.ib-arrow { align-self: center; justify-self: center; width: 28px; color: #6b6b6b; }
+.quick-edit-pair { margin-top: 0; }
+/* Copilot：一大两小 */
+.copilot-media { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.copilot-media .media:first-child { grid-column: 1 / -1; }
+@media (max-width: 1000px) {
+  .copilot-media { grid-template-columns: 1fr; }
+  .copilot-media .media { grid-row: auto; grid-column: auto; }
+}
+/* 正文略微收小 */
+.read-comfort .row-copy .copy,
+.read-comfort .row-copy .detail-list li,
+.read-comfort .row-copy .detail-list b { font-size: 14px; line-height: 1.8; }
+.read-comfort .row-copy .copy p + p { margin-top: 12px; }
+.quick-edit-pair .media img { aspect-ratio: 1020 / 332; object-fit: cover; }
+/* 五档 AI 形态：一张灰卡，五档从强到弱横排；卡片太窄时改为竖排 */
+.case-row .row-media > .forms-board { padding: 24px; background: #f5f5f5; container-type: inline-size; }
+.forms-stack { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.forms-item { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.fv-thumb { margin: 0; }
+.fv-shape { display: block; width: 100%; height: auto; }
+.forms-body { min-width: 0; }
+.forms-item .fv-no { display: block; margin-bottom: -6px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.forms-body h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.5; font-weight: 500; color: var(--ink); }
+.forms-body p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--body); }
+.forms-body .fv-trade { margin-top: 4px; color: var(--muted); }
+.forms-body .fv-use { margin-top: 8px; font-weight: 500; color: var(--ink); }
+.forms-body .fv-skip { margin-top: 8px; color: var(--muted); }
+.fv-pop { position: relative; cursor: default; text-decoration: underline dotted #bbb; text-underline-offset: 3px; outline: none; }
+.fv-pop-body { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; width: 200px; padding: 10px 12px; background: #fff; border: 1px solid #e2e2e2; font-size: 12px; line-height: 1.7; color: var(--body); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
+.fv-pop:hover .fv-pop-body, .fv-pop:focus .fv-pop-body { opacity: 1; visibility: visible; }
+.forms-item:last-child .fv-pop-body { left: auto; right: 0; }
+@container (max-width: 600px) {
+  .forms-stack { grid-template-columns: 1fr; gap: 20px; }
+  .forms-item { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .forms-item .fv-no { grid-column: 1 / -1; margin-bottom: -10px; }
+}
+/* 框架重构两点：去掉外框与分割线，标题 + 正文，只靠间距 */
+.read-comfort .row-copy ul.detail-list.plain-list { margin: 20px 0 0; border: 0; }
+.read-comfort .row-copy ul.detail-list.plain-list li, .read-comfort .row-copy ul.detail-list.plain-list li:first-child, .read-comfort .row-copy ul.detail-list.plain-list li:last-child, .read-comfort .row-copy ul.detail-list.plain-list li:not(:first-child) { padding: 0; border: 0; font-size: 14px; line-height: 1.8; color: var(--body); }
+.read-comfort .row-copy ul.detail-list.plain-list li + li { margin-top: 16px; }
+.read-comfort .row-copy ul.detail-list.plain-list b { display: block; margin-bottom: 2px; }
+/* 04 趋势：一张灰卡，上方两张示意图并排，下方紧凑对照表（对照项 | AI 辅助 | AI 主导），只有浅色横线、通到卡片两侧，无竖线 */
+.case-row .row-media.shift-media { padding: 0; background: transparent; container-type: inline-size; }
+.shift-board { background: #f5f5f5; }
+.sh-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-bottom: 20px; }
+.shift-board .fv-shape .fine { stroke-width: .6; }
+.shift-board .fv-shape text { fill: #a7a7a7; stroke: none; font: 6.5px "Geist Mono", monospace; }
+.sh-table { display: grid; grid-template-columns: max-content repeat(2, minmax(0, 1fr)); }
+.sh-table > * { margin: 0; min-width: 0; padding: 10px 12px; border-top: 1px solid #e6e6e6; font-size: 13px; line-height: 1.7; color: var(--ink); }
+.sh-table > :nth-child(3n+1) { padding-left: 0; }
+.sh-table > :nth-child(3n) { padding-right: 0; }
+.sh-table > :nth-child(-n+3) { border-top: 0; padding-top: 0; }
+.sh-table .sh-h { font-weight: 500; }
+.sh-table .sh-h small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.sh-table .sk { font-size: 12px; color: var(--muted); white-space: nowrap; }
+@container (max-width: 560px) {
+  .sh-figs { gap: 12px; padding-bottom: 16px; }
+}
+.fv-shape { color: #838383; fill: none; stroke: currentColor; stroke-width: .8; stroke-linecap: square; stroke-linejoin: miter; }
+.fv-shape :is(path, rect, circle) { vector-effect: non-scaling-stroke; }
+.fv-shape .strong { stroke-width: 1; }
+.fv-shape .quiet { stroke: #d4d4d4; }
+.fv-shape .detail { stroke: #bbb; }
+.fv-shape .paper { fill: #fff; }
+.fv-shape .side { fill: #f3f3f3; stroke: none; }
+.fv-shape .wash { fill: #e4e4e4; stroke: none; }
+.fv-shape .mid { fill: #dcdcdc; stroke: none; }
+.fv-shape .solid { fill: currentColor; stroke: none; }
+.fv-shape .white { stroke: #fff; }
+.fv-shape .white-fill { fill: #fff; stroke: none; }
+/* 插图重点：AI 所在的位置用蓝色 */
+.fv-shape .ai { stroke: #2f6fed; stroke-width: 1; }
+.fv-shape .ai-fill { fill: #2f6fed; stroke: none; }
+.fv-shape .ai-wash { fill: #eaf1fd; stroke: none; }
+.fv-shape .ai-tint { fill: #b9cff8; stroke: none; }
+/* ===== 右栏证据区：灰色单元格 + 4px 白缝（整页统一，2026-11-11） ===== */
+.case-row .row-media,
+.case-row .row-media.tight { padding: 0; background: transparent; gap: 4px; }
+/* 只做分组的容器：自身不带底色 */
+.case-row .row-media > .feature-board,
+.case-row .row-media > .reply-board { background: transparent; padding: 0; }
+.copilot-media, .quick-edit-pair, .case-row .reply-board-grid { gap: 4px; align-items: stretch; }
+/* 图解、表格类单元格 */
+.case-row .row-media > .evo-board,
+.case-row .row-media.tight > .evo-board,
+.case-row .row-media > .mode-continuity { background: #f5f5f5; padding: 24px; }
+.case-row .row-media > .table-panel { background: #f5f5f5; padding: 8px 24px 12px; }
+/* 截图类单元格：说明在上，图在下 */
+.case-row .row-media > .media,
+.copilot-media .media,
+.quick-edit-pair .media,
+.git-media .annot { display: flex; flex-direction: column; padding: 16px; background: #f5f5f5; }
+.case-row .row-media > .media figcaption,
+.copilot-media .media figcaption,
+.quick-edit-pair .media figcaption { order: -1; margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+.case-row .row-media > .media figcaption span:first-child,
+.copilot-media .media figcaption span:first-child,
+.quick-edit-pair .media figcaption span:first-child { color: var(--ink); }
+/* 使用数据：指标、趋势图与用户反馈（2026-11-14 重做） */
+.usage-board { display: block; padding: 32px; background: #f5f5f5; }
+.usage-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; padding-bottom: 26px; border-bottom: 1px solid #e2e2e2; }
+.usage-stat { display: flex; align-items: center; gap: 14px; }
+.usage-stat-num { font-size: clamp(62px, 7vw, 100px); line-height: .84; font-weight: 400; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.usage-stat-text { display: grid; row-gap: 3px; }
+.usage-stat-label { font-size: 14px; line-height: 1.5; color: #111; }
+.usage-stat-note { margin: 0; font-size: 13px; line-height: 1.5; color: #8a8a8a; }
+.usage-lower { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; margin-top: 24px; align-items: start; }
+.usage-chart { display: flex; flex-direction: column; margin: 0; }
+.usage-chart figcaption { order: -1; margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: #8a8a8a; }
+.usage-chart img { display: block; height: 168px; width: auto; max-width: 100%; }
+.usage-voices { margin: 0; }
+.usage-voices-label { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: #8a8a8a; }
+.usage-quote-list { display: grid; row-gap: 20px; }
+.usage-voices figure { margin: 0; }
+.usage-voices blockquote { margin: 0; font-size: 15px; line-height: 1.7; color: #333; }
+.usage-voices figcaption { margin-top: 8px; font-family: "Geist Mono", monospace; font-size: 11px; line-height: 1.4; color: #999; letter-spacing: .02em; }
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) {
+  .usage-board { padding: 20px; }
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+  .usage-stat-num { font-size: 60px; }
+  .usage-lower { grid-template-columns: 1fr; row-gap: 28px; }
+}
+/* 对话组件规范：6 张卡片 */
+.case-row .reply-board .board-heading { margin-bottom: 12px; }
+.case-row .reply-board-grid .media { display: flex; flex-direction: column; padding: 16px; background: #f5f5f5; }
+.case-row .reply-board-grid .media figcaption { display: contents; }
+.case-row .reply-board-grid .media h3 { order: -1; margin-bottom: 12px; }
+.case-row .reply-board-grid .media figcaption p { margin-top: 12px; }
+/* Git 流程 */
+.git-media .annot-legend { margin-top: 16px; }
+.flow-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.flow-cards .flow-node { display: flex; flex-direction: column; padding: 16px; background: #f5f5f5; }
+.flow-cards .flow-node small { order: -2; margin: 0; }
+.flow-cards .flow-node h4 { order: -1; margin: 2px 0 12px; }
+.flow-cards .flow-node p { margin-top: 12px; }
+.flow-cards .flow-node img { border: 0; }
+.flow-cards .flow-shot::before, .flow-cards .flow-shot::after, .flow-cards .flow-node::before { display: none; }
+.git-media .flow-note { margin-top: 12px; font-size: 13px; line-height: 1.8; color: var(--body); }
+.next-media .principle-list > div { padding: 0; border: 0; }
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) { .flow-cards { grid-template-columns: 1fr 1fr; } }
+/* ===== 左栏列表：整页统一为细框 + 通栏横线 ===== */
+.read-comfort .row-copy ul.detail-list { margin: 16px 0; padding: 0; border: 1px solid #e2e2e2; }
+.read-comfort .row-copy ul.detail-list li,
+.read-comfort .row-copy ul.detail-list li:first-child,
+.read-comfort .row-copy ul.detail-list li:last-child { margin: 0; padding: 10px 16px; border: 0; font-size: 13px; line-height: 1.75; color: #777; }
+.read-comfort .row-copy ul.detail-list li:not(:first-child) { border-top: 1px solid #ececec; }
+.read-comfort .row-copy ul.detail-list b { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.read-comfort .row-copy .list-label { margin: 16px 0 8px; }
+.read-comfort .row-copy .list-label + ul.detail-list { margin-top: 0; }
+/* ===== 右栏证据区：灰色单元格 + 4px 白缝（整页统一，2026-11-11） ===== */
+.case-row .row-media,
+.case-row .row-media.tight { padding: 0; background: transparent; gap: 4px; }
+/* 只做分组的容器：自身不带底色 */
+.case-row .row-media > .feature-board,
+.case-row .row-media > .reply-board { background: transparent; padding: 0; }
+.copilot-media, .quick-edit-pair, .case-row .reply-board-grid { gap: 4px; align-items: stretch; }
+/* 图解、表格类单元格 */
+.case-row .row-media > .evo-board,
+.case-row .row-media.tight > .evo-board,
+.case-row .row-media > .mode-continuity { background: #f5f5f5; padding: 24px; }
+.case-row .row-media > .table-panel { background: #f5f5f5; padding: 8px 24px 12px; }
+/* 截图类单元格：说明在上，图在下 */
+.case-row .row-media > .media,
+.copilot-media .media,
+.quick-edit-pair .media,
+.git-media .annot { display: flex; flex-direction: column; padding: 16px; background: #f5f5f5; }
+.case-row .row-media > .media figcaption,
+.copilot-media .media figcaption,
+.quick-edit-pair .media figcaption { order: -1; margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+.case-row .row-media > .media figcaption span:first-child,
+.copilot-media .media figcaption span:first-child,
+.quick-edit-pair .media figcaption span:first-child { color: var(--ink); }
+/* 使用数据：指标、趋势图与用户反馈（2026-11-14 重做） */
+.usage-board { display: block; padding: 32px; background: #f5f5f5; }
+.usage-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; padding-bottom: 26px; border-bottom: 1px solid #e2e2e2; }
+.usage-stat { display: flex; align-items: center; gap: 14px; }
+.usage-stat-num { font-size: clamp(62px, 7vw, 100px); line-height: .84; font-weight: 400; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.usage-stat-text { display: grid; row-gap: 3px; }
+.usage-stat-label { font-size: 14px; line-height: 1.5; color: #111; }
+.usage-stat-note { margin: 0; font-size: 13px; line-height: 1.5; color: #8a8a8a; }
+.usage-lower { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; margin-top: 24px; align-items: start; }
+.usage-chart { display: flex; flex-direction: column; margin: 0; }
+.usage-chart figcaption { order: -1; margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: #8a8a8a; }
+.usage-chart img { display: block; height: 168px; width: auto; max-width: 100%; }
+.usage-voices { margin: 0; }
+.usage-voices-label { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: #8a8a8a; }
+.usage-quote-list { display: grid; row-gap: 20px; }
+.usage-voices figure { margin: 0; }
+.usage-voices blockquote { margin: 0; font-size: 15px; line-height: 1.7; color: #333; }
+.usage-voices figcaption { margin-top: 8px; font-family: "Geist Mono", monospace; font-size: 11px; line-height: 1.4; color: #999; letter-spacing: .02em; }
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) {
+  .usage-board { padding: 20px; }
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+  .usage-stat-num { font-size: 60px; }
+  .usage-lower { grid-template-columns: 1fr; row-gap: 28px; }
+}
+/* 对话组件规范：6 张卡片 */
+.case-row .reply-board .board-heading { margin-bottom: 12px; }
+.case-row .reply-board-grid .media { display: flex; flex-direction: column; padding: 16px; background: #f5f5f5; }
+.case-row .reply-board-grid .media figcaption { display: contents; }
+.case-row .reply-board-grid .media h3 { order: -1; margin-bottom: 12px; }
+.case-row .reply-board-grid .media figcaption p { margin-top: 12px; }
+/* Git 流程 */
+.git-media .annot-legend { margin-top: 16px; }
+.flow-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.flow-cards .flow-node { display: flex; flex-direction: column; padding: 16px; background: #f5f5f5; }
+.flow-cards .flow-node small { order: -2; margin: 0; }
+.flow-cards .flow-node h4 { order: -1; margin: 2px 0 12px; }
+.flow-cards .flow-node p { margin-top: 12px; }
+.flow-cards .flow-node img { border: 0; }
+.flow-cards .flow-shot::before, .flow-cards .flow-shot::after, .flow-cards .flow-node::before { display: none; }
+.git-media .flow-note { margin-top: 12px; font-size: 13px; line-height: 1.8; color: var(--body); }
+.next-media .principle-list > div { padding: 0; border: 0; }
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) { .flow-cards { grid-template-columns: 1fr 1fr; } }
+/* ===== 左栏列表：整页统一为细框 + 通栏横线 ===== */
+.read-comfort .row-copy ul.detail-list { margin: 16px 0; padding: 0; border: 1px solid #e2e2e2; }
+.read-comfort .row-copy ul.detail-list li,
+.read-comfort .row-copy ul.detail-list li:first-child,
+.read-comfort .row-copy ul.detail-list li:last-child { margin: 0; padding: 10px 16px; border: 0; font-size: 13px; line-height: 1.75; color: #777; }
+.read-comfort .row-copy ul.detail-list li:not(:first-child) { border-top: 1px solid #ececec; }
+.read-comfort .row-copy ul.detail-list b { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.read-comfort .row-copy .list-label { margin: 16px 0 8px; }
+.read-comfort .row-copy .list-label + ul.detail-list { margin-top: 0; }
+/* Copilot 三个关键决策：去掉外框，编号列表（2026-11-14） */
+.copilot-lead { margin: 24px 0 0; font-size: 14px; line-height: 1.8; color: var(--body); }
+.copilot-list { counter-reset: cp; margin: 6px 0 0; padding: 0; list-style: none; }
+.copilot-list li { counter-increment: cp; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); }
+.copilot-list li:last-child { border-bottom: 1px solid var(--line); }
+.copilot-list li::before { content: "0" counter(cp); grid-column: 1; grid-row: 1 / span 2; padding-top: 3px; font-family: "Geist Mono", monospace; font-size: 11px; color: #a3a3a3; letter-spacing: .02em; }
+.copilot-list b { grid-column: 2; grid-row: 1; display: block; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.copilot-list p { grid-column: 2; grid-row: 2; margin: 0; font-size: 14px; line-height: 1.8; color: var(--body); }
+.read-comfort .row-copy ul.detail-list + .copy { margin-top: 0; }
+/* Git 流程图：放进右栏，保留层级标尺、箭头和验证支线 */
+.case-row .row-media.flow-media { padding: 0; background: transparent; }
+.flow-media .git-flowmap { margin: 0; padding: 24px; background: #f5f5f5; }
+.flow-media .flow-levels, .flow-media .flow-main, .flow-media .flow-sub { column-gap: 20px; }
+.flow-media .flow-main .flow-node:not(:last-child) .flow-shot::after { right: -17px; width: 14px; }
+.flow-media .flow-main .flow-node:not(:last-child) .flow-shot::before { right: -17px; }
+.flow-media .flow-levels, .flow-media .flow-main, .flow-media .flow-sub { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.flow-media .flow-levels .lv-project { grid-column: 3 / span 2; }
+.flow-media .flow-sub .flow-note { grid-column: 2 / span 3; }
+.flow-media .flow-sub .flow-history { grid-column: 4; }
+.flow-media .flow-node h4 { font-size: 14px; }
+.flow-media .flow-node p { font-size: 12px; line-height: 1.7; }
+.flow-media .flow-sub .flow-note { font-size: 12px; }
+/* 05 难点：两张灰卡片 */
+.case-row .row-media.diff-media { padding: 0; background: transparent; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.diff-cell { padding: 24px; background: #f5f5f5; }
+/* 难点一示意：旧版一个 Submit 到三个环境；新版 Dev / Staging 直提，Prod 走 Commit & Push → MR → main → Prod（蓝线） */
+.d2-shot { display: block; width: 100%; height: auto; margin: 4px 0 18px; }
+.d2-shot img { width: 100%; height: auto; }
+.guide-flow { display: flex; flex-direction: column; gap: 32px; }
+.guide-flow .gf-step { position: relative; padding-left: 36px; }
+.guide-flow .gf-step.gf-entry::before { display: none; }
+.guide-flow .gf-step.gf-entry { padding-bottom: 8px; }
+.guide-flow .gf-step:not(:last-child)::before { content: ""; position: absolute; left: 10px; top: 28px; bottom: -28px; width: 1px; background: #c8c8c8; }
+.guide-flow .gf-dot { position: absolute; left: 0; top: -1px; box-sizing: border-box; width: 21px; height: 21px; border: 1px solid var(--ink); border-radius: 50%; background: var(--ink); font-size: 11px; line-height: 19px; text-align: center; color: #fff; }
+.guide-flow .gf-step h4 { margin: 0 0 12px; font-size: 14px; line-height: 21px; font-weight: 500; color: var(--ink); }
+.guide-flow .gf-step img { display: block; width: 100%; height: auto; }
+.cp-demo { position: relative; }
+.sc-head .sc-ruler { margin-right: 4.62vw; }
+.cp-seq { position: relative; }
+.cp-seq img { display: none !important; }
+.cp-seq img.on { display: block !important; }
+.cp-seq .cp-cursor { display: none; }
+.cp-seq .cp-cursor.show { display: block; }
+
+/* 复盘：参照 Dashboard 结尾段落，细线 + 右栏大字 */
+.case-row.retro-closing { border-top: 1px solid var(--line); padding-top: 56px; margin-bottom: 160px; }
+.retro-closing .retro-big p { font-size: clamp(24px, 2vw, 30px); line-height: 1.45; max-width: 640px; color: var(--ink); }
+.retro-closing .retro-big p + p { margin-top: 24px; }
+@media (max-width: 900px) { .retro-closing .row-copy { display: none; } .retro-closing .retro-big p { font-size: 24px; } }
+.cp-demo .cp-b, .cp-demo.done .cp-a, .cp-demo.done .cp-cursor { display: none !important; }
+.cp-demo.done .cp-b { display: block !important; }
+.d1-fig { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 1230 / 808; padding: 16px; background: #fff; margin: 4px 0 18px; fill: none; } /* 与 .d2-shot 等高，加白底 */
+.d1-fig .bx { fill: #fff; stroke: #c8c8c8; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.d1-fig .bx.ai { stroke: #2f6fed; }
+.d1-fig .ln { stroke: #9a9a9a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.d1-fig path.ai { stroke: #2f6fed; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.d1-fig text { fill: #454545; font: 7.5px "Geist Mono", monospace; }
+.d1-fig text.sm { fill: #999; font-size: 6.5px; }
+.d1-fig text.lb { fill: #999; font: 8px var(--sans, sans-serif); }
+.diff-cell small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.diff-cell h3 { margin: 0 0 12px; font-size: 16px; line-height: 1.6; font-weight: 500; color: var(--ink); }
+.diff-cell p, .diff-cell li { font-size: 13px; line-height: 1.8; color: var(--body); }
+.diff-cell ul { margin: 0; padding-left: 1.1em; }
+.diff-cell li + li { margin-top: 4px; }
+.diff-cell p + p { margin-top: 8px; }
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) { .case-row .row-media.diff-media { grid-template-columns: 1fr; } }
+/* ===== 章标题：每章一次，与顶部目录对应 ===== */
+.ch-head { margin: 0 0 48px; scroll-margin-top: 96px; }
+.ch-head span { display: block; font: 400 13px/1 "Geist Mono", monospace; color: var(--muted); margin-bottom: 12px; }
+.ch-head p { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 500; letter-spacing: -.02em; color: var(--ink); }
+.case-row.solo { margin-bottom: 64px; }
+.case-content > .case-row:has(+ .case-row) { margin-bottom: 48px; }
+/* 背景：三件事只留文字 */
+.things-board .evo-step small { margin-top: 0; }
+.evo-board .evo-row { column-gap: 56px; }
+.evo-board .evo-step:not(:last-child) .evo-shot::after { right: -38px; }
+.evo-board .evo-step:not(:last-child) .evo-shot::before { right: -38px; }
+.evo-board .evo-shot svg :is(rect, line, path) { vector-effect: non-scaling-stroke; }
+.evo-board .evo-shot svg > rect:first-child { stroke-width: 0.75; }
+/* 模式切换：Demo 放进右栏单元格 */
+.case-row .row-media > .demo-cell { display: flex; flex-direction: column; margin: 0; padding: 16px; background: #f5f5f5; }
+.demo-cell figcaption { order: -1; display: flex; justify-content: space-between; gap: 16px; margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #333; }
+.demo-cell figcaption a { flex-shrink: 0; color: var(--muted); }
+/* 页面结构方案迭代：向上推的卡片 */
+.iter-stack { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: 24px; }
+.iter-card { position: sticky; top: 72px; padding: 40px; background: #f5f5f5; }
+.iter-card + .iter-card { box-shadow: 0 -1px 2px rgba(0, 0, 0, .06); }
+.iter-head { min-height: 20px; margin-bottom: 16px; }
+.iter-head small { display: inline-block; margin-right: 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.iter-head b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.iter-head span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.7; color: #777; }
+.iter-link { margin-left: 8px; color: #555; text-underline-offset: 4px; white-space: nowrap; }
+.iter-shot img { display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid var(--line); background: #fff; }
+.mode-rows { display: grid; gap: 8px; }
+.mode-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 14px; }
+.mode-shot { position: relative; }
+.mode-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mode-wire path { fill: none; stroke: #2f6fed; stroke-width: 1; }
+.mode-box { position: absolute; box-sizing: border-box; border: 1px solid #2f6fed; pointer-events: none; }
+.iter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.iter-ph { display: grid; place-items: center; aspect-ratio: 16 / 10; background: #ececec; font-size: 12px; color: var(--muted); }
+.demo-card { position: static; margin-top: 44px; }
+.demo-card .iter-head .demo-cap { margin-top: 0; font-size: 15px; line-height: 1.5; color: rgb(32, 32, 32); }
+@media (max-width: 680px) { .iter-card { position: static; } }
+/* 四版方案 */
+.case-row .row-media > .version-cell { padding: 24px; background: #f5f5f5; }
+.version-cell .board-heading { margin-bottom: 16px; }
+.version-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.version-list small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.version-list b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+.version-list span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.7; color: #777; }
+.version-cell .artifact-link { margin-top: 20px; }
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) { .version-list { grid-template-columns: 1fr; } .ch-head p { font-size: 24px; } }
+@media (max-width: 1000px) {
+  .ib-intro { display: block; min-height: 0; }
+  .ib-side { display: none; }
+  .ib-say { margin-top: 48px; }
+  .ib-text { margin-top: 48px; max-width: 560px; }
+  .ib-facts { grid-template-columns: 1fr 1fr; margin-top: 32px; }
+  .ib-board { grid-template-columns: 1fr; gap: 40px; }
+  .ib-arrow { display: none; }
+}
+@media (max-width: 1000px) {
+  .usage-stats { grid-template-columns: 1fr; row-gap: 18px; }
+}
+@media (max-width: 680px) {
+  .ib-intro { padding: 32px 0 48px; }
+  .ib-hero { margin-bottom: 72px; }
+  .ib-board { padding: 20px; }
+}
+.vd { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-content: start; margin: 0 calc(-1 * var(--side)); padding: clamp(64px, 10vh, 112px) var(--side) clamp(64px, 9vh, 104px); box-sizing: border-box; background: #fff; color: var(--ink); }
+.vd-l { grid-column: 2 / 6; }
+.vd h1 { margin: 0; font-size: clamp(44px, 4.4vw, 76px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; }
+.vd-q { margin: clamp(56px, 8vh, 96px) 0 24px; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.45; font-weight: 500; letter-spacing: -.02em; }
+.vd-q i { display: inline-block; width: 24px; height: 1px; margin-left: 16px; background: currentColor; vertical-align: .35em; }
+.vd-src { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--ink); }
+.vd-r { grid-column: 7 / 12; }
+.vd-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0 0 clamp(48px, 7vh, 80px); font-size: 13px; line-height: 1.6; }
+.vd-f dt { color: var(--muted); }
+.vd-f dd { margin: 0; font-weight: 600; text-wrap: pretty; }
+.vd-r p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--body); }
+.vd-r p + p { margin-top: 18px; }
+.vd + .ib-board { margin-top: 0; }
+/* 右栏展示卡片内边距 */
+.case-row :is(.row-media, .row-media.tight) :is(.media, .evo-board,
+  .forms-board, .usage-board, .shift-board, .mode-continuity, .table-panel,
+  .demo-cell, .version-cell, .git-flowmap, .diff-cell, .annot),
+.case-row .row-media .flow-cards .flow-node {
+  padding: 40px;
+}
+@media (max-width: 680px) {
+  .case-row :is(.row-media, .row-media.tight) :is(.media, .evo-board,
+    .forms-board, .usage-board, .shift-board, .mode-continuity, .table-panel,
+    .demo-cell, .version-cell, .git-flowmap, .diff-cell, .annot),
+  .case-row .row-media .flow-cards .flow-node,
+  .iter-card, .ub { padding: 20px; }
+}
+
+@media (max-width: 1000px) { .vd { display: block; padding: 64px var(--side); } .vd-r { margin-top: 56px; } }
+@media (min-width: 901px) {
+  .case-content { --side: 4.62vw; max-width: none; }
+  .case-content .case-row, .case-content .case-cover {
+    grid-template-columns: minmax(0, 24.5%) minmax(0, 1fr);
+    column-gap: 5.15%;
+  }
+}
+/* 卡片小标题统一：15px / 400 / 正文黑 / 行高 1.5，与下方内容间距 20px */
+.case-row .row-media .board-heading,
+.case-row .row-media figure > figcaption > span:first-child,
+.case-row .row-media .usage-chart figcaption,
+.case-row .row-media .usage-voices-label { font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink); }
+.case-row .row-media .board-heading,
+.case-row .row-media .usage-chart figcaption,
+.case-row .row-media .usage-voices-label { margin: 0 0 20px; }
+.case-row .row-media figure > figcaption:has(> span:first-child) { margin-bottom: 20px !important; }
+.ub { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); column-gap: 40px; align-items: stretch; padding: 40px; background: #f5f5f5; }
+.ub-chart { margin: 0; display: flex; flex-direction: column; }
+.ub-chart figcaption, .ub-h { order: -1; margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.ub-chart img { display: block; width: 100%; height: auto; }
+.ub-side { display: flex; flex-direction: column; row-gap: 24px; }
+.ub-list { list-style: none; margin: 0; padding: 0; display: grid; row-gap: 4px; }
+.ub-list li { font-size: 13px; line-height: 1.7; color: var(--body); }
+.ub-list b { font-weight: 600; color: var(--ink); }
+.ub-quote { margin: 0 0 12px; }
+.ub-quote:last-child { margin-bottom: 0; }
+.ub-quote blockquote { margin: 0; font-size: 13px; line-height: 1.7; color: var(--body); }
+.ub-quote figcaption { margin-top: 4px; font-size: 12px; line-height: 1.5; color: #999; }
+@media (max-width: 680px) { .ub { grid-template-columns: 1fr; row-gap: 32px; padding: 20px; } } 
+.shot-annot { position: relative; }
+.demo-frame { box-sizing: border-box; border: 1px solid var(--line); }
+.demo-cursor { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; margin: -1px 0 0 -1px; }
+.demo-cursor svg { display: block; transition: transform .14s ease; }
+.demo-cursor.is-down svg { transform: scale(.85); }
+.shot-annot img { display: block; box-sizing: border-box; border: 1px solid var(--line); }
+.shot-annot .sa-box { position: absolute; box-sizing: border-box; border: 1px solid #2f6fed; pointer-events: none; }
+.sa-lead { margin: 16px 0 0; font-size: 13px; line-height: 1.7; color: var(--body); }
+.sa-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 16px 0 0; border: 1px solid #e6e6e6; }
+.sa-table > * { margin: 0; padding: 10px 16px; border-top: 1px solid #e6e6e6; font-size: 13px; line-height: 1.7; }
+.sa-table dt { padding-right: 24px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.sa-table dd { color: var(--ink); }
+.sa-table > :nth-child(-n+2) { border-top: 0; }
+@media (max-width: 680px) { .sa-table { grid-template-columns: 1fr; } .sa-table dt { padding-bottom: 0; white-space: normal; } .sa-table dd { border-top: 0; padding-top: 4px; } }
+.sa-notes { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 4px; }
+.sa-notes li { font-size: 12px; line-height: 1.7; color: var(--body); }
+.sa-notes b { font-size: 12px; font-weight: 600; color: var(--ink); }
+.shot-annot .sa-tag { position: absolute; right: -1px; bottom: -1px; padding: 1px 5px; background: #2f6fed; color: #fff; font-size: 10px; line-height: 1.5; white-space: nowrap; }
+.shot-annot .sa-out { right: auto; bottom: auto; left: calc(100% + 4px); top: 50%; transform: translateY(-50%); }
+/* h2: Latin 用 Helvetica Neue Regular，避免与 PingFang Medium 粗细差太多 */
+@font-face { font-family: "H2Latin"; src: local("Helvetica Neue"), local("HelveticaNeue"); font-weight: 500; unicode-range: U+0000-024F, U+2000-206F; }
+.case-row .row-copy h2, .ch-head p, .vd-q, main h3, main h4, .sa-notes b { font-family: "H2Latin", "PingFang SC", "Microsoft YaHei", sans-serif; }
+@font-face { font-family: "H2Latin"; src: local("Helvetica Neue Medium"), local("HelveticaNeue-Medium"); font-weight: 600; unicode-range: U+0000-024F, U+2000-206F; }
+.case-row .row-copy h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
+.read-comfort .case-row .row-copy .copy, .read-comfort .case-row .row-copy .copy p, .read-comfort .case-row .row-copy ul.detail-list li, .read-comfort .case-row .row-copy ul.detail-list.plain-list li, .read-comfort .case-row .row-copy ul.detail-list b { font-size: 15px; }
+</style>
+
+</head><body id="top" class="read-comfort">
+<!-- site-header -->
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>IDE Agent</b></div><nav class="sc-ruler" aria-label="Chapters" data-from-first data-end="#sc-7"><a href="#sc-1"><i>01</i><span>Background</span></a><a href="#sc-2"><i>02</i><span>AI Forms</span></a><a href="#sc-3"><i>03</i><span>AI-assisted</span></a><a href="#sc-4"><i>04</i><span>Why Rebuild</span></a><a href="#sc-5"><i>05</i><span>Dual Modes</span></a><a href="#sc-6"><i>06</i><span>Release Flow</span></a></nav></div></header>
+<!-- /site-header -->
+<main class="case-content"><section aria-labelledby="case-title" class="ib-hero" data-source-slide="13">
+<div class="vd">
+<div class="vd-l"><h1 id="case-title">IDE Agent</h1><p class="vd-q">“AI 从编辑器旁，<br/>走进任务中心。”</p><p class="vd-src">Shopee<br/>Data Studio</p></div>
+<div class="vd-r"><dl class="vd-f"><div><dt>项目</dt><dd>Data Studio · IDE Agent</dd></div><div><dt>设计重点</dt><dd>AI 在 IDE 中的形态与工作流</dd></div><div><dt>时间</dt><dd>2025–2026</dd></div><div><dt>角色</dt><dd>体验设计</dd></div></dl><p>Data Studio 是公司内部的数据开发 IDE：用户在其中编写数据处理代码，编排成定时运行的数据管道，并发布到调度平台 Scheduler 上线。最近一年，Data Studio 一直在探索适合数据开发者的 AI 工作方式。</p><p>我负责 IDE Agent 的体验设计：AI 辅助阶段设计编辑器内的 Quick Edit 与侧边 Copilot，重点为对话交互与结构化回复；AI 主导阶段设计 IDE / Agent 双模式、页面结构与提交发布流程。</p></div>
+</div>
+<div class="ib-board" aria-label="IDE Agent 从 AI 辅助到 AI 主导的项目主图"><figure class="ib-shot"><figcaption>AI 辅助阶段 · 人写代码<b>在编辑器旁协作</b>侧边 Copilot + 就地编辑</figcaption><img alt="AI 辅助阶段：编辑器与侧边 Agent 并行协作" fetchpriority="high" src="../assets/work/ide-agent/ppt/image22.png"/></figure><svg class="ib-arrow" viewBox="0 0 28 10" aria-hidden="true"><path d="M0 5H27M23 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+<figure class="ib-shot"><figcaption>AI 主导阶段 · AI 承担任务<b>进入项目工作台</b>IDE / Agent 双模式 + Git 审阅</figcaption><img alt="AI 主导阶段：Agent 模式下，任务对话与文件并排" fetchpriority="high" src="../assets/work/ide-agent/demo/agent-mode.png"/></figure>
+</div>
+</section><div class="ch-head" id="sc-1"><span>01 Background</span><p>背景</p></div><section class="case-row"><div class="row-copy"><h2>Data Studio：探索适合数据开发者的 AI 工作方式。</h2><div class="copy"><p>Data Studio 是公司内部的数据开发 IDE。用户在其中编写与查询数据、编排数据管道，并将 Workflow 提交到 Scheduler 上线。</p><p>用户既有数据工程师和算法工程师，也有数据 PM 和运营，编程水平从熟练到入门不等。</p><p>最近一年，AI 在 Studio 中的形态持续演进：最初以 Quick Edit 的形式嵌入编辑器，随后加入侧边的 Copilot；AI 主导阶段新增全屏的 Agent 模式，并把代码改为基于 Git 管理。</p></div></div><div class="row-media tight"><div class="evo-board"><p class="board-heading">用户在 Data Studio 中做的三件事</p><div class="evo-row"><figure class="evo-step"><div class="evo-shot"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="0.5" y="0.5" width="159" height="99" fill="#fff" stroke="#cfcfcf"/><rect x="1" y="1" width="158" height="9" fill="#efefef"/><rect x="10" y="16" width="14" height="3" rx="1" fill="#9a9a9a"/><rect x="27" y="16" width="50" height="3" rx="1" fill="#e2e2e2"/><rect x="10" y="23" width="10" height="3" rx="1" fill="#9a9a9a"/><rect x="23" y="23" width="64" height="3" rx="1" fill="#e2e2e2"/><rect x="10" y="30" width="16" height="3" rx="1" fill="#9a9a9a"/><rect x="29" y="30" width="40" height="3" rx="1" fill="#e2e2e2"/><rect x="10" y="37" width="12" height="3" rx="1" fill="#9a9a9a"/><rect x="25" y="37" width="56" height="3" rx="1" fill="#e2e2e2"/><rect x="10" y="44" width="14" height="3" rx="1" fill="#9a9a9a"/><rect x="27" y="44" width="30" height="3" rx="1" fill="#e2e2e2"/><line x1="1" y1="54.5" x2="159" y2="54.5" stroke="#cfcfcf"/><line x1="10" y1="64" x2="150" y2="64" stroke="#e2e2e2"/><line x1="10" y1="73" x2="150" y2="73" stroke="#e2e2e2"/><line x1="10" y1="82" x2="150" y2="82" stroke="#e2e2e2"/><line x1="10" y1="91" x2="150" y2="91" stroke="#e2e2e2"/><line x1="10" y1="60" x2="10" y2="94" stroke="#e2e2e2"/><line x1="55" y1="60" x2="55" y2="94" stroke="#e2e2e2"/><line x1="100" y1="60" x2="100" y2="94" stroke="#e2e2e2"/><line x1="150" y1="60" x2="150" y2="94" stroke="#e2e2e2"/><rect x="10" y="60" width="140" height="4" fill="#efefef"/></svg></div><small>01</small><h3>编写与查询</h3><p>PrestoSQL、SparkSQL、PySpark、Shell、Notebook 等，临时运行并查看结果</p></figure><figure class="evo-step"><div class="evo-shot"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="0.5" y="0.5" width="159" height="99" fill="#fff" stroke="#cfcfcf"/><rect x="1" y="1" width="158" height="9" fill="#efefef"/><rect x="12" y="24" width="30" height="14" rx="2" fill="#fff" stroke="#9a9a9a"/><rect x="17" y="29.5" width="16" height="3" rx="1" fill="#e2e2e2"/><rect x="12" y="64" width="30" height="14" rx="2" fill="#fff" stroke="#9a9a9a"/><rect x="17" y="69.5" width="16" height="3" rx="1" fill="#e2e2e2"/><rect x="66" y="44" width="30" height="14" rx="2" fill="#fff" stroke="#9a9a9a"/><rect x="71" y="49.5" width="16" height="3" rx="1" fill="#e2e2e2"/><rect x="118" y="44" width="30" height="14" rx="2" fill="#fff" stroke="#9a9a9a"/><rect x="123" y="49.5" width="16" height="3" rx="1" fill="#e2e2e2"/><path d="M42 31 C54.0 31 54.0 51 66 51" fill="none" stroke="#9a9a9a"/><path d="M62 48 L66 51 L62 54" fill="none" stroke="#9a9a9a"/><path d="M42 71 C54.0 71 54.0 51 66 51" fill="none" stroke="#9a9a9a"/><path d="M62 48 L66 51 L62 54" fill="none" stroke="#9a9a9a"/><path d="M96 51 C107.0 51 107.0 51 118 51" fill="none" stroke="#9a9a9a"/><path d="M114 48 L118 51 L114 54" fill="none" stroke="#9a9a9a"/><circle cx="146" cy="20" r="6" fill="none" stroke="#9a9a9a"/><path d="M146 16.5 V20 H149" fill="none" stroke="#9a9a9a"/></svg></div><small>02</small><h3>编排数据管道</h3><p>将 Task 编排为 Workflow，配置依赖、参数与运行频率</p></figure><figure class="evo-step"><div class="evo-shot"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="0.5" y="0.5" width="159" height="99" fill="#fff" stroke="#cfcfcf"/><rect x="1" y="1" width="158" height="9" fill="#efefef"/><rect x="14" y="22" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="33" y="22" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="52" y="22" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="71" y="22" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="90" y="22" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="109" y="22" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="128" y="22" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="14" y="40" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="33" y="40" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="52" y="40" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="71" y="40" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="90" y="40" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="109" y="40" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="128" y="40" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="14" y="58" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="33" y="58" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="52" y="58" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="71" y="58" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="90" y="58" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="109" y="58" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="128" y="58" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="14" y="76" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="33" y="76" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="52" y="76" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="71" y="76" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="90" y="76" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="109" y="76" width="14" height="12" rx="1.5" fill="#fff" stroke="#e2e2e2"/><rect x="128" y="76" width="14" height="12" rx="1.5" fill="#d6d6d6" stroke="#e2e2e2"/><rect x="14" y="14" width="40" height="3" rx="1" fill="#9a9a9a"/></svg></div><small>03</small><h3>提交上线</h3><p>将 Workflow 提交到 Scheduler 按调度运行，后续运维在 Scheduler 中完成</p></figure></div></div></div></section><div class="ch-head" id="sc-2"><span>02 AI Forms</span><p>AI 形态</p></div><section class="case-row forms-section">
+<div class="row-copy"><h2>AI 以什么形态介入？</h2><div class="copy"><p>按 AI 在界面中的存在感，从强到弱分为五档：从 AI 占据整个界面（独立式），到只在后台运行、用户几乎看不到（后台式）。</p><p>Studio 刚接入 AI 时，AI 还不能独立完成开发任务，用户仍以自己写代码为主。因此选了两种不打断编码的形态：选中代码就地修改的 Quick Edit（嵌入式），和常驻在编辑器旁的 Studio Agent（常驻式）。AI 的每次改动都由用户确认。</p></div></div>
+<div class="row-media"><div class="forms-board"><ol class="forms-stack" aria-label="按界面存在感从强到弱排列的五种 AI 形态">
+<li class="forms-item"><small class="fv-no">01</small><figure class="fv-thumb"><svg class="fv-shape" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="quiet fine" d="M8 6H16M12 2V10M184 110H192M188 106V114"/><rect class="wash" x="22" y="18" width="162" height="94"/><rect class="paper strong" x="16" y="12" width="162" height="94"/><rect class="solid" x="16" y="12" width="162" height="10"/><circle class="white-fill" cx="22" cy="17" r="1.1"/><circle class="white-fill" cx="27" cy="17" r="1.1"/><circle class="white-fill" cx="32" cy="17" r="1.1"/><rect class="side" x="16.5" y="22" width="15" height="83.5"/><path class="detail fine" d="M20 30H28M20 36H26M20 42H28M20 48H25"/><rect class="side" x="152" y="22" width="25.5" height="83.5"/><path class="quiet" d="M152 22V105.5"/><path class="detail fine" d="M156 30H172M156 36H168M156 42H172M156 48H166"/><rect class="ai-fill" x="106" y="28" width="40" height="11"/><path class="white fine" d="M111 33.5H139"/><path class="detail" d="M40 47H132M40 53H120"/><rect class="paper ai" x="40" y="60" width="96" height="24"/><rect class="ai-tint" x="45" y="65" width="4" height="4"/><rect class="ai-tint" x="45" y="74" width="4" height="4"/><path class="detail fine" d="M54 67H112M54 76H100"/><rect class="paper ai" x="40" y="92" width="106" height="9"/><rect class="ai-fill" x="139" y="94" width="5" height="5"/></svg></figure><div class="forms-body"><h3>独立式</h3><p>AI 为主 · 对话型，界面围绕 AI 与任务</p><p class="fv-trade">脱离原有工作现场</p></div></li>
+<li class="forms-item"><small class="fv-no">02</small><figure class="fv-thumb"><svg class="fv-shape" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="quiet fine" d="M8 6H16M12 2V10M184 110H192M188 106V114"/><rect class="wash" x="22" y="18" width="162" height="94"/><rect class="paper strong" x="16" y="12" width="162" height="94"/><rect class="solid" x="16" y="12" width="162" height="10"/><circle class="white-fill" cx="22" cy="17" r="1.1"/><circle class="white-fill" cx="27" cy="17" r="1.1"/><circle class="white-fill" cx="32" cy="17" r="1.1"/><rect class="side" x="16.5" y="22" width="15" height="83.5"/><path class="detail fine" d="M20 30H28M20 36H26M20 42H28M20 48H25"/><path class="detail" d="M40 30H92M40 37H80M40 44H102M40 51H74M40 58H88M40 65H98M40 72H70M40 79H84M40 86H92"/><rect class="ai-wash" x="118" y="22" width="59.5" height="83.5"/><path class="ai" d="M118 22V106"/><rect class="ai-fill" x="144" y="28" width="28" height="9"/><path class="white fine" d="M148 32.5H166"/><path class="detail fine" d="M124 45H166M124 50H158"/><rect class="paper detail" x="124" y="56" width="48" height="16"/><path class="detail fine" d="M128 61H156M128 66H148"/><rect class="paper ai" x="124" y="94" width="48" height="8"/><rect class="ai-fill" x="166" y="96" width="4" height="4"/></svg></figure><div class="forms-body"><h3>常驻式</h3><p>并行协作 · 面板分隔型，与主界面并排协同</p><p class="fv-trade">占用屏幕空间</p><p class="fv-use">✓ Studio Agent</p></div></li>
+<li class="forms-item"><small class="fv-no">03</small><figure class="fv-thumb"><svg class="fv-shape" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="quiet fine" d="M8 6H16M12 2V10M184 110H192M188 106V114"/><rect class="wash" x="22" y="18" width="162" height="94"/><rect class="paper strong" x="16" y="12" width="162" height="94"/><rect class="solid" x="16" y="12" width="162" height="10"/><circle class="white-fill" cx="22" cy="17" r="1.1"/><circle class="white-fill" cx="27" cy="17" r="1.1"/><circle class="white-fill" cx="32" cy="17" r="1.1"/><rect class="side" x="16.5" y="22" width="15" height="83.5"/><path class="detail fine" d="M20 30H28M20 36H26M20 42H28M20 48H25"/><path class="detail" d="M40 30H106M40 37H92M40 44H124M40 51H84M40 58H136M40 65H110M40 72H98M40 79H128M40 86H88M40 93H114"/><rect class="wash" x="104" y="50" width="56" height="38"/><rect class="paper ai" x="100" y="46" width="56" height="38"/><rect class="ai-wash" x="100.5" y="46.5" width="55" height="7.5"/><path class="detail fine" d="M105 60H146M105 65H138M105 70H144"/><rect class="paper detail" x="105" y="75" width="46" height="5"/><circle class="ai-fill" cx="167" cy="96" r="5"/><path class="white fine" d="M164.5 96H169.5M167 93.5V98.5"/></svg></figure><div class="forms-body"><h3>浮层式</h3><p>按需唤起 · 悬浮按钮，点击唤起，用完即走</p><p class="fv-trade">遮挡内容、协同差</p><p class="fv-skip"><span class="fv-pop" tabindex="0">未采用<span class="fv-pop-body" role="tooltip">浮层会盖住正在写的代码，不适合边写代码边对话。</span></span></p></div></li>
+<li class="forms-item"><small class="fv-no">04</small><figure class="fv-thumb"><svg class="fv-shape" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="quiet fine" d="M8 6H16M12 2V10M184 110H192M188 106V114"/><rect class="wash" x="22" y="18" width="162" height="94"/><rect class="paper strong" x="16" y="12" width="162" height="94"/><rect class="solid" x="16" y="12" width="162" height="10"/><circle class="white-fill" cx="22" cy="17" r="1.1"/><circle class="white-fill" cx="27" cy="17" r="1.1"/><circle class="white-fill" cx="32" cy="17" r="1.1"/><rect class="side" x="16.5" y="22" width="15" height="83.5"/><path class="detail fine" d="M20 30H28M20 36H26M20 42H28M20 48H25"/><path class="detail" d="M40 30H98M40 37H84"/><rect class="wash" x="42" y="47" width="104" height="11"/><rect class="paper ai" x="38" y="43" width="104" height="11"/><path class="ai" d="M42 45.5V51.5"/><rect class="ai-fill" x="134" y="45.5" width="6" height="6"/><rect class="mid" x="38" y="61" width="84" height="23"/><path class="detail" d="M40 65H102M40 72H88M40 79H114"/><path class="detail" d="M40 91H92M40 98H80"/></svg></figure><div class="forms-body"><h3>嵌入式</h3><p>就地触发 · 插件隐藏式，选中或特定场景出现</p><p class="fv-trade">入口不易被发现</p><p class="fv-use">✓ Quick Edit</p></div></li>
+<li class="forms-item"><small class="fv-no">05</small><figure class="fv-thumb"><svg class="fv-shape" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path class="quiet fine" d="M8 6H16M12 2V10M184 110H192M188 106V114"/><rect class="wash" x="22" y="18" width="162" height="94"/><rect class="paper strong" x="16" y="12" width="162" height="94"/><rect class="solid" x="16" y="12" width="162" height="10"/><circle class="white-fill" cx="22" cy="17" r="1.1"/><circle class="white-fill" cx="27" cy="17" r="1.1"/><circle class="white-fill" cx="32" cy="17" r="1.1"/><rect class="side" x="16.5" y="22" width="15" height="83.5"/><path class="detail fine" d="M20 30H28M20 36H26M20 42H28M20 48H25"/><path class="detail" d="M40 30H106M40 37H92M40 44H124M40 51H84M40 58H136M40 65H110M40 72H98M40 79H128M40 86H88"/><path class="detail" d="M16 97H178"/><path class="detail fine" d="M22 101.5H40M46 101.5H56"/><circle class="ai-fill" cx="152" cy="101.5" r="1.8"/><path class="detail fine" d="M157 101.5H172"/><circle class="ai" cx="152" cy="101.5" r="6" stroke-dasharray="2 2"/></svg></figure><div class="forms-body"><h3>后台式</h3><p>无感运行 · 隐藏型，后台运行，用户无感</p><p class="fv-trade">需提供纠错入口</p><p class="fv-skip"><span class="fv-pop" tabindex="0">未采用<span class="fv-pop-body" role="tooltip">AI 的结果还不够稳定，在后台自动运行时出错不容易被发现；由用户主动触发，能看到结果再决定是否采用。</span></span></p></div></li>
+</ol></div></div>
+</section><div class="ch-head" id="sc-3"><span>03 AI-assisted</span><p>AI 辅助：嵌入编辑器</p></div><section class="case-row"><div class="row-copy"><h2>Quick Edit：选中代码，就地修改。</h2><div class="copy"><p>最早上线的 AI 功能是编辑器内的 Quick Edit：用户选中代码或在特定场景下唤起，输入修改要求，结果直接写回编辑器，经人工确认后生效。</p><p>这种方式不打断编码流程，直接选中代码修改也更方便；但只能处理代码层面的改动，复杂的操作无法完成。</p></div></div><div class="row-media"><div class="feature-board"><div class="board-pair quick-edit-pair"><figure class="media"><img alt="选区菜单中的 Quick Edit 入口" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/quick-edit-menu.png"/><figcaption><span>选区菜单中的 Quick Edit 入口</span></figcaption></figure><figure class="media"><img alt="就地输入修改要求" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image23.png"/><figcaption><span>就地输入修改要求</span></figcaption></figure></div></div></div></section><section class="case-row"><div class="row-copy"><h2>Copilot：侧边对话，绑定当前任务。</h2><div class="copy"><p>之后在编辑器侧边加入 Copilot，与 Quick Edit 同时存在：小范围修改就地完成，需要对话的任务在侧边进行。</p><p>Copilot 的两个核心功能：</p><p>1. <b>上下文自动绑定</b>：自动关联当前 Task，免去解释背景；可 @ 代码、表、Workflow 补充。</p><p>2. <b>Agent / Ask / Plan 三种模式</b>：改代码、只回答，或先出计划。AI 能做到哪一步由人在发送前决定。</p><p>此外，Rules、Skills、MCP 的设置统一收入 AI Settings，并区分个人与项目两层作用范围。</p></div></div><div class="row-media"><div class="copilot-media"><figure class="media"><img alt="侧边 Agent 与当前开发任务并行" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image22.png"/><figcaption><span>侧边 Agent 与当前开发任务并行</span></figcaption></figure><figure class="media"><img alt="对话中的代码改动与编辑器内的确认" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image25.png"/><figcaption><span>对话中的代码改动与编辑器内的确认</span></figcaption></figure><figure class="media"><img alt="Plan 模式：计划文档与侧栏待办联动" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image24.png"/><figcaption><span>Plan 模式：计划文档与侧栏待办联动</span></figcaption></figure></div></div></section><section class="case-row" data-source-slide="15"><div class="row-copy"><h2>结构化回复：按用户要做的判断，决定信息怎么呈现。</h2><div class="copy-group"><div class="copy"><p>Studio 是控制平台，大量回复需要用户确认操作或查看结果，纯文本难以承载，因此<b>结构化回复</b>成为这一阶段的核心设计决策。</p><p>结构化回复使用统一卡片规范，按信息对用户判断的作用分为三类：</p><p>1. <b>过程信息</b>：思考过程与工具调用，用户不需要据此决定，可查看，回答结束后自动收起。</p><p>2. <b>需要判断的结果</b>：代码变更与查询结果，用户要确认对不对，结构化展示，需要时可查看完整内容。</p><p>3. <b>需要拍板的操作</b>：操作确认、计划确认与澄清，用户决定后才继续，确认后才执行。</p><p>信息不全或需要确认时，用 Widget 代替反复追问：<strong>能推断的先填好，缺的让用户选，确认后一键执行。</strong></p></div></div></div><div class="row-media"><div class="reply-board"><div class="reply-board-grid"><figure class="media"><img alt="思考过程 · 原始卡片设计" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image28.png"/><figcaption class="component-caption"><h3>思考过程</h3><p>展示思考过程以及调用的 Skill、MCP，便于用户及时纠错；回答结束后自动收起，减少过程信息对结果的干扰。</p></figcaption></figure><figure class="media"><img alt="代码变更 · 原始卡片设计" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image38.png"/><figcaption class="component-caption"><h3>代码变更</h3><p>对话里直接展示改动代码，新增行高亮，并标出改动行数。点击 Review 回到编辑器，逐处审阅完整 Diff。</p></figcaption></figure><figure class="media"><img alt="操作确认 · 原始卡片设计" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image29.png"/><figcaption class="component-caption"><h3>操作确认</h3><p>冻结、重跑等需要人拍板的操作，固定在对话底部确认。卡片列出操作对象和影响范围，确认后才执行。</p></figcaption></figure><figure class="media"><img alt="查询结果 · 原始卡片设计" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image30.png"/><figcaption class="component-caption"><h3>查询结果</h3><p>查询结果结构化呈现：实例、状态、执行时间、关键事件集中展示，支持跳转查看原实例。</p></figcaption></figure><figure class="media"><img alt="计划确认 · 原始卡片设计" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image34.png"/><figcaption class="component-caption"><h3>计划确认</h3><p>Plan 模式先给出计划和待办清单，用户可以查看并审阅，确认后再执行。</p></figcaption></figure><figure class="media"><img alt="澄清操作 · 原始卡片设计" decoding="async" loading="lazy" src="../assets/work/ide-agent/ppt/image33.png"/><figcaption class="component-caption"><h3>澄清操作</h3><p>信息不全时，直接给出可操作的预填表单：能推断的先填好，缺的让用户选。以新建文件为例，名称、类型、路径集中在一张卡片，确认即执行。</p></figcaption></figure></div></div></div></section><section class="case-row" data-source-slide="16"><div class="row-copy"><h2>使用情况：Studio Agent 已进入日常开发。</h2><div class="copy"><p>140 位用户的 AI 代码占比超过 80%。有用户表示，在 Data Studio 工作时约 90% 的时间都在使用 Studio Agent。</p></div></div><div class="row-media"><div class="ub"><figure class="ub-chart"><figcaption>消息与活跃会话记录</figcaption><img alt="消息与活跃会话记录" decoding="async" src="../assets/work/ide-agent/ppt/image31.png"/></figure><div class="ub-side"><section><p class="ub-h">使用规模</p><ul class="ub-list"><li><b>11 个团队</b>：AI 代码占比 &gt; 30%</li><li><b>140 位用户</b>：AI 代码占比 &gt; 80%</li></ul></section><section><p class="ub-h">高频用户反馈</p><figure class="ub-quote"><blockquote>“I use AI more and more, especially with Studio and AI Copilot (Studio Agent).”</blockquote><figcaption>VNBI 团队用户</figcaption></figure><figure class="ub-quote"><blockquote>“90% of the time (using Studio Agent) when I am working on Data Studio itself.”</blockquote><figcaption>Regops 团队用户</figcaption></figure></section></div></div></div></section><div class="ch-head" id="sc-4"><span>04 Why Rebuild</span><p>为什么要重做</p></div><section class="case-row" data-source-slide="16"><div class="row-copy"><h2>趋势：从「人写代码、AI 辅助」到「AI 写代码、人来把关」。</h2><div class="copy"><p>Agent 的规划与工具调用能力已经成熟，Cursor、Codex 等产品验证了<b>「AI 写代码、人来审」</b>的开发方式。</p><p>用户反馈的不足集中在三处：<b>改动准确性看不清</b>，需要更强的 Diff、SQL 预览和改动说明；<b>复杂任务需要多轮引导</b>，Agent 目前更接近改动助手；<b>新建 Task 缺业务上下文</b>，需要可复用的业务知识库。</p><p>此外，Studio 原来的资产目录（Folder、Workflow、Resource、Task）由表和 API 拼装，不是真实文件，<b>Agent 无法真正读写和提交</b>。要让 AI 承担完整的开发任务，需要提供<b>真实的 Git 工作空间</b>，并支持<b>用户按任务切换形态</b>。</p></div></div><div class="row-media shift-media"><div class="shift-board"><div class="sh-figs"><div class="fv-thumb"><svg class="fv-shape" viewBox="0 0 240 136" aria-hidden="true" focusable="false"><rect class="wash" x="32" y="30" width="150" height="92"/><rect class="paper strong" x="26" y="24" width="150" height="92"/><rect class="solid" x="26" y="24" width="150" height="12"/><circle class="white-fill" cx="34" cy="30" r="1.2"/><circle class="white-fill" cx="40" cy="30" r="1.2"/><circle class="white-fill" cx="46" cy="30" r="1.2"/><rect class="side" x="26.5" y="36" width="14" height="79.5"/><path class="detail fine" d="M30 44H37M30 50H35M30 56H37M30 62H34"/><rect class="mid" x="46" y="40" width="26" height="6"/><rect class="paper detail" x="74" y="40" width="22" height="6"/><path class="detail fine" d="M48 55H80"/><path class="detail" d="M48 63H110M48 69H96"/><rect class="mid" x="46" y="74" width="72" height="6"/><path class="white fine" d="M50 77H100"/><rect class="ai-wash" x="46" y="81" width="76" height="13"/><rect class="ai-fill" x="46" y="81" width="1.5" height="13"/><path class="ai fine" d="M51 85H112M51 90H100"/><path class="detail" d="M48 100H104M48 106H88"/><rect class="ai-wash" x="128" y="36.5" width="47.5" height="79"/><path class="ai" d="M128 36V116"/><rect class="paper detail" x="146" y="42" width="25" height="7"/><path class="detail fine" d="M149 45.5H167"/><path class="detail fine" d="M133 56H168M133 61H160"/><rect class="paper ai" x="133" y="67" width="38" height="20"/><path class="ai fine" d="M137 72H162M137 77H156"/><rect class="ai-fill" x="137" y="81" width="12" height="3"/><rect class="paper ai" x="133" y="106" width="38" height="6"/><rect class="ai-fill" x="166" y="107.5" width="3" height="3"/><path class="quiet" stroke-dasharray="3 3" d="M122 87H124M171 77H190V54"/><path class="paper strong" d="M184 18H228V54H184Z"/><path class="detail fine" d="M190 26H220M190 32H212"/><rect class="ai-fill" x="190" y="41" width="15" height="6"/><rect class="paper detail" x="208" y="41" width="14" height="6"/><text x="184" y="64">review diff</text></svg></div><div class="fv-thumb"><svg class="fv-shape" viewBox="0 0 240 136" aria-hidden="true" focusable="false"><rect class="wash" x="20" y="30" width="150" height="92"/><rect class="paper strong" x="14" y="24" width="150" height="92"/><rect class="solid" x="14" y="24" width="150" height="12"/><circle class="white-fill" cx="22" cy="30" r="1.2"/><circle class="white-fill" cx="28" cy="30" r="1.2"/><circle class="white-fill" cx="34" cy="30" r="1.2"/><rect class="side" x="14.5" y="36" width="28" height="79.5"/><path class="quiet" d="M42.5 36V116"/><rect class="ai-wash" x="17" y="41" width="23" height="7"/><rect class="ai-fill" x="17" y="41" width="1.5" height="7"/><path class="ai fine" d="M21 44.5H36"/><path class="detail fine" d="M21 55H36M21 61H32M21 67H36M21 73H30"/><rect class="side" x="116" y="41" width="40" height="9"/><path class="detail fine" d="M120 45.5H150"/><path class="detail" d="M50 58H138M50 64H122"/><rect class="paper ai" x="50" y="70" width="108" height="30"/><rect class="ai-tint" x="55" y="74.5" width="4" height="4"/><rect class="ai-tint" x="55" y="82.5" width="4" height="4"/><rect class="ai-tint" x="55" y="90.5" width="4" height="4"/><path class="detail fine" d="M64 76.5H112M64 84.5H104M64 92.5H108"/><rect class="mid" x="136" y="74.5" width="16" height="4"/><rect class="mid" x="136" y="82.5" width="16" height="4"/><rect class="mid" x="136" y="90.5" width="16" height="4"/><rect class="paper ai" x="50" y="105" width="108" height="6"/><rect class="ai-fill" x="153" y="106.5" width="3" height="3"/><path class="quiet" stroke-dasharray="3 3" d="M158 85H178V62"/><rect class="wash" x="190" y="14" width="34" height="40"/><rect class="paper detail" x="186" y="18" width="34" height="40"/><rect class="paper strong" x="180" y="22" width="36" height="40"/><path class="detail fine" d="M185 30H203M189 36H207M189 42H201M185 48H199M189 54H209"/><rect class="ai-fill" x="210" y="34.5" width="3" height="3"/><rect class="ai-fill" x="210" y="52.5" width="3" height="3"/><text x="180" y="71">workspace</text><path class="detail" d="M172 124H234"/><path class="ai strong" d="M178 124V108H222V124"/><circle class="paper detail" cx="178" cy="124" r="2.2"/><circle class="ai-fill" cx="192" cy="108" r="2.2"/><circle class="ai-fill" cx="206" cy="108" r="2.2"/><circle class="paper ai" cx="222" cy="124" r="2.8"/><circle class="ai-fill" cx="222" cy="124" r="1"/><text x="184" y="102">branch</text><text x="215" y="133">MR</text><text x="172" y="133">main</text></svg></div></div><div class="sh-table"><span aria-hidden="true"></span><p class="sh-h">AI 辅助阶段<small>人为主</small></p><p class="sh-h">AI 主导阶段<small>AI 逐渐为主</small></p><p class="sk">谁在写代码</p><p class="sv">开发者</p><p class="sv">Agent</p><p class="sk">AI 可见范围</p><p class="sv">当前打开的 Task，可 @ 补充</p><p class="sv">整个 Project 的 Workspace</p><p class="sk">任务粒度</p><p class="sv">单个 Task 的代码</p><p class="sv">跨 Task / Workflow 的完整任务</p><p class="sk">人的角色</p><p class="sv">编写者</p><p class="sv">定目标、审阅、确认</p><p class="sk">改动如何把关</p><p class="sv">在编辑器里查看 Diff</p><p class="sv">Git：个人分支 + Diff + MR 审批</p></div></div></div></section><section class="case-row"><div class="row-copy"><h2>框架重构：从叠加 AI 功能，到 AI native 的 IDE。</h2><div class="copy"><p>AI 辅助阶段，Agent 以侧边面板的形式叠加在原有产品上。AI 主导阶段要让 AI 承担完整的开发任务，Studio 需要成为 AI native 的 IDE，界面与底层结构因此各做了一项调整：</p></div><ul class="detail-list plain-list"><li><b>界面：IDE 与 Agent 自由切换</b>侧边面板中的 Agent 只能配合当前编辑。新增 Agent 模式后，Agent 拥有独立、完整的工作区，用户可以按任务在传统 IDE 与 Agent 之间切换。</li><li><b>底层：基于 Git 的真实文件系统</b>原来的资产目录由表与 API 拼装，不是真实文件，Agent 无法读写和提交代码。新版引入基于 Git 仓库的 Workspace，资产成为真实文件，IDE 的整体框架随之重构。</li></ul><div class="copy" style="margin-top:20px"><p>界面的调整在下文「IDE / Agent 双模式设计」中展开，底层的调整则带来了「发布流程设计」。</p></div></div><div class="row-media"><figure class="media"><div class="shot-annot"><img alt="新产品：IDE 与 Agent 并存" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/ide-agent-coexist.png"/><span class="sa-box" style="left:11.9%;top:1%;width:4.9%;height:2.7%"><span class="sa-tag sa-out">模式切换</span></span><span class="sa-box" style="left:0.4%;top:4.8%;width:17.4%;height:70.2%"><span class="sa-tag">Workspace</span></span><span class="sa-box" style="left:0.4%;top:75%;width:17.4%;height:19.8%"><span class="sa-tag">Git</span></span></div><dl class="sa-table"><dt>Project &amp; Branch</dt><dd>一个 Team 下有多个 Project。每个 Project 对应一个 Git 仓库，包含多个 branch，其中 main 是受保护的主 branch。</dd><dt>模式切换</dt><dd>顶栏一键切换 IDE 与 Agent 模式。</dd><dt>Workspace</dt><dd>分为两部分：一是 Project Space，对应当前 branch，拉取到本地后查看和编辑其中的文件，Commit &amp; Push 后同步到远端；二是 Personal Space，不随 branch 变化，存放知识库等个人上下文。</dd><dt>Git</dt><dd>Project 层级的入口，用于创建 MR 合入 main、发布到生产环境等操作。</dd></dl><figcaption><span>新产品：IDE 与 Agent 并存</span></figcaption></figure></div></section><div class="ch-head" id="sc-5"><span>05 Dual Modes</span><p>AI 主导：IDE / Agent 双模式设计</p></div><section class="case-row"><div class="row-copy"><h2>模式切换</h2><div class="copy"><p>新产品第一阶段的设计集中在框架上：IDE 与 Agent 两种模式的形态，以及它们如何在同一个产品里共存与切换。</p><p>用户按任务选择形态。改代码、调试时用 IDE 模式：资源树定位文件，编辑区负责编写、运行与调试，Agent 在侧边配合。把完整任务交给 AI 时用 Agent 模式：左侧任务列表，新建和切换任务；中间对话，描述需求，查看 Agent 的计划与执行过程；右侧工作区，查看 Agent 改动的文件和 Diff，需要时直接修改。</p><p>切换模式不会打断当前任务，对话与进度保持同步。两种模式的设置互通。</p></div></div><div class="row-media"><figure class="demo-cell" aria-label="Data Studio Demo 自动演示"><figcaption><span>Demo：从 IDE 切换到 Agent 模式，任务不中断</span></figcaption><div class="demo-frame"><iframe loading="lazy" src="demos/studio/index.html?boot=off&amp;home=particles" title="Data Studio 交互 Demo"></iframe></div></figure></div></section><section class="case-row"><div class="row-copy"><h2>页面结构的方案迭代</h2><div class="copy"><p>Studio 与传统 IDE 有两个区别：一是传统 IDE 只围绕一个项目，Studio 除了单个 branch 的编辑（相当于传统 IDE 的一个项目），还有 MR、发布等跨 branch 的 Project 层级功能；二是传统 IDE 每一个导航功能都有对应的文件树，Studio 不是所有功能都有文件树，目前只有 Workspace 有文件树。</p><p>这两点差异决定了页面结构的难点：既要在同一个界面里容纳两个层级的功能，又要处理文件树并非处处都有的问题。</p><p>方案经历了四轮迭代：从 IDE 与 Agent 的模式切换入手，再搭建页面框架；研发评审后调整结构，最后针对选定方案中的交互问题继续优化。</p></div></div><div class="row-media iter-media"><ol class="iter-stack" aria-label="页面结构的方案迭代"><li class="iter-card" style="--i:0"><div class="iter-head"><small>框架探索</small><b>确定 Tab 切换</b><span>用户需要按任务在 IDE 与 Agent 两种模式间来回切换。对比了新窗口打开、左右拖拽和 Tab 切换三种方式，最终在顶栏用 Tab 切换，两种模式在同一个窗口里。</span></div><div class="iter-shot mode-rows"><div class="mode-row" aria-label="方案一：按钮在两个产品间跳转"><div class="mode-shot"><img alt="IDE 顶栏的 Open Agent 按钮" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-2.webp"/><span class="mode-box" data-pair="a" style="left:17.4%;top:1.4%;width:7.0%;height:2.8%"></span></div><div class="mode-shot"><img alt="独立的 Dev Agent：顶栏 Open IDE 按钮，右上角展开右侧面板" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-1.webp"/><span class="mode-box" data-pair="a" style="left:83.8%;top:1.4%;width:5.8%;height:2.8%"></span><span class="mode-box" data-pair="b" style="left:96.9%;top:1.6%;width:1.5%;height:2.6%"></span></div><div class="mode-shot"><img alt="点击右上角展开后，右侧出现 Files 等入口" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-1b.png"/><span class="mode-box" data-pair="b" style="left:65.3%;top:5.6%;width:34.7%;height:94.4%"></span></div></div><div class="mode-row" aria-label="方案二：顶栏 Tab 切换"><div class="mode-shot"><img alt="IDE 模式：顶栏 IDE / Agent 切换" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-4.webp"/><span class="mode-box" data-pair="a" style="left:17.4%;top:1.4%;width:5.2%;height:2.8%"></span></div><div class="mode-shot"><img alt="Agent 模式：顶栏 IDE / Agent 切换，右侧 Open Tools 中的 Editor" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-3.webp"/><span class="mode-box" data-pair="a" style="left:17.2%;top:1.4%;width:6.0%;height:2.8%"></span><span class="mode-box" data-pair="b" style="left:70.6%;top:47.4%;width:7.4%;height:11.9%"></span></div><div class="mode-shot"><img alt="点击 Editor 后，右侧打开编辑器" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-3b.png"/><span class="mode-box" data-pair="b" style="left:66.0%;top:1.4%;width:4.4%;height:2.8%"></span></div></div><div class="mode-row" aria-label="方案三：Data Studio 顶栏切换"><div class="mode-shot"><img alt="IDE 模式" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-6.png"/><span class="mode-box" data-pair="a" style="left:11.8%;top:1.4%;width:5.3%;height:2.8%"></span></div><div class="mode-shot"><img alt="Agent 模式：右上角展开右侧面板" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-5.png"/><span class="mode-box" data-pair="a" style="left:10.8%;top:1.4%;width:6.2%;height:2.8%"></span><span class="mode-box" data-pair="b" style="left:92.4%;top:1.6%;width:1.3%;height:2.4%"></span></div><div class="mode-shot"><img alt="点击右上角展开后，右侧打开文件面板" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/mode-5b.png"/><span class="mode-box" data-pair="b" style="left:65.3%;top:5.6%;width:34.7%;height:94.4%"></span></div></div></div></li><li class="iter-card" style="--i:1"><div class="iter-head"><small>初版方案</small><b>区分 Workspace 与 Git</b><span>初版没有沿用 IDE 结构，而是按层级拆分左侧：Workspace 的文件树占主要区域，MR、发布等 Project 层级的 Git 功能单独放在下方，两个范围分开，新增的 Git 入口也容易被找到。</span></div><div class="iter-shot"><img alt="导航按层级拆分：资源树与 Project 入口分开放置" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/first-version.webp"/></div></li><li class="iter-card" style="--i:2"><div class="iter-head"><small>结构调整</small><b>沿用传统 IDE：最左侧导航 + 文件树，内容在 Tab 中打开</b><span>研发评审时希望保留传统 IDE 的结构：最左侧导航，旁边文件树，页面在 Tab 中打开。直接套用的问题在于，Studio 的很多功能没有文件树，切换后这一栏要么空着，要么停留在原来的内容；而把每个功能都塞进树形结构，又会放弃更合适的界面形式。因此这一版保留 IDE 的骨架：左侧导航同时容纳 Branch 和 Project 两个层级的功能，页面统一在右侧 Tab 中打开，没有文件树的功能不显示这一栏。基于这个结构，做了多个布局方案的 Demo 进行对比。<a class="iter-link" href="demos/framework-options.html" rel="noopener" target="_blank">打开框架交互方案 ↗</a></span></div><div class="iter-shot"><img alt="多个布局方案在 IDE、MR、Agent 等页面下的对比" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/layout-options-v2.webp"/></div></li><li class="iter-card" style="--i:3"><div class="iter-head"><small>最终方案</small><b>卡片分区，文件树随功能显示并可 pin 住</b><span>最终方案采用卡片分区：导航与文件树、编辑区、Agent 分别放在独立的卡片中。剩下的问题是文件树的去留。查看 MR 等 Project 层级的页面时，branch 的文件树与当前内容无关，继续显示容易造成误解；切换时直接隐藏，又显得突兀。为此选择了一个折中方案——增加 pin：文件树默认随功能显示或隐藏，需要时可以 pin 住，跨页面保留。</span></div><div class="iter-shot"><img alt="文件树 pin 住后跨页面保留" decoding="async" loading="lazy" src="../assets/work/ide-agent/iter/final-pin-v2.webp"/></div></li></ol><div class="iter-card demo-card"><div class="iter-head"><span class="demo-cap">文件树与 Tab 交互 Demo：点击左侧导航和文件树上的 pin，查看切换功能时文件树的显示与保留。</span></div><div class="iter-shot"><div class="demo-frame pin-demo"><iframe loading="lazy" src="demos/studio/index.html?boot=off&amp;home=particles" title="文件树 pin 交互 Demo"></iframe></div></div></div></div></section><div class="ch-head" id="sc-6"><span>06 Release Flow</span><p>AI 主导：发布流程设计</p></div><section class="case-row"><div class="row-copy"><h2>基于 Git 的发布流程</h2><div class="copy"><p>Studio 里每个人在 local branch 上工作：它从远端同名 branch 拉取而来，编辑自动保存在本地，不会直接改动远端。Commit &amp; Push 后，改动才写回远端。main 是受保护的主版本，只能查看，不能直接编辑。Dev / Staging 是测试环境，Prod 是处理真实数据的生产环境。</p></div></div><div class="row-media flow-media"><figure aria-label="Git 流程与对应页面" class="git-flowmap"><div class="flow-levels" aria-hidden="true"><span class="lv-branch">Branch</span><span class="lv-project">Project</span></div><div class="flow-main"><div class="flow-node"><div class="flow-shot"><img alt="Workspace 页面" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/flow-workspace.png"/></div><small>01 · 本地 Workspace</small><h4>编辑</h4><p>在 Workspace 中修改，自动保存后进入 Changes。</p></div><div class="flow-node"><div class="flow-shot"><img alt="Source Control 页面" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/flow-changes.png"/></div><small>02 · Workspace → 远端 branch</small><h4>Commit &amp; Push</h4><p>在 Source Control 选择 Workflow，提交到当前分支。</p></div><div class="flow-node"><div class="flow-shot"><img alt="Merge Request 页面" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/flow-mr.png"/></div><small>03 · branch → main</small><h4>Merge Request</h4><p>将分支合入其他分支或 main；main 受保护，合入需 Admin 审批。</p></div><div class="flow-node"><div class="flow-shot"><img alt="Prod Submissions 页面" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/flow-submissions.png"/></div><small>04 · Project → Prod</small><h4>Prod Submissions</h4><p>从 main 选择 Workflow 提交到 Prod，任务在 Scheduler 上运行。</p></div></div><div class="flow-sub"><div class="flow-node"><div class="flow-shot"><img alt="Submit 菜单" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/flow-submit.png"/></div><small>验证 · Workflow</small><h4>Submit 到 Dev / Staging</h4><p>在 Workflow 编辑器里直接提交本地快照，不经过 Git；验证通过后再按上方流程发布到 Prod。</p></div><div class="flow-node flow-history"><div class="flow-shot"><img alt="Environment History 页面" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/flow-history.png"/></div><small>查看 · 各环境</small><h4>Environment History</h4><p>按 Dev、Staging、Prod 查看各 Workflow 的提交记录与结果。</p></div></div></figure></div></section><section class="case-row"><div class="row-copy"><h2>发布流程的两个难点</h2></div><div class="row-media diff-media"><div class="diff-cell"><small>难点一</small><h3>多环境下的提交与发布路径</h3><svg class="d1-fig" viewBox="0 0 228 154" aria-hidden="true" focusable="false"><text class="lb" x="0" y="9">旧版</text><rect class="bx" x="0.5" y="15.5" width="50" height="18"/><text x="6" y="26.7">Workflow</text><path class="ln" d="M51 24.5H96M93 22.0L96 24.5L93 27.0"/><text class="sm" x="60" y="20">Submit</text><rect class="bx" x="98.5" y="15.5" width="104" height="18"/><text x="104" y="26.7">Dev · Staging · Prod</text><text class="lb" x="0" y="63">新版</text><rect class="bx" x="0.5" y="69.5" width="50" height="80"/><text x="6" y="111.7">Workflow</text><path class="ln" d="M51 86.5H96M93 84.0L96 86.5L93 89.0"/><text class="sm" x="60" y="82">Submit</text><rect class="bx" x="98.5" y="77.5" width="74" height="18"/><text x="104" y="88.7">Dev · Staging</text><path class="ai" d="M51 132.5H57M54 130.0L57 132.5L54 135.0"/><rect class="bx ai" x="58.0" y="123.5" width="66" height="18"/><text x="63.5" y="134.7">Commit &amp; Push</text><path class="ai" d="M125 132.5H131M128 130.0L131 132.5L128 135.0"/><rect class="bx ai" x="132.0" y="123.5" width="20" height="18"/><text x="137.5" y="134.7">MR</text><path class="ai" d="M153 132.5H159M156 130.0L159 132.5L156 135.0"/><rect class="bx ai" x="160.0" y="123.5" width="28" height="18"/><text x="165.5" y="134.7">main</text><path class="ai" d="M189 132.5H195M192 130.0L195 132.5L192 135.0"/><rect class="bx ai" x="196.0" y="123.5" width="28" height="18"/><text x="201.5" y="134.7">Prod</text></svg><p>旧版 Studio 的 Submit 弹窗里，Dev、Staging、Prod 是一个单选框的三个选项，选中后将整个 Workflow 直接提交。</p><p>新版的 Prod 需要经过 Git 与 MR，提交相关的操作随之增多，用户容易混淆不同环境的用途，也不清楚将任务发布到生产环境需要经过哪些步骤。</p></div><div class="diff-cell"><small>难点二</small><h3>本地与远端的冲突处理</h3><div class="shot-annot d2-shot"><img alt="分支菜单：同步按钮与远端有新提交的 branch 标出 New update" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/branch-menu-v2.png"/><span class="sa-box" style="left:32.4%;top:8.4%;width:4.1%;height:5.9%"></span><span class="sa-box" style="left:43.6%;top:64.9%;width:10.4%;height:5.3%"></span><span class="sa-box" style="left:43.6%;top:71.9%;width:10.4%;height:5.2%"></span></div><p>Studio 的用户里有不少数据 PM 和 Local BI，对 Git 并不熟悉。改用 Git 后，冲突会出现在自动保存、提交、切换 branch、合并等多个环节，原因和处理方式各不相同，有的还要跨 branch 手动完成；系统又无法替用户判断保留哪一份。</p></div></div></section><section class="case-row"><div class="row-copy"><h2>面向 Prod 的发布指引</h2><div class="copy"><p>针对难点一，界面按发布目标列出所需步骤，每完成一步引导下一步。各操作放在所属层级：Commit &amp; Push 在 branch 内完成，MR 与发布放在 Project 层级。</p></div><ul class="detail-list plain-list"><li><b>Submit 入口</b>用户习惯在 Workflow 中点击 Submit 发布，因此指引从这里开始：能直接提交的环境（Dev、Staging）作为选项；新的 Prod 提交方式展示完整步骤引导。</li><li><b>1. Commit &amp; Push</b>把 Workspace 里的改动提交并推送到远端分支。提交成功后，弹窗给出下一步「创建 MR」。</li><li><b>2. Merge request</b>发起合并请求，把分支的改动合入 main。合入 main 后，在 MR 页给出 Prod Submissions 入口。</li><li><b>3. Submit to Prod</b>选择已 merge 到 main 的 Workflow，发布到生产环境，由调度按时运行。</li></ul></div><div class="row-media guide-media"><figure class="media guide-flow" aria-label="发布到 Prod 的步骤"><div class="gf-step"><span class="gf-dot" aria-hidden="true">0</span><h4>原有的 Submit 入口：Prod 不再从这里提交，改为发布指引</h4><img alt="原有的 Submit 入口：Prod 不再从这里提交，改为发布指引" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/submit-menu.png?v=2"/></div><div class="gf-step"><span class="gf-dot" aria-hidden="true">1</span><h4>Commit &amp; Push：填写提交信息，完成后提示下一步</h4><div class="cp-demo"><img class="cp-a" alt="1. Commit &amp; Push：填写提交信息" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/commit-push-dialog.png"/><img class="cp-b" alt="1. Commit &amp; Push 完成后，提示下一步" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/commit-success-dialog.png"/><div class="demo-cursor cp-cursor" aria-hidden="true" style="left:63%;top:44.2%"><svg width="14" height="20" viewBox="0 0 14 20"><path d="M1 1v15.5l4-3.6 2.6 5.8 2.6-1.2-2.6-5.7H13L1 1z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div></div><div class="gf-step"><span class="gf-dot" aria-hidden="true">2</span><h4>Merge request 合入后，提示下一步</h4><img alt="2. Merge request 合入后，提示下一步" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/mr-merged-v3.webp"/></div><div class="gf-step"><span class="gf-dot" aria-hidden="true">3</span><h4>Submit to Prod</h4><div class="cp-demo"><img class="cp-a" alt="3. Submit to Prod：勾选 order_metrics 提交" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/prod-submit-list.png"/><img class="cp-b" alt="3. Submit to Prod：提交成功，列表留下另外 2 个 Workflow" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/prod-submit-done.png?v=2"/><div class="demo-cursor cp-cursor" aria-hidden="true" style="left:93%;top:15.6%"><svg width="14" height="20" viewBox="0 0 14 20"><path d="M1 1v15.5l4-3.6 2.6 5.8 2.6-1.2-2.6-5.7H13L1 1z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div></div></figure></div></section><section class="case-row"><div class="row-copy"><h2>分支冲突的处理</h2><div class="copy"><p>改用 Git 管理代码后，同一份代码会同时存在本地和远端两个版本。本地的改动与远端（例如其他人或 Agent 提交的）不一致时，系统无法判断保留哪一份，需要用户决定。</p><p>我们先梳理出冲突发生的场景，以及必须解决冲突的四个时刻：自动保存、提交之前、切换 branch 和合并。设计在相应界面给出提示：系统能带用户走完的，引导用户按步骤完成；系统无法带用户完成的，给出操作指引，由用户自己完成。</p></div><ul class="detail-list plain-list"><li><b>Commit 之前远端和本地冲突</b>远端同名 branch 有新提交时，必须先更新 branch，才能 Commit &amp; Push。因此通过强化步骤感引导用户完成。</li><li><b>Merge 时 target branch 有新版本</b>需要先切换到目标 branch 更新本地版本，再把它合并到当前 branch 上解决冲突。这一步无法一键完成，需要用户手动操作，因此尽量提供清晰简洁的操作指引。</li></ul></div><div class="row-media guide-media"><figure class="media"><div class="cp-seq" data-cursors="94,23.5;62,34.3;62,46.8"><img class="on" alt="Commit 之前：Commit &amp; Push 不可用，提示先更新 branch" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/commit-before-1-disabled.webp"/><img alt="Commit 之前：更新 branch" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/commit-before-2-update.webp"/><img alt="Commit 之前：更新时遇到冲突" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/commit-before-3-conflict.webp"/><img alt="Commit 之前：在 Changes 中解决冲突" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/commit-before-4-resolve.webp"/><div class="demo-cursor cp-cursor" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20"><path d="M1 1v15.5l4-3.6 2.6 5.8 2.6-1.2-2.6-5.7H13L1 1z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div><figcaption><span>Commit 之前：本地与远端冲突，按步骤处理冲突</span></figcaption></figure><figure class="media"><div class="cp-demo"><img class="cp-a" alt="Merge：MR 页的冲突提示" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/conflict-merge-page.webp?v=2"/><img class="cp-b" alt="Merge：解决冲突的操作指引" decoding="async" loading="lazy" src="../assets/work/ide-agent/demo/conflict-merge-guide.webp?v=3"/><div class="demo-cursor cp-cursor" aria-hidden="true" style="left:92.6%;top:72.4%"><svg width="14" height="20" viewBox="0 0 14 20"><path d="M1 1v15.5l4-3.6 2.6 5.8 2.6-1.2-2.6-5.7H13L1 1z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div><figcaption><span>Merge：目标 branch 的新提交与当前 branch 的提交冲突，按指引处理</span></figcaption></figure></div></section><section class="case-row retro-closing" id="sc-7"><div class="row-copy" aria-hidden="true"></div><div class="row-media"><div class="retro-big"><p>AI 的形态跟着能力变化。AI 辅助阶段，AI 还不能独立完成任务，于是选了不打断编码的嵌入式和常驻式，回复用结构化卡片，让人在关键处确认。AI 主导阶段，人从编写者变成定目标、审阅和确认的人，IDE 与 Agent 双模式按任务切换。</p><p>IDE 改为基于 Git 管理代码后，发布步骤变多，发布流程的设计把功能放在所属层级，并按发布目标逐步引导。</p><p>下一步，参照 BI Agent，把各数据开发产品统一到一个 Dev Agent 中。一条数据开发链路不用再在多个产品之间来回完成，用户说明目标，由 Agent 在一处推进。</p><p>在此基础上探索 Gen UI：界面不再只是预先设计好的页面，而由 Agent 按当前任务，用已统一的卡片规范临时组织。人只在关键节点确认或调整，其余由 Agent 推进；结构化回复里的计划确认、操作确认和预填表单，是这种方式的雏形。</p></div></div></section></main>
+<!-- site-footer -->
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></div><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+<!-- /site-footer -->
+<script>(()=>{const fit=()=>document.querySelectorAll(".demo-frame").forEach(el=>{const f=el.querySelector("iframe");f.style.transform="scale("+(el.clientWidth/1440)+")"});addEventListener("resize",fit);if(window.ResizeObserver)document.querySelectorAll(".demo-frame").forEach(el=>new ResizeObserver(fit).observe(el));fit();})()</script>
+<script>(()=>{/* 使用情况：调左列宽度，让图片（不裁切）底边与右侧文字底边对齐 */const ub=document.querySelector(".ub");if(!ub)return;const img=ub.querySelector(".ub-chart img"),side=ub.querySelector(".ub-side");const fit=()=>{ub.style.gridTemplateColumns="";if(innerWidth<=680||!img.naturalWidth)return;side.style.justifyContent="flex-start";const total=ub.clientWidth-80-40;let w=Math.round(total*.3);const gap=()=>{const t=side.lastElementChild.getBoundingClientRect().bottom;return img.getBoundingClientRect().bottom-t};let ok=false;for(;w<total*.75;w+=2){ub.style.gridTemplateColumns=w+"px minmax(0,1fr)";if(gap()>=0){ok=true;break}}if(!ok)ub.style.gridTemplateColumns=""};img.complete?fit():img.addEventListener("load",fit,{once:true});let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fit,100)})})()</script>
+<script>(()=>{
+/* 模式切换 Demo 自动演示：IDE 打开右侧 Agent → 切换到 Agent 模式 → 输入并发送消息 → 生成中点 Step 看计划 → 生成完点文件卡片打开文件 → 淡出重载回到 IDE，循环。带鼠标；只在 Demo 可见时播放。 */
+const frame=document.querySelector(".demo-cell iframe");if(!frame)return;
+const box=frame.parentElement;
+frame.style.pointerEvents="none";
+const cur=document.createElement("div");cur.className="demo-cursor";cur.setAttribute("aria-hidden","true");
+cur.innerHTML='<svg width="14" height="20" viewBox="0 0 14 20"><path d="M1 1v15.5l4-3.6 2.6 5.8 2.6-1.2-2.6-5.7H13L1 1z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+box.appendChild(cur);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let visible=false,cx=0,cy=0;
+const doc=()=>{try{return frame.contentDocument}catch(e){return null}};
+const layers=()=>{const d=doc();return d?[...d.querySelectorAll(".figma-mode-layer")]:[]};
+const layer=()=>layers().find(l=>l.classList.contains("is-active"));
+const hidden=()=>layers().find(l=>!l.classList.contains("is-active"));
+const find=(l,label,vis)=>l?[...l.querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===label&&(!vis||b.getBoundingClientRect().width))||null:null;
+const btn=label=>find(layer(),label,true);
+const until=async(fn,ms=8000)=>{for(let t=0;t<ms;t+=150){const v=fn();if(v)return v;await wait(150)}return null};
+const whileVisible=async ms=>{for(let t=0;t<ms;t+=200){await wait(200);while(!visible)await wait(300)}};
+const place=(x,y,ms)=>{cur.style.transition=ms?`transform ${ms}ms cubic-bezier(.45,0,.2,1)`:"none";cur.style.transform=`translate(${x}px,${y}px)`;cx=x;cy=y};
+const sel=q=>{const l=layer();return l?[...l.querySelectorAll(q)].find(e=>e.getBoundingClientRect().width)||null:null};
+const click=async(label,pause=1000)=>{
+  const b=await until(()=>typeof label==="function"?label():btn(label));if(!b)return false;
+  const k=box.clientWidth/1440,r=b.getBoundingClientRect();
+  place((r.left+r.width/2)*k,(r.top+r.height/2)*k,900);
+  await whileVisible(pause);
+  cur.classList.add("is-down");await wait(140);cur.classList.remove("is-down");
+  b.click();return true};
+const typeInto=async(text)=>{                         // 光标点进输入框，逐字输入
+  const l=layer();const ta=l&&[...l.querySelectorAll('textarea[aria-label="Ask Diana"]')].find(t=>t.getBoundingClientRect().width);if(!ta)return false;
+  const k=box.clientWidth/1440,r=ta.getBoundingClientRect();
+  place((r.left+40)*k,(r.top+r.height/2)*k,900);await whileVisible(1000);
+  cur.classList.add("is-down");await wait(140);cur.classList.remove("is-down");ta.focus();
+  const W=frame.contentWindow,set=Object.getOwnPropertyDescriptor(W.HTMLTextAreaElement.prototype,"value").set;
+  for(let i=1;i<=text.length;i++){set.call(ta,text.slice(0,i));ta.dispatchEvent(new W.Event("input",{bubbles:true}));await wait(45);while(!visible)await wait(300)}
+  return true};
+async function reset(){                              // 淡出后重新载入 Demo，回到 IDE 初始状态，再淡入
+  frame.style.transition="opacity .35s";frame.style.opacity="0";await wait(400);
+  const loaded=new Promise(r=>frame.addEventListener("load",r,{once:true}));
+  frame.contentWindow.location.reload();await loaded;
+  await until(()=>btn("IDE mode")||btn("Agent mode"));btn("Hide Dev Agent")?.click();await wait(300);
+  place(box.clientWidth*.62,box.clientWidth*.36,0);frame.style.opacity="1";await wait(400);
+  return true;
+}
+async function loop(){
+  if(!await until(()=>btn("IDE mode")||btn("Agent mode")))return;
+  if(btn("Agent mode")&&!btn("IDE mode")){find(hidden(),"Hide Dev Agent")?.click();btn("IDE mode")?.click()}
+  btn("Hide Dev Agent")?.click();
+  place(box.clientWidth*.62,box.clientWidth*.36,0);
+  for(;;){
+    await whileVisible(1400);
+    if(!await click("Open Dev Agent"))return;       // IDE：打开右侧 Agent
+    await whileVisible(1800);
+    if(!await click("Agent mode"))return;           // 切换到 Agent 模式
+    await whileVisible(1400);
+    if(!await typeInto("Why does order_metrics overwrite daily revenue?"))return;   // 输入消息
+    await whileVisible(500);
+    if(!await click("Send"))return;                 // 发送，Agent 回复
+    if(!await click(()=>sel(".c-step"),1500))return;    // 生成中：光标移到 Step 停顿后点击，展开计划（移动 900ms 与停顿同时计时）
+    await until(()=>!sel(".c-step"),12000);         // 等回复生成完
+    await whileVisible(1200);
+    if(!await click(()=>sel(".c-file-card")))return; // 点文件卡片，右侧打开文件
+    await whileVisible(3000);
+    if(!await reset())return;                       // 点回 IDE
+  }
+}
+let started=false;
+const start=()=>{if(started)return;started=true;loop()};
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){const d=doc();if(d&&d.readyState==="complete"&&d.URL!=="about:blank")start();else frame.addEventListener("load",start,{once:true})}},{threshold:.3}).observe(frame);
+})()</script>
+<script>(()=>{const rows=[...document.querySelectorAll(".case-row:not(.hero) > .row-copy")];const fit=()=>rows.forEach(c=>{const m=c.parentElement.querySelector(".row-media");const ok=innerWidth>680&&m&&m.offsetHeight>c.offsetHeight+40;c.classList.toggle("is-sticky",ok);c.style.top=ok?Math.min(96,innerHeight-c.offsetHeight-32)+"px":""});addEventListener("resize",fit);addEventListener("load",fit);if(window.ResizeObserver){const ro=new ResizeObserver(fit);rows.forEach(c=>{ro.observe(c);const m=c.parentElement.querySelector(".row-media");m&&ro.observe(m)})}fit();})()</script>
+<script>(()=>{const draw=()=>document.querySelectorAll('.mode-row').forEach(row=>{let svg=row.querySelector('.mode-wire');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mode-wire');svg.setAttribute('aria-hidden','true');row.prepend(svg)}const R=row.getBoundingClientRect();const pairs={};row.querySelectorAll('.mode-box').forEach(b=>(pairs[b.dataset.pair]=pairs[b.dataset.pair]||[]).push(b.getBoundingClientRect()));let d='';Object.keys(pairs).sort().forEach((k,i)=>{const [a,b]=pairs[k];if(!a||!b)return;const y=4+i*5,ax=Math.round(a.left+a.width/2-R.left)+.5,bx=Math.round(b.left+b.width/2-R.left)+.5;d+=`M${ax} ${Math.round(a.top-R.top)}V${y+.5}H${bx}V${Math.round(b.top-R.top)}`});svg.innerHTML=`<path d="${d}"/>`});addEventListener('resize',draw);addEventListener('load',draw);document.querySelectorAll('.mode-row img').forEach(i=>i.addEventListener('load',draw));if(window.ResizeObserver){const ro=new ResizeObserver(draw);document.querySelectorAll('.mode-row').forEach(r=>ro.observe(r))}draw()})()</script><script>(()=>{/* pin demo: only the rail, editor tabs and the pin respond */
+const OK='.c-pin,.c-rail button[aria-label="Workspace"],.c-rail button[aria-label^="Merge Requests"],.c-rail button[aria-label="Prod Submissions"],.c-rail button[aria-label="Environment History"]';
+const allowed=t=>{if(!t||!t.closest)return false;const x=t.closest('[role=tab] i');if(x){const tb=x.closest('[role=tab]');return !/sql_query|workflow_1/.test(tb.textContent)}if(t.closest(OK))return true;const tab=t.closest('button[role=tab]');if(tab&&/sql_query/.test(tab.textContent))return false;return !!(tab&&tab.parentElement&&tab.parentElement.nextElementSibling&&tab.parentElement.nextElementSibling.classList.contains('fw-tab-actions'))};
+const lock=f=>{try{const w=f.contentWindow,d=f.contentDocument;if(!d||d.__pinLock)return;d.__pinLock=1;
+['pointerdown','mousedown','mouseup','click','dblclick','auxclick','contextmenu','keydown','keyup','input','dragstart'].forEach(ev=>w.addEventListener(ev,e=>{if(!allowed(e.target)){e.preventDefault();e.stopImmediatePropagation()}else if(ev==='click')d.documentElement.classList.add('pin-touched')},true));
+const mark=()=>d.querySelectorAll('button,[role=tab]').forEach(el=>{if(el.matches('button[role=tab]')&&/sql_query/.test(el.textContent)&&!el.hasAttribute('data-pin-hide'))el.setAttribute('data-pin-hide','');const ok=allowed(el);if(ok!==el.hasAttribute('data-pin-ok'))el.toggleAttribute('data-pin-ok',ok)});mark();new w.MutationObserver(mark).observe(d.body,{subtree:true,childList:true});const st=d.createElement('style');st.textContent='.c-pin,.c-rail button{position:relative;overflow:visible!important}html:not(.pin-touched) .c-pin::after,html:not(.pin-touched) .c-rail button[aria-label^="Merge Requests"]::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:rgba(47,111,237,.35);pointer-events:none;animation:pinRipple 1.6s ease-out infinite}html:not(.pin-touched) .c-rail button[aria-label^="Merge Requests"]::after{width:36px;height:36px;margin:-18px 0 0 -18px}@keyframes pinRipple{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}@media (prefers-reduced-motion:reduce){html:not(.pin-touched) .c-pin::after,html:not(.pin-touched) .c-rail button[aria-label^="Merge Requests"]::after{animation:none;opacity:.5}}[data-pin-hide]{display:none!important}.figma-tree{display:flex!important;flex-direction:column}.figma-tree>.figma-branch-row{order:-1}.figma-project-label>small{display:none!important}*{cursor:default!important}'+OK.split(',').join(',')+',button[role=tab]{cursor:pointer!important}textarea,input{pointer-events:none}';d.head.appendChild(st)}catch(e){}};
+document.querySelectorAll('.pin-demo iframe').forEach(f=>{f.addEventListener('load',()=>lock(f));lock(f)})})()</script><script>(()=>{/* Commit & Push 小 Demo：显示提交弹窗 → 鼠标按下 Commit & Push → 切到成功弹窗 → 回到开始，循环；只在可见时播放。 */document.querySelectorAll(".cp-demo").forEach(d=>{const cur=d.querySelector(".cp-cursor");let vis=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));const hold=async ms=>{for(let t=0;t<ms;t+=200){await wait(200);while(!vis)await wait(300)}};let started=false;const loop=async()=>{for(;;){d.classList.remove("done");await hold(2200);cur.classList.add("is-down");await wait(160);cur.classList.remove("is-down");await wait(120);d.classList.add("done");await hold(3200)}};new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!started){started=true;loop()}},{threshold:.3}).observe(d)})})()</script><script>(()=>{/* 多步小 Demo：依次显示截图，鼠标按下后切到下一张，最后一张停留后回到开始；只在可见时播放。 */document.querySelectorAll(".cp-seq").forEach(d=>{const imgs=[...d.querySelectorAll("img")],cur=d.querySelector(".cp-cursor"),pos=d.dataset.cursors.split(";").map(p=>p.split(","));let vis=false,started=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));const hold=async ms=>{for(let t=0;t<ms;t+=200){await wait(200);while(!vis)await wait(300)}};const show=i=>imgs.forEach((im,k)=>im.classList.toggle("on",k===i));const loop=async()=>{for(;;){for(let i=0;i<imgs.length;i++){show(i);if(i<pos.length){cur.style.left=pos[i][0]+"%";cur.style.top=pos[i][1]+"%";cur.classList.add("show");await hold(2000);cur.classList.add("is-down");await wait(160);cur.classList.remove("is-down");await wait(120);cur.classList.remove("show")}else{await hold(3200)}}}};imgs.forEach(im=>im.loading="eager");new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!started){started=true;loop()}},{threshold:.3}).observe(d)})})()</script></body></html>

@@ -1,0 +1,12 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.5 4H6.5C6.22385 4 6 4.22385 6 4.5V9C6 9.27615 6.22385 9.5 6.5 9.5H17.5C17.7761 9.5 18 9.27615 18 9V4.5C18 4.22386 17.7761 4 17.5 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M12 16V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M4 16V13.5C4 13.2239 4.22386 13 4.5 13H19.5C19.7761 13 20 13.2239 20 13.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M9 7.75C9.5523 7.75 10 7.3023 10 6.75C10 6.1977 9.5523 5.75 9 5.75C8.4477 5.75 8 6.1977 8 6.75C8 7.3023 8.4477 7.75 9 7.75Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M5.5 16H2.5C2.22386 16 2 16.2239 2 16.5V19.5C2 19.7761 2.22386 20 2.5 20H5.5C5.77615 20 6 19.7761 6 19.5V16.5C6 16.2239 5.77615 16 5.5 16Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M21.5 16H18.5C18.2239 16 18 16.2239 18 16.5V19.5C18 19.7761 18.2239 20 18.5 20H21.5C21.7761 20 22 19.7761 22 19.5V16.5C22 16.2239 21.7761 16 21.5 16Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M13.5 16H10.5C10.2239 16 10 16.2239 10 16.5V19.5C10 19.7761 10.2239 20 10.5 20H13.5C13.7761 20 14 19.7761 14 19.5V16.5C14 16.2239 13.7761 16 13.5 16Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M5.5 16H2.5C2.22386 16 2 16.2239 2 16.5V19.5C2 19.7761 2.22386 20 2.5 20H5.5C5.77615 20 6 19.7761 6 19.5V16.5C6 16.2239 5.77615 16 5.5 16Z" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M21.5 16H18.5C18.2239 16 18 16.2239 18 16.5V19.5C18 19.7761 18.2239 20 18.5 20H21.5C21.7761 20 22 19.7761 22 19.5V16.5C22 16.2239 21.7761 16 21.5 16Z" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M13.5 16H10.5C10.2239 16 10 16.2239 10 16.5V19.5C10 19.7761 10.2239 20 10.5 20H13.5C13.7761 20 14 19.7761 14 19.5V16.5C14 16.2239 13.7761 16 13.5 16Z" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>

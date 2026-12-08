@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12" height="11.3333" viewBox="0 0 12 11.3333" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Vector">
+<path d="M2 1C2 1.5523 1.5523 2 1 2C0.447713 2 0 1.5523 0 1C0 0.447713 0.447713 0 1 0C1.5523 0 2 0.447713 2 1Z" fill="black" fill-opacity="0.65"/>
+<path d="M2 5.66667C2 6.21897 1.5523 6.66667 1 6.66667C0.447713 6.66667 0 6.21897 0 5.66667C0 5.11437 0.447713 4.66667 1 4.66667C1.5523 4.66667 2 5.11437 2 5.66667Z" fill="black" fill-opacity="0.65"/>
+<path d="M1 11.3333C1.5523 11.3333 2 10.8856 2 10.3333C2 9.78103 1.5523 9.33333 1 9.33333C0.447713 9.33333 0 9.78103 0 10.3333C0 10.8856 0.447713 11.3333 1 11.3333Z" fill="black" fill-opacity="0.65"/>
+<path d="M12 5H3.33333V6.33333H12V5Z" fill="black" fill-opacity="0.65"/>
+<path d="M3.33333 9.66667H12V11H3.33333V9.66667Z" fill="black" fill-opacity="0.65"/>
+<path d="M12 0.333333H3.33333V1.66667H12V0.333333Z" fill="black" fill-opacity="0.65"/>
+</g>
+</svg>

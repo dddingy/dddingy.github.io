@@ -1,0 +1,5 @@
+:HL["/work/demos/artihub/_next/static/css/2af855bdd810628c.css","style"]
+:HL["/work/demos/artihub/_next/static/css/4584b01384a2cd28.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"aods8LgsPfCV16d2CcLYv","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

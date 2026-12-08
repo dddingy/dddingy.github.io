@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1391" height="1131" viewBox="0 0 1391 1131">
+<defs>
+  <g id="adoption-ring-fixed"><path d="M340 505 A310 186 0 0 1 887.474 385.442 L887.474 465.442 A310 186 0 0 0 340 585 Z" fill="#D8D8D8" />
+<path d="M412.526 385.442 L412.526 465.442" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M596.169 321.826 L596.169 401.826" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M805 343.919 L805 423.919" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M1033.022 312.164 L887.474 385.442 L887.474 465.442 L1033.022 392.164 Z" fill="#E9E9E9" />
+<path d="M1033.022 697.836 A500 300 0 0 1 150 505 L150 585 A500 300 0 0 0 1033.022 777.836 Z" fill="#E2E2E2" />
+<path d="M821.01 786.908 L821.01 866.908" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M478.99 786.908 L478.99 866.908" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M216.987 655 L216.987 735" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M1033.022 697.836 A500 300 0 1 1 1033.022 312.164 L887.474 385.442 A310 186 0 1 0 887.474 624.558 Z" fill="#FCFCFC" />
+<path d="M937.267 649.627 A375 225 0 1 1 937.267 360.373" fill="none" stroke="#B5B5B5" stroke-width="1.5"/>
+<path d="M987.06 674.696 A440 264 0 1 1 987.06 335.304" fill="none" stroke="#B5B5B5" stroke-width="1.5"/></g>
+  <clipPath id="adoption-near-rim"><rect x="0" y="505" width="1391" height="626"/></clipPath>
+</defs>
+<!-- Both parts share the same projected radii and cut angles. -->
+<g stroke="#777777" stroke-width="2.4" stroke-linejoin="round">
+  <use href="#adoption-ring-fixed"/>
+  <g transform="translate(120 0)"><path d="M887.474 385.442 A310 186 0 0 1 960 505 L960 585 A310 186 0 0 0 887.474 465.442 Z" fill="#BDBDBD" />
+<path d="M941.305 441.384 L941.305 521.384" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M1150 505 A500 300 0 0 1 1033.022 697.836 L1033.022 777.836 A500 300 0 0 0 1150 585 Z" fill="#BDBDBD" />
+<path d="M1119.846 607.606 L1119.846 687.606" fill="none" stroke="#A7A7A7" stroke-width="1.5"/>
+<path d="M1033.022 697.836 L887.474 624.558 L887.474 704.558 L1033.022 777.836 Z" fill="#D2D2D2" />
+<path d="M1033.022 312.164 A500 300 0 0 1 1033.022 697.836 L887.474 624.558 A310 186 0 0 0 887.474 385.442 Z" fill="#CECECE" />
+<path d="M937.267 360.373 A375 225 0 0 1 937.267 649.627" fill="none" stroke="#B5B5B5" stroke-width="1.5"/>
+<path d="M987.06 335.304 A440 264 0 0 1 987.06 674.696" fill="none" stroke="#B5B5B5" stroke-width="1.5"/></g>
+  <!-- The near rim occludes the joining piece's front cut face. -->
+  <g clip-path="url(#adoption-near-rim)"><use href="#adoption-ring-fixed"/></g>
+</g>
+</svg>

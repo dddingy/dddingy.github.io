@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Research Reports · DING Yue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="agent-case.css">
+<style>
+.case-content{
+  --report-gap:clamp(20px,3vw,48px);
+  padding-inline:clamp(28px,7vw,112px)
+}
+.report-hero,.report-board{
+  max-width:calc(960px + var(--report-gap));
+  margin-inline:auto
+}
+.report-hero .row-copy{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden
+}
+.report-hero .row-copy::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-88% 5% -37% 7%;
+  transform:skew(-28deg);
+  background:repeating-linear-gradient(-45deg,transparent 0 4px,#eef0ee 4px 5px);
+  opacity:.74;
+  pointer-events:none
+}
+.report-hero .eyebrow{
+  color:#778083;
+  font:10px "Geist Mono",ui-monospace,monospace;
+  letter-spacing:.12em;
+  margin:0 0 11px
+}
+.report-hero .facts{grid-template-columns:auto auto;justify-content:start;column-gap:24px}
+.hero.hero-compact.report-hero{padding-top:clamp(36px,7.5vw,100px)}
+.report-hero h1{
+  color:#1f2528;
+  font-family:"Geist",system-ui,sans-serif;
+  font-size:clamp(2rem,1.5rem + 1.2vw,2.25rem);
+  font-weight:700;
+  letter-spacing:-.03em;
+  line-height:1.15
+}
+@media(min-width:681px){
+  .report-hero{grid-template-columns:auto auto;justify-content:space-between;column-gap:24px;align-items:center}
+}
+/* Two reports on one grey board, each image with its own title and PDF link. Shared hero/board styles from agent-case.css. */
+.report-board{padding:0;background:none}
+.report-board .project-hero-versions{align-items:stretch}
+.report-board .project-hero-version{width:100%;max-width:480px}
+.report-board .project-hero-version{padding:clamp(20px,3vw,48px);background:#f5f6f7}
+.report-board .project-hero-version img{aspect-ratio:4/3;object-fit:cover}
+@media(min-width:681px){
+  .report-board .project-hero-versions{height:600px;grid-template-rows:auto minmax(0,1fr)}
+  .report-board .project-hero-version{
+    display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:24px
+  }
+  .report-board .version-copy{display:flex;flex-direction:column;margin-bottom:0}
+  .report-board .report-link{margin-top:auto}
+  .report-board .project-hero-version img{height:100%;min-height:0;aspect-ratio:auto}
+}
+.report-board .version-copy h2{font-size:clamp(18px,1.6vw,22px);margin-bottom:16px}
+.report-link{display:flex;align-items:center;gap:14px;font-size:13px;color:#666}
+.report-link a{display:inline-flex;align-items:center;padding:9px 16px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-size:14px;font-weight:500;line-height:1.4;text-decoration:none;transition:background .15s,color .15s}
+.report-link a:hover{background:var(--ink);color:#fff}
+@media(max-width:680px){
+  .report-hero,.report-board{max-width:480px}
+}
+</style>
+<!-- site-chrome -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js" defer></script>
+<!-- /site-chrome -->
+</head>
+<body id="top">
+<!-- site-header -->
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>Research Reports</b></div><nav class="sc-ruler" aria-label="Chapters"></nav></div></header>
+<!-- /site-header -->
+<main class="case-content">
+    <section class="case-row hero hero-compact report-hero" aria-labelledby="project-title">
+      <div class="row-copy">
+        <p class="eyebrow">Goldsmiths | Group coursework</p>
+        <h1 id="project-title">Research Reports</h1>
+      </div>
+      <dl class="facts">
+        <div><dt>Dates</dt><dd>2020–2021</dd></div>
+        <div><dt>Role</dt><dd>UX research, UX design</dd></div>
+      </dl>
+    </section>
+
+    <section class="project-hero-board report-board" aria-label="Reports">
+      <div class="project-hero-versions">
+        <article class="project-hero-version">
+          <div class="version-copy">
+            <h2>Self Delivery Service Solutions</h2>
+            <span class="report-link"><a href="../assets/research-self-delivery-service-solutions.pdf" target="_blank" rel="noopener">Open PDF ↗</a>16MB</span>
+          </div>
+          <img src="../assets/work/researchreports/01.jpg" width="900" height="600" alt="" loading="lazy">
+        </article>
+        <article class="project-hero-version">
+          <div class="version-copy">
+            <h2>Exploration of Second-hand Solutions for University Students</h2>
+            <span class="report-link"><a href="../assets/research-second-hand-solutions.pdf" target="_blank" rel="noopener">Open PDF ↗</a>12MB</span>
+          </div>
+          <img src="../assets/work/researchreports/02.jpg" width="900" height="1137" alt="" loading="lazy">
+        </article>
+      </div>
+    </section>
+  </main>
+<!-- site-footer -->
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></div><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+<!-- /site-footer -->
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丁玥 Résumé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap">
+<style>
+/* CJK gets its own face so weight 500 really maps to PingFang Medium (the plain fallback drops to Regular) */
+@font-face { font-family: "CJK"; src: local("PingFangSC-Regular"), local("PingFang SC Regular"); font-weight: 400; unicode-range: U+2E80-9FFF, U+FF00-FFEF; }
+@font-face { font-family: "CJK"; src: local("PingFangSC-Medium"), local("PingFang SC Medium"); font-weight: 500 700; unicode-range: U+2E80-9FFF, U+FF00-FFEF; }
+/* Résumé: the Figma 中文简历 as a page. Hanging section labels on the left, entries on the right; big type big, small type small. Prints to A4. */
+:root {
+  color-scheme: light;
+  --paper: #FFFFFF;
+  --ink: #1C1C1C;
+  --body: #4A4A4A;
+  --soft: #737373;
+  --hair: #E2E2E2;
+  --sans: "CJK", "Helvetica Neue", Helvetica, "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+  --side: clamp(16px, 3vw, 40px);
+  --pl: clamp(16px, 24vw, 440px); --pr: clamp(16px, 5vw, 96px); --page: calc(1040px + var(--pl) + var(--pr));
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 48px; --s5: 72px; --s6: clamp(96px, 12vw, 160px);
+  --small: 500 11px/1.4 var(--sans);
+  --num: "Schibsted Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--side); align-items: center; max-width: var(--page); margin: 0 auto; padding: 14px var(--pr) 14px var(--pl); font-size: 13px; }
+.top a, .top button { text-decoration: none; color: var(--soft); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.top a:hover, .top button:hover { color: var(--ink); }
+.top-r { display: flex; gap: 24px; align-items: center; }
+/* the way back sits on the text column, so it reads as part of the page rather than floating in the margin */
+.top .back { grid-column: 6 / span 3; color: var(--ink); }
+.top .back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.top-r { grid-column: 10 / -1; justify-self: end; }
+.top-r [aria-current] { color: var(--ink); }
+
+/* asymmetric page: a wide left margin and a narrow right one push the whole block toward the right, as in the references */
+.wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--pr) var(--s6) var(--pl); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--side); }
+
+/* opener: name, role and contact stacked on the text column, sharing one left edge with every entry */
+.open { padding: 72px 0 var(--s3); }
+.open h1 { grid-column: 6 / -1; margin: 0; font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: .02em; }
+.id { grid-column: 6 / -1; margin-top: 12px; }
+.role { margin: 0; font-weight: 500; font-size: 17px; line-height: 1.4; }
+.contact { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 13px; color: var(--soft); }
+.contact a { text-decoration: none; }
+.contact a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* sections: labels hang on the left; everything else sits on the right of the page. No rules; whitespace separates. */
+.sec { padding-top: 96px; align-items: baseline; }
+.open + .sec { padding-top: var(--s3); }
+.sec > h2 { grid-column: 2 / span 2; margin: 0; font: var(--small); letter-spacing: .16em; color: var(--soft); }
+.sec > h2 b { display: block; font-weight: 500; font-size: 15px; line-height: 1.45; letter-spacing: 0; color: var(--ink); }
+/* body = page columns 4–12: dates in 4–5, the text column in 6–12 */
+.body { grid-column: 4 / -1; min-width: 0; display: grid; grid-template-columns: subgrid; row-gap: var(--s3); align-content: start; }
+.body > * { grid-column: 1 / -1; }
+
+/* one entry: dates | name + subtitle, then the description under the name */
+.row { display: grid; grid-template-columns: subgrid; align-items: baseline; }
+.row > div { display: contents; }
+.when { grid-column: 1 / span 2; grid-row: 1 / span 2; margin: 0; text-align: right; font: 400 13px/1.5 var(--num); color: var(--soft); font-variant-numeric: proportional-nums; }
+.when span { display: block; white-space: nowrap; }
+.row h3 { grid-column: 3 / -1; grid-row: 1; margin: 0; font-weight: 500; font-size: 16px; line-height: 24px; }
+.row h3 i { font-style: normal; font-weight: 400; color: var(--soft); margin-left: .4em; }
+.row h3 a { text-decoration: none; }
+.row h3 a::after { content: " ↗"; font-weight: 400; color: var(--soft); }
+.row h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.row p:not(.when) { grid-column: 3 / -1; grid-row: 2; margin: 8px 0 0; font-size: 14px; line-height: 24px; letter-spacing: .01em; color: var(--body); }
+/* a case link sits on the exact project it documents, even inside a description */
+.row p a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+.row p a::after { content: " ↗"; color: var(--soft); }
+.row p a:hover { border-bottom-color: var(--ink); }
+/* projects named inside a description: dark and medium; the live ones also get the link underline + ↗ */
+.row p .pj, .row p a { color: var(--ink); font-weight: 500; }
+.num { color: var(--ink); font-weight: 500; font-family: var(--num); }
+
+.edu .body, .jobs .body { row-gap: var(--s3); }
+/* keep every row on the 4px grid: inline runs in other fonts (numbers, subtitles, links) must not stretch the line box */
+.row h3 > *, .row p:not(.when) > *, .co-head span { line-height: 1; }
+/* 教育/工作经历: one-line descriptions sit tight under their name */
+@media screen { .edu .row p:not(.when), .jobs .row p:not(.when) { margin-top: 4px; line-height: 20px; } }
+
+/* 项目经历: grouped by company; logo in the date column, company name on the text column */
+.co { display: grid; grid-template-columns: subgrid; row-gap: 32px; }
+.co + .co { margin-top: var(--s4); }
+.co > * { grid-column: 1 / -1; }
+.co-head { display: grid; grid-template-columns: subgrid; align-items: center; margin: 0; }
+.co-logo { grid-column: 1 / span 2; display: flex; align-items: center; justify-content: flex-end; }
+.co-name { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.co-logo img, .co-logo svg { display: block; height: 24px; width: auto; }
+.co-logo .lg-wellness { height: 32px; }
+.co-logo .lg-xhs { height: 20px; }
+.co-head h4 { margin: 0; font-weight: 500; font-size: 22px; line-height: 28px; letter-spacing: -.01em; }
+.co-head span { font-size: 14px; color: var(--soft); }
+
+@media screen and (max-width: 860px) {
+  .when { text-align: left; }
+  .wrap { padding-left: var(--side); padding-right: var(--side); }
+  .top { display: flex; justify-content: space-between; padding-left: var(--side); padding-right: var(--side); }
+  .open h1, .id, .sec > h2, .body { grid-column: 1 / -1; }
+  .id { display: block; margin-top: var(--s2); }
+  .contact { margin-top: 8px; }
+  .sec { padding-top: var(--s4); }
+  .sec > h2 { margin-bottom: var(--s3); }
+  .body, .row, .co { display: block; }
+  .co-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .row + .row, .co .row { margin-top: var(--s3); }
+  .co + .co { margin-top: var(--s4); }
+  .when span { display: inline; }
+  .when span + span::before { content: " · "; }
+  .row p:not(.when) { margin-top: 8px; }
+}
+
+@media print {
+  @page { size: A4; margin: 11mm 9mm 8mm 20mm; }
+  body { font-size: 10pt; zoom: .93; }
+  .top { display: none; }
+  .wrap { padding: 0; max-width: none; }
+  .grid { column-gap: 14px; }
+  .open { padding: 0 0 10px; }
+  .open h1 { font-size: 18pt; }
+  .role { font-size: 11pt; }
+  .contact { font-size: 9pt; }
+  .sec { padding-top: 8px; }
+  .open + .sec { padding-top: 0; }
+  .sec > h2 b { font-size: 10pt; }
+  .body { row-gap: 7px; }
+  .row { break-inside: avoid; }
+  .sec > h2 { grid-column: 1 / span 2; }
+  .body { grid-column: 3 / -1; }
+  .open h1, .id { grid-column: 5 / -1; }
+  .id { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+  .contact { margin-top: 0; }
+  .when, .co-logo { grid-column: 1 / span 2; }
+  .row h3, .row p:not(.when), .co-name { grid-column: 3 / -1; }
+  .row h3 { font-size: 9.5pt; line-height: 1.35; }
+  .when { font-size: 7.5pt; }
+  .row h3 a::after, .row p a::after { content: none; }
+  .row p a { border-bottom: 0; }
+  .row p:not(.when) { margin-top: 1px; font-size: 8.5pt; line-height: 1.4; letter-spacing: 0; }
+  .co { row-gap: 6px; }
+  .edu .body, .jobs .body { row-gap: 5px; }
+  .co + .co { margin-top: 8px; }
+  .co-head { break-after: avoid; }
+  .co-logo img, .co-logo svg { height: 14px; }
+  .co-logo .lg-wellness { height: 18px; }
+  .co-logo .lg-xhs { height: 12px; }
+  .co-head h4 { font-size: 11.5pt; line-height: 1.2; }
+  .co-head span { font-size: 8.5pt; }
+}
+
+/* left margin: each section is dimensioned like the home page's DING! drawing. When a section's label reaches the upper part of the window
+   its top guide draws in; the dimension line then follows your reading down the section, its number counting up in 4px steps and
+   ticking off each entry it passes; at the end the bottom guide and arrowheads close the measurement. */
+.deco { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+.deco line { stroke: #B8B8B8; stroke-width: .5px; vector-effect: non-scaling-stroke; }
+.deco .gd { stroke: #DEDEDE; transform-box: fill-box; transform-origin: right; transform: scaleX(0); transition: transform .6s cubic-bezier(.65, 0, .25, 1); }
+.deco g.on .gd.t, .deco g.done .gd.b { transform: none; }
+.deco .tk { opacity: 0; transition: opacity .25s; }
+.deco .tk.on { opacity: 1; }
+.deco .ah { fill: #B8B8B8; opacity: 0; transition: opacity .3s .15s; }
+.deco g.on .ah.t, .deco g.done .ah.b { opacity: 1; }
+.deco text { font: 500 10.5px var(--num); letter-spacing: .08em; fill: #A3A3A3; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s .2s; }
+.deco g.on text { opacity: 1; }
+/* pointer in the left margin: a measuring guide follows it across to the text, reads its distance from the section top,
+   and the entry at that height gets its own small dimension, like selecting a layer in a design tool */
+.deco .hv { opacity: 0; transition: opacity .2s; }
+.deco .hv.show { opacity: 1; }
+.deco .hv .gl { stroke: #DEDEDE; stroke-dasharray: 2 2; }
+.deco .hv text, .deco .hv .ah { opacity: 1; transition: none; }
+.deco .hv .sub { transition: opacity .15s; }
+.deco .hv .co { font: 500 11px var(--sans); letter-spacing: 0; fill: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .deco * { transition: none !important; } }
+/* a design-tool ruler down the left edge of the window, in page pixels: the section being read (or pointed at) is shaded on it
+   with its start and end marked, and the pointer's height shows as a short line */
+.ruler { position: fixed; top: 0; left: 0; width: 24px; height: 100vh; pointer-events: none; }
+@media (max-width: 860px) { .deco, .ruler { display: none; } }
+@media print { .deco, .ruler { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html">← 作品集</a>
+  <span class="top-r"><span><a href="cv.html" aria-current="page" lang="zh">中文</a> / <a href="cv-en.html" lang="en">EN</a></span><button type="button" onclick="window.print()">Save as PDF ↓</button></span>
+</header>
+
+<div class="wrap">
+  <section class="open grid" aria-label="Name and contact">
+    <h1>丁玥</h1>
+    <div class="id">
+      <p class="role">产品设计 | 体验设计</p>
+      <p class="contact">
+        <a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a>
+        <a href="https://www.linkedin.com/in/dddingyue" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sec grid edu" aria-labelledby="h-edu">
+    <h2 id="h-edu"><b>教育经历</b></h2>
+    <div class="body">
+      <div class="row">
+        <p class="when"><span>2020.08 — 2021.09</span></p>
+        <div><h3>Goldsmiths, University of London <i>硕士</i></h3><p>MSc User Experience Engineering | Classification: Distinction</p></div>
+      </div>
+      <div class="row">
+        <p class="when"><span>2011.09 — 2016.07</span></p>
+        <div><h3>同济大学 <i>本科</i></h3><p>设计创意学院 | 艺术设计 | 视觉传达方向 | GPA 4.4 (5.0)</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec grid jobs" aria-labelledby="h-work">
+    <h2 id="h-work"><b>工作经历</b></h2>
+    <div class="body">
+      <div class="row">
+        <p class="when"><span>2024.01 — 2026.10</span></p>
+        <div><h3>Shopee</h3><p>负责虾皮一站式大数据平台、Agent 编排平台的体验设计</p></div>
+      </div>
+      <div class="row">
+        <p class="when"><span>2022.02 — 2023.05</span></p>
+        <div><h3>小红书</h3><p>负责小红书活动搭建工具、社区运营中后台和开发工具的体验设计</p></div>
+      </div>
+      <div class="row">
+        <p class="when"><span>2016.08 — 2020.05</span></p>
+        <div><h3>Google <i>(TVC)</i></h3><p>支持谷歌翻译工具、翻译服务等产品设计和用户体验</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec grid" aria-labelledby="h-proj">
+    <h2 id="h-proj"><b>项目经历</b></h2>
+    <div class="body">
+
+      <div class="co">
+        <div class="co-head"><span class="co-logo"><img src="assets/cv/logo-shopee.png" alt="Shopee"></span><div class="co-name"><h4>Shopee</h4><span>资深体验设计师</span></div></div>
+        <div class="row">
+          <p class="when"><span>2024.01 — 2026.10</span></p>
+          <div><h3>Data Suite <i>Shopee 大数据平台</i></h3>
+            <p>负责 Shopee 数据套件多业务产品的体验设计，覆盖数据管理、开发、治理及看板等场景；针对复杂业务制定设计方案，建设多端组件库。协同产品探索 AI 在数据场景的应用，负责 <a href="work/ide-agent.html">IDE Agent</a> 等智能助手设计；指导初级设计师，建立设计标准与评审机制，保障体验一致性与交付质量。</p></div>
+        </div>
+        <div class="row">
+          <p class="when"><span>2025.04 — 2026.03</span></p>
+          <div><h3>Smart <i>Agent 创建与部署平台</i></h3>
+            <p>负责 Tool、API、Agent 评估、权限体系等功能 0 到 1 设计；梳理产品逻辑，推动平台框架和 <a href="work/agent-editor.html">Agent 配置页改版</a>，结合用户反馈重构搭建流程与代码模式，提升搭建效率与体验。</p></div>
+        </div>
+        <div class="row">
+          <p class="when"><span>2024.01 — 2026.10</span></p>
+          <div><h3>团队设计体系与 AI 工作流</h3>
+            <p>参与团队和业务设计知识库建设；主导 <a href="work/dashboard-mobile.html">移动端 UI Kit</a>，带 3 人小组完成 <span class="num">56</span> 个组件与页面模板。建立<a href="work/ux-metrics.html">设计评估体系</a>，从有效性、可用性、采纳度三个维度制定自查清单与加权评审打分卡。探索 AI 驱动的设计调研、上下文工程等工作流：独立开发团队 AI 插件 <a href="work/design-prephase.html">Design Prephase</a>（<span class="num">7</span> 个 Skill + MCP），串起需求梳理、竞品调研、设计定义与审查，将原始材料转为可评审的设计定义。</p></div>
+        </div>
+      </div>
+
+      <div class="co">
+        <div class="co-head"><span class="co-logo"><svg class="lg-xhs" viewBox="-4 5 32 14" role="img" aria-label="小红书"><rect x="-4" y="5" width="32" height="14" rx="7" fill="#FF2442"/><path fill="#fff" d="M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z"/></svg></span><div class="co-name"><h4>小红书 UED</h4><span>B 端体验设计师</span></div></div>
+        <div class="row">
+          <p class="when"><span>2022.02 — 2023.05</span></p>
+          <div><h3><a href="work/ditto-v1.html">Ditto</a> <i>小红书活动搭建平台</i></h3>
+            <p>负责新平台移动端组件与体验设计，升级组件样式和功能、拓展搭建场景，使基础搭建能力达到同类产品的 <span class="num">80%</span>。从 0 到 1 搭建玩法中心，支持运营通过组件配置玩法，助力多个全站 S 级活动上线。平台月均上线 <span class="num">1,000+</span> 活动页面；通过优化搭建流程、建立满意度评估体系，提升搭建体验与上线效率。</p></div>
+        </div>
+        <div class="row">
+          <p class="when"><span>2022.02 — 2023.05</span></p>
+          <div><h3>社区运营平台 &amp; <a href="work/autobots.html">开发中后台</a></h3>
+            <p>从 0 到 1 设计音乐管理、推词策略、模板上架及问卷投放等运营后台，梳理业务流程，优化界面与操作路径；协同开发搭建搜索、推送功能后台。</p></div>
+        </div>
+      </div>
+
+      <div class="co">
+        <div class="co-head"><span class="co-logo"><img class="lg-wellness" src="assets/cv/logo-wellness.png" alt="The Wellness Revolution"></span><div class="co-name"><h4>The Wellness Revolution &amp; Goldsmiths, UOL</h4><span>用户体验设计</span></div></div>
+        <div class="row">
+          <p class="when"><span>2021.05 — 2021.09</span></p>
+          <div><h3><a href="work/masterproject.html">Eudemonium</a> <i>企业文化 &amp; 员工体验创新服务</i></h3>
+            <p>从 0 到 1 独立设计企业员工健康管理移动端平台，围绕健康信息收集开展用户调研与需求梳理，完成信息架构、交互原型及可用性测试，迭代后落地为可交互 Demo。</p></div>
+        </div>
+      </div>
+
+      <div class="co">
+        <div class="co-head"><span class="co-logo"><img src="assets/cv/logo-google.png" alt="Google"></span><div class="co-name"><h4>Google</h4><span>Internationalization Team | Product Designer</span></div></div>
+        <div class="row">
+          <p class="when"><span>2017.07 — 2020.01</span></p>
+          <div><h3><a href="work/polyglot.html">Polyglot</a> <i>Google 本地化翻译工具套件</i></h3>
+            <p>支持翻译工具、翻译管理、词汇管理等平台设计；协助用户调研和测试，结合用户习惯与场景提出设计方案；负责部分核心功能设计，持续优化使用体验；主导产品 UI 设计，制定并落地 i18n 设计规范，构建统一的设计体系；推进方案高还原度上线。用户满意度从 <span class="num">32.1%</span>（2018）提升至 <span class="num">66.5%</span>（2020）。</p></div>
+        </div>
+        <div class="row">
+          <p class="when"><span>2016.11 — 2017.08</span><span>2019.06 — 2020.01</span></p>
+          <div><h3><a href="work/translationservice.html">App Translation Service</a> <i>Google Play 开发者平台翻译购买服务</i></h3>
+            <p>结合产品数据、用户调研与可用性测试，梳理用户反馈与需求，推动体验优化落地；负责界面与功能设计，制定设计规范，协同工程完成还原上线。</p></div>
+        </div>
+        <div class="row">
+          <p class="when"><span>2016.11 — 2016.12</span></p>
+          <div><h3><a href="work/crowdsourcebadge.html">Crowdsource</a> <i>Google 用户数据收集 App</i></h3>
+            <p>以徽章激励与游戏化设计提升活跃度；负责视觉、动效与插图，参与用户测试与奖励系统优化。</p></div>
+        </div>
+        <div class="row">
+          <p class="when"><span>2016.08 — 2016.10</span></p>
+          <div><h3>Marketseeker <i>Google 全球市场商业分析平台</i></h3>
+            <p>负责信息图表与界面设计，基于 Material Design 定制组件，对接开发高还原落地。</p></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const secs = [...document.querySelectorAll('.sec')], NS = 'http://www.w3.org/2000/svg';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const box = el => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left + scrollX }; };
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+  const svg = el('svg', { class: 'deco', 'aria-hidden': 'true' }, document.body);
+  const rc = document.createElement('canvas'); rc.className = 'ruler'; rc.setAttribute('aria-hidden', 'true'); document.body.appendChild(rc);
+  const rg = rc.getContext('2d'), RW = 24, numFont = getComputedStyle(document.documentElement).getPropertyValue('--num');
+  let D = [], raf = 0, L = 0, X = 0, CL = 0, H = null, px = null, py = 0;
+  function build() {
+    const keep = new Map(D.map(d => [d.sec, d]));
+    svg.textContent = ''; D = [];
+    L = box(secs[0].querySelector('h2')).left; H = null;
+    if (L < 120) return;
+    svg.setAttribute('width', L); svg.setAttribute('height', document.documentElement.scrollHeight);
+    const x = L - 44; X = x; CL = box(document.querySelector('.row h3')).left - 8;
+    for (const sec of secs) {
+      const body = sec.querySelector('.body'), T = box(body).top, h = Math.round(box(body).bottom - T), t = Math.round(T), b = t + h;
+      const g = el('g', {}, svg);
+      el('line', { class: 'gd t', x1: x - 14, y1: t, x2: L - 10, y2: t }, g);
+      el('line', { class: 'gd b', x1: x - 14, y1: b, x2: L - 10, y2: b }, g);
+      // a tick where each entry starts
+      const ticks = [...body.querySelectorAll('.co-head, .row')].map(r => Math.round(box(r).top)).filter(y => y > t + 6)
+        .filter((y, i, a) => a.indexOf(y) === i)
+        .map(y => ({ y, n: el('line', { class: 'tk', x1: x - 3, y1: y, x2: x + 3, y2: y }, g) }));
+      const line = el('line', { x1: x, y1: t, x2: x, y2: t }, g);
+      el('path', { class: 'ah t', d: `M${x} ${t}L${x - 2.2} ${t + 8}H${x + 2.2}Z` }, g);
+      el('path', { class: 'ah b', d: `M${x} ${b}L${x - 2.2} ${b - 8}H${x + 2.2}Z` }, g);
+      const tg = el('g', {}, g), tx = el('text', { 'text-anchor': 'middle' }, tg);
+      const old = keep.get(sec);
+      // each entry's company and time, shown beside the pointer's guide
+      const spans = r => [...r.querySelectorAll('.when span')].map(x => x.textContent.trim());
+      const entries = [...body.querySelectorAll('.co-head, .row')].map(r => {
+        const q = box(r), co = r.closest('.co');
+        let name, time;
+        if (r.matches('.co-head')) {
+          const ends = spans(co).flatMap(x => x.split('—').map(v => v.trim())).sort();
+          name = r.querySelector('h4').textContent.trim(); time = ends.length ? `${ends[0]} — ${ends[ends.length - 1]}` : '';
+        } else {
+          name = co ? co.querySelector('h4').textContent.trim() : r.querySelector('h3').firstChild.textContent.trim(); time = spans(r).join(' / ');
+        }
+        return { t: Math.round(q.top), b: Math.round(q.bottom), name, time };
+      });
+      const d = { sec, g, t, h, line, tg, tx, ticks, x, entries, on: !!(old && old.on), len: old ? Math.min(old.len, h) : 0 };
+      if (old && old.done) d.len = h;
+      D.push(d); paint(d);
+    }
+    const hv = el('g', { class: 'hv' }, svg), sub = el('g', { class: 'sub' }, hv);
+    H = { hv, sub,
+      gl: el('line', { class: 'gl' }, hv), rd: el('text', { 'text-anchor': 'end' }, hv),
+      sl: el('line', {}, sub), c1: el('line', {}, sub), c2: el('line', {}, sub), ah: el('path', { class: 'ah' }, sub) };
+    H.nm = el('tspan', { class: 'co' }, H.rd); H.tm = el('tspan', {}, H.rd);
+    tick(); hover();
+  }
+  function ruler() {
+    const dpr = devicePixelRatio || 1, vh = innerHeight;
+    if (rc.width !== RW * dpr || rc.height !== vh * dpr) { rc.width = RW * dpr; rc.height = vh * dpr; }
+    rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, RW, vh);
+    if (!H) return;
+    const y0 = scrollY;
+    // the section to mark: the one pointed at, else the one being read
+    const py2 = px !== null && px < L - 10 ? py + y0 : y0 + vh * .45;
+    const d = D.find(d => py2 >= d.t && py2 <= d.t + d.h);
+    if (d) { rg.fillStyle = 'rgba(0,0,0,.04)'; rg.fillRect(0, d.t - y0, RW, d.h); }
+    rg.lineWidth = 1;
+    for (let y = Math.floor(y0 / 8) * 8; y <= y0 + vh; y += 8) {
+      const v = y - y0 + .5, big = y % 40 === 0;
+      rg.strokeStyle = big ? '#C4C4C4' : '#E2E2E2';
+      rg.beginPath(); rg.moveTo(RW, v); rg.lineTo(RW - (big ? 7 : 3), v); rg.stroke();
+    }
+    rg.font = `500 9px ${numFont}`; rg.textAlign = 'right'; rg.textBaseline = 'middle';
+    const label = (y, c) => { rg.save(); rg.translate(9, y - y0 - 3); rg.rotate(-Math.PI / 2); rg.fillStyle = c; rg.fillText(y, 0, 0); rg.restore(); };
+    const busy = d ? [d.t, d.t + d.h] : [];
+    for (let y = Math.ceil(y0 / 160) * 160; y <= y0 + vh; y += 160) if (!busy.some(b => Math.abs(b - y) < 40)) label(y, '#A3A3A3');
+    if (d) for (const b of busy) { rg.strokeStyle = '#8C8C8C'; rg.beginPath(); rg.moveTo(0, b - y0 + .5); rg.lineTo(RW, b - y0 + .5); rg.stroke(); label(b, '#1C1C1C'); }
+    if (px !== null && px < L - 10) { rg.strokeStyle = '#1C1C1C'; rg.beginPath(); rg.moveTo(RW - 10, py + .5); rg.lineTo(RW, py + .5); rg.stroke(); }
+  }
+  function hover() {
+    ruler();
+    if (!H) return;
+    const y = py + scrollY, d = px !== null && px < L - 10 ? D.find(d => y >= d.t && y <= d.t + d.h) : null;
+    H.hv.classList.toggle('show', !!d);
+    if (!d) return;
+    const set = (n, a) => { for (const k in a) n.setAttribute(k, a[k]); };
+    set(H.gl, { x1: X - 14, y1: y, x2: CL, y2: y });
+    const en = d.entries.find(e => y >= e.t && y <= e.b);
+    H.sub.style.opacity = H.rd.style.opacity = en ? 1 : 0;
+    if (!en) return;
+    set(H.nm, { x: X - 18, y: y - 4 }); H.nm.textContent = en.name;
+    set(H.tm, { x: X - 18, y: y + 11 }); H.tm.textContent = en.time;
+    const sx = X + 10;
+    set(H.sl, { x1: sx, y1: en.t, x2: sx, y2: en.b });
+    set(H.c1, { x1: sx - 3, y1: en.t, x2: sx + 3, y2: en.t }); set(H.c2, { x1: sx - 3, y1: en.b, x2: sx + 3, y2: en.b });
+    set(H.ah, { d: `M${sx} ${en.t}L${sx - 2.2} ${en.t + 8}H${sx + 2.2}ZM${sx} ${en.b}L${sx - 2.2} ${en.b - 8}H${sx + 2.2}Z` });
+  }
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; hover(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { px = null; hover(); });
+  function paint(d) {
+    const done = d.len >= d.h - .5, len = done ? d.h : d.len;
+    d.g.classList.toggle('on', d.on); d.g.classList.toggle('done', done); d.done = done;
+    d.line.setAttribute('y2', d.t + len);
+    d.tg.setAttribute('transform', `translate(${d.x - 5} ${d.t + Math.max(len, 24) / 2}) rotate(-90)`);
+    d.tx.textContent = done ? d.h : Math.round(len / 4) * 4;
+    for (const k of d.ticks) k.n.classList.toggle('on', k.y <= d.t + len);
+  }
+  function tick() {
+    cancelAnimationFrame(raf);
+    const read = scrollY + innerHeight * .6, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    let moving = false;
+    for (const d of D) {
+      if (!d.on && d.sec.querySelector('h2').getBoundingClientRect().top < innerHeight * .45) d.on = true;
+      if (!d.on) continue;
+      const target = end ? d.h : Math.max(0, Math.min(d.h, read - d.t));
+      if (target > d.len) {                                   // the line only ever grows: once measured, it stays
+        d.len = still ? target : d.len + Math.max(.6, (target - d.len) * .12);
+        if (d.len > target) d.len = target;
+        if (d.len < target) moving = true;
+      }
+      paint(d);
+    }
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+  addEventListener('scroll', () => { tick(); hover(); }, { passive: true });
+  addEventListener('load', build); build();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 H1 Persona Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F0E8; --ink:#1A1A1A; --red:#C8392B; --blue:#2255CC;
+  --green:#2A7A4B; --yellow:#C89A1A; --purple:#6B3FA0; --orange:#C05F1A;
+  --sand:#E8E0CC; --border:3px solid #1A1A1A;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --px:'Press Start 2P',monospace;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{width:100%;min-height:100%;background:var(--bg)}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  font-size:14px;
+  background:
+    linear-gradient(rgba(26,26,26,.035) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(26,26,26,.035) 1px,transparent 1px) 0 0/24px 24px,
+    var(--bg);
+}
+#pages{
+  min-height:100vh;
+  padding:32px 28px 44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:28px;
+}
+.page{position:static;display:block;width:min(100%,980px);padding:0}
+.page.active{display:block}
+.pf{display:flex;flex-direction:column;border:var(--border);box-shadow:6px 6px 0 var(--ink);background:var(--bg);position:relative;overflow:hidden}
+.pf::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,0.025) 3px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:50}
+.ph{
+  border-bottom:var(--border);
+  padding:9px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--ink);
+  color:var(--bg);
+  font-family:var(--px);
+  font-size:8px;
+  flex-shrink:0;
+  letter-spacing:.06em;
+}
+.hd{display:flex;gap:5px}
+.hd span{width:9px;height:9px;border:2px solid var(--bg);display:block}
+.r{background:var(--red)}.y{background:var(--yellow)}.g{background:var(--green)}
+.pb{padding:28px 36px 32px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.card-block{width:min(100%,760px)}
+.final-label{height:28px;margin:0 0 8px;font-family:var(--px);font-size:14px;line-height:28px;opacity:.65;color:var(--ink)}
+.card-wrap{height:300px}
+.card-flip{perspective:900px;width:100%;height:100%}
+.card-inner{transform-style:preserve-3d;transition:transform .65s cubic-bezier(.4,0,.2,1);width:100%;height:100%;position:relative}
+.card-inner.flipped{transform:rotateY(180deg)}
+.card-f,.card-b{position:absolute;inset:0;backface-visibility:hidden;border:var(--border);box-shadow:5px 5px 0 var(--ink)}
+.card-f{
+  background:
+    linear-gradient(90deg,var(--purple) 0 14px,transparent 14px calc(100% - 14px),var(--yellow) calc(100% - 14px) 100%),
+    repeating-linear-gradient(0deg,rgba(245,240,232,.06) 0,rgba(245,240,232,.06) 2px,transparent 2px,transparent 8px),
+    repeating-linear-gradient(90deg,rgba(245,240,232,.05) 0,rgba(245,240,232,.05) 2px,transparent 2px,transparent 18px),
+    var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--bg);
+  overflow:hidden;
+  animation:card-front-idle 1.2s steps(2,end) infinite;
+}
+.card-f::before{
+  content:"";
+  position:absolute;
+  inset:20px 28px;
+  border:3px dashed rgba(245,240,232,.34);
+  background:
+    linear-gradient(var(--bg),var(--bg)) 0 0/18px 3px no-repeat,
+    linear-gradient(var(--bg),var(--bg)) 0 0/3px 18px no-repeat,
+    linear-gradient(var(--bg),var(--bg)) 100% 100%/18px 3px no-repeat,
+    linear-gradient(var(--bg),var(--bg)) 100% 100%/3px 18px no-repeat;
+  opacity:.72;
+  pointer-events:none;
+}
+.card-f::after{
+  content:"CLICK TO FLIP";
+  position:absolute;
+  right:16px;
+  bottom:14px;
+  font-family:var(--px);
+  font-size:7px;
+  letter-spacing:.08em;
+  color:rgba(245,240,232,.62);
+  animation:card-front-blink 1.05s steps(2,end) infinite;
+}
+.cf-hint{
+  position:relative;
+  z-index:1;
+  font-family:var(--px);
+  font-size:clamp(13px,1.8vw,18px);
+  line-height:1.8;
+  color:var(--bg);
+  opacity:.92;
+  text-shadow:3px 3px 0 rgba(107,63,160,.72);
+}
+.card-flip:hover .card-f{transform:translate(-2px,-2px)}
+.card-b{
+  transform:rotateY(180deg);
+  background:linear-gradient(0deg,var(--persona-wash,rgba(42,122,75,.18)) 0 42px,transparent 42px),var(--bg);
+  padding:22px 28px;
+  display:grid;
+  grid-template-columns:226px minmax(0,1fr);
+  gap:30px;
+  align-items:center;
+  overflow:visible;
+}
+.card-b-copy{display:flex;flex-direction:column;justify-content:flex-start;gap:16px;min-height:100%;min-width:0;padding:32px 0 34px}
+.persona-headline{display:flex;flex-direction:column;gap:8px}
+.pb-type{font-family:var(--px);font-size:clamp(18px,2.6vw,24px);color:var(--persona-accent,var(--purple));line-height:1.45}
+.pb-quote{
+  position:relative;
+  display:block;
+  align-items:center;
+  align-self:flex-start;
+  max-width:100%;
+  margin-top:2px;
+  margin-bottom:8px;
+  padding:0;
+  font-family:var(--mono);
+  font-size:20px;
+  font-weight:800;
+  line-height:1.5;
+  color:var(--ink);
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  opacity:1;
+}
+.pb-quote::before{display:none}
+.pb-desc{
+  position:relative;
+  align-self:flex-start;
+  max-width:520px;
+  min-height:92px;
+  padding:18px 22px 18px 20px;
+  font-family:var(--mono);
+  font-size:15px;
+  font-weight:400;
+  line-height:1.62;
+  color:var(--ink);
+  background:
+    linear-gradient(90deg,var(--persona-note,var(--yellow)) 0 10px,transparent 10px),
+    repeating-linear-gradient(0deg,rgba(26,26,26,.035) 0,rgba(26,26,26,.035) 1px,transparent 1px,transparent 7px),
+    #FFF7C8;
+  border:2px solid var(--ink);
+  box-shadow:4px 4px 0 rgba(26,26,26,.16);
+  transform:rotate(-.6deg);
+}
+.pb-desc::before{
+  content:"PROFILE NOTE";
+  position:absolute;
+  top:-10px;
+  left:24px;
+  width:96px;
+  height:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--px);
+  font-size:7px;
+  color:var(--ink);
+  background:var(--persona-tape,rgba(232,200,74,.72));
+  border:2px solid rgba(26,26,26,.28);
+  transform:rotate(2deg);
+}
+.pb-desc::after{
+  content:"";
+  position:absolute;
+  right:12px;
+  bottom:9px;
+  width:78px;
+  height:10px;
+  background:
+    linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 8px,var(--ink) 8px 11px,transparent 11px 16px,var(--ink) 16px 23px,transparent 23px 27px,var(--ink) 27px 30px,transparent 30px 36px,var(--ink) 36px 44px,transparent 44px 50px,var(--ink) 50px 54px,transparent 54px 60px,var(--ink) 60px 66px,transparent 66px 70px,var(--ink) 70px 78px);
+  opacity:.26;
+}
+.persona-stage{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:220px;
+  height:312px;
+  padding:19px 14px 16px;
+  background:
+    linear-gradient(var(--ink),var(--ink)) 50% 8px/58px 5px no-repeat,
+    linear-gradient(var(--persona-accent,var(--green)),var(--persona-accent,var(--green))) 0 0/100% 12px no-repeat,
+    repeating-linear-gradient(90deg,rgba(34,85,204,.08) 0,rgba(34,85,204,.08) 2px,transparent 2px,transparent 14px),
+    #FDF8EA;
+  border:3px solid var(--ink);
+  box-shadow:8px 8px 0 var(--persona-shadow,var(--blue));
+  overflow:hidden;
+  transform:rotate(-4deg) translate(-20px,-34px);
+}
+.card-inner.flipped .persona-stage{animation:persona-card-glint 1.6s steps(2,end) .35s infinite}
+.persona-stage::before{
+  content:"";
+  position:absolute;
+  top:14px;
+  left:50%;
+  width:30px;
+  height:13px;
+  transform:translateX(-50%);
+  background:var(--bg);
+  border:3px solid var(--ink);
+  z-index:3;
+}
+.card-inner.flipped .persona-stage::before{animation:persona-clip-blink 1.4s steps(2,end) .2s infinite}
+.persona-figure{
+  width:var(--figure-w,198px);
+  height:var(--figure-h,208px);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  transform:translate(var(--figure-x,0),var(--figure-y,8px));
+}
+.persona-figure img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  image-rendering:pixelated;
+  filter:drop-shadow(4px 4px 0 rgba(26,26,26,.18));
+}
+.persona-badge-card{
+  position:relative;
+  width:156px;
+  min-height:40px;
+  padding:8px 6px 0;
+  font-family:var(--px);
+  font-size:7px;
+  line-height:1.55;
+  text-align:center;
+  color:var(--ink);
+  transform:translateY(8px);
+}
+.persona-badge-card strong{display:block;margin-bottom:3px;color:var(--persona-accent,var(--purple));font-size:8px}
+.persona-badge-card span{display:block;padding-top:2px;opacity:.78}
+.card-inner.flipped .persona-badge-card{animation:persona-badge-pop .46s cubic-bezier(.2,1.45,.28,1) .18s both}
+@keyframes card-front-idle{0%,100%{box-shadow:5px 5px 0 var(--ink)}50%{box-shadow:8px 8px 0 var(--red)}}
+@keyframes card-front-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes persona-card-glint{0%,100%{box-shadow:8px 8px 0 var(--persona-shadow,var(--blue))}50%{box-shadow:10px 10px 0 var(--persona-accent,var(--green))}}
+@keyframes persona-clip-blink{0%,100%{background:var(--bg)}50%{background:#FFF1A8}}
+@keyframes persona-badge-pop{from{opacity:0;transform:translateY(0) scale(.96)}to{opacity:1;transform:translateY(8px) scale(1)}}
+@media (max-width:760px){
+  #pages{
+    padding:28px 10px 44px;
+    gap:30px;
+  }
+  .page{
+    width:min(100%,375px);
+    padding:0;
+  }
+  .pf{box-shadow:3px 3px 0 var(--ink)}
+  .ph{
+    min-height:32px;
+    padding:8px 9px;
+    font-size:6px;
+    gap:8px;
+    letter-spacing:.03em;
+  }
+  .ph > span:first-of-type{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .pb{padding:12px 14px 16px}
+  .card-block{width:100%}
+  .final-label{
+    height:20px;
+    font-size:12px;
+    line-height:20px;
+  }
+  .card-wrap{height:320px}
+  .card-b{
+    position:relative;
+    height:320px;
+    min-height:320px;
+    grid-template-columns:170px minmax(0,1fr);
+    grid-template-rows:220px auto;
+    align-items:start;
+    justify-items:center;
+    justify-content:center;
+    column-gap:8px;
+    row-gap:4px;
+    padding:8px 14px;
+    text-align:center;
+  }
+  .persona-stage{
+    display:flex;
+    width:168px;
+    height:240px;
+    margin-right:16px;
+    padding:12px 4px;
+    transform:rotate(-3deg) translate(-4px,-20px);
+    box-shadow:4px 4px 0 var(--persona-shadow,var(--blue));
+  }
+  .card-inner.flipped .persona-stage{
+    animation:persona-card-glint-mobile 1.6s steps(2,end) .35s infinite;
+  }
+  @keyframes persona-card-glint-mobile{
+    0%,100%{box-shadow:4px 4px 0 var(--persona-shadow,var(--blue))}
+    50%{box-shadow:5px 5px 0 var(--persona-accent,var(--green))}
+  }
+  .persona-stage::before{
+    width:18px;
+    height:8px;
+    top:8px;
+    border-width:2px;
+  }
+  .persona-figure{
+    width:calc(var(--figure-w,198px) * .68);
+    height:calc(var(--figure-h,208px) * .78);
+    transform:translate(calc(var(--figure-x,0px) * .68),8px);
+  }
+  .page:nth-child(2) .persona-figure{
+    width:calc(var(--figure-w,198px) * .74);
+    height:calc(var(--figure-h,208px) * .86);
+    transform:translate(calc(var(--figure-x,0px) * .74),14px);
+  }
+  .page:nth-child(4) .persona-figure{
+    transform:translate(calc(var(--figure-x,0px) * .68),4px);
+  }
+  .page:nth-child(5) .persona-figure{
+    width:calc(var(--figure-w,198px) * .74);
+    height:calc(var(--figure-h,208px) * .86);
+    transform:translate(calc(var(--figure-x,0px) * .74),14px);
+  }
+  .page:nth-child(6) .persona-figure{
+    width:calc(var(--figure-w,198px) * .82);
+    height:calc(var(--figure-h,208px) * .92);
+    transform:translate(calc(var(--figure-x,0px) * .82),14px);
+  }
+  .page:nth-child(7) .persona-figure{
+    width:calc(var(--figure-w,198px) * .78);
+    height:calc(var(--figure-h,208px) * .88);
+    transform:translate(calc(var(--figure-x,0px) * .78),8px);
+  }
+  .persona-badge-card{
+    width:132px;
+    min-height:26px;
+    padding:3px 2px 0;
+    font-size:5px;
+    transform:translateY(19px);
+  }
+  .persona-badge-card strong{font-size:6px}
+  .card-b-copy{
+    display:contents;
+    width:100%;
+    min-height:0;
+    gap:4px;
+    padding:0;
+    text-align:center;
+  }
+  .persona-headline{
+    width:158px;
+    height:80px;
+    min-height:80px;
+    max-height:80px;
+    margin-top:32px;
+    margin-right:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    grid-column:2;
+    grid-row:1;
+    align-self:start;
+    text-align:center;
+    overflow:visible;
+  }
+  .pb-type{
+    display:inline-block;
+    font-size:16px;
+    font-weight:900;
+    color:var(--persona-accent,var(--purple));
+    background:var(--persona-wash,rgba(107,63,160,.13));
+    border:2px solid var(--persona-accent,var(--purple));
+    box-shadow:3px 3px 0 var(--persona-shadow,var(--blue));
+    padding:3px 8px 2px;
+    line-height:1;
+    text-align:center;
+    text-shadow:none;
+  }
+  .pb-quote{
+    align-self:center;
+    max-width:150px;
+    margin:0 0 0 8px;
+    font-size:16px;
+    font-weight:600;
+    line-height:1.45;
+    text-align:left;
+    white-space:normal;
+  }
+  .page:first-child .pb-quote{font-size:15px}
+  .pb-desc{
+    position:absolute;
+    right:4px;
+    top:212px;
+    width:172px;
+    max-width:none;
+    min-height:0;
+    margin:0;
+    padding:12px 16px 12px 24px;
+    font-size:11px;
+    line-height:1.34;
+    text-align:left;
+    transform:rotate(3deg) scale(1.2);
+    transform-origin:right center;
+    z-index:5;
+  }
+  .card-f{
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .card-f::after{display:none}
+  .card-f .cf-hint{
+    width:min(82%,320px);
+    margin:auto;
+    text-align:center;
+    transform:none;
+  }
+}
+</style>
+</head>
+<body>
+<main id="pages"></main>
+<script>
+const PERSONAS = {
+  SOCRATES:{
+    image:"persona-socrates.png",
+    badge:"QUESTION LOOP MASTER",
+    theme:{accent:"#2A7A4B",shadow:"#C89A1A",note:"#2255CC",tape:"#B9D7C4",wash:"rgba(42,122,75,.14)"},
+    desc:"你很爱和 Agent 多轮对话，也很擅长反复追问。每一次追问都像在给问题剥洋葱，直到代码和需求都说出真话。",
+    quote:"\"The unexamined code is not worth running.\""
+  },
+  SHERLOCK:{
+    image:"persona-sherlock.png",
+    badge:"DEBUG DETECTIVE",
+    theme:{accent:"#2255CC",shadow:"#C8392B",note:"#2A7A4B",tape:"#BFD2F6",wash:"rgba(34,85,204,.12)"},
+    desc:"你是那种习惯从蛛丝马迹中寻找错误的人。调试对你来说不是负担，而是一场解谜游戏。你的 Task 修改记录里，充满了对细节的执着追究。",
+    quote:"\"Debugging is afoot.\""
+  },
+  AGENT:{
+    image:"persona-agent.png",
+    badge:"AGENT POWER USER",
+    theme:{accent:"#00BFA5",shadow:"#2255CC",note:"#C8392B",tape:"#AFE8DD",wash:"rgba(0,191,165,.14)"},
+    desc:"你是 Agent 深度使用者，已经把 Agent 当成稳定的协作搭档。很多任务不是一个人硬扛，而是你来判断方向，Agent 来一起推进。",
+    quote:"\"Tap tap tap.\""
+  },
+  HALLEY:{
+    image:"persona-halley.png",
+    badge:"RARE ORBIT USER",
+    theme:{accent:"#C89A1A",shadow:"#2255CC",note:"#6B3FA0",tape:"#E6D18A",wash:"rgba(200,154,26,.15)"},
+    figure:{x:"16px"},
+    desc:"你低频出现，但每次打开 Studio 都很有存在感。像一颗准时掠过工作流的彗星，偶尔上线，却总能留下轨迹。",
+    quote:"\"I will be back...soon.\""
+  },
+  OMNI:{
+    image:"persona-omni.png",
+    badge:"MULTI-TOOL OPERATOR",
+    theme:{accent:"#C05F1A",shadow:"#6B3FA0",note:"#2255CC",tape:"#E8C19C",wash:"rgba(192,95,26,.14)"},
+    desc:"你的任务类型很多，像三头六臂的全能选手。写代码、查问题、跑任务、调设置，Studio 在你手里更像一把瑞士军刀。",
+    quote:"\"Leave it to me.\""
+  },
+  HOBBIT:{
+    image:"persona-hobbit.png",
+    badge:"HANDCRAFT CODER",
+    theme:{accent:"#8A5A2B",shadow:"#2A7A4B",note:"#C05F1A",tape:"#D9B98B",wash:"rgba(138,90,43,.16)"},
+    figure:{w:"184px",h:"196px",y:"12px"},
+    desc:"你总是自己写代码，是稳定、耐心、手感很好的手艺人。工具可以辅助你，但真正的节奏仍然握在你自己手里。",
+    quote:"\"Ding ding ding.\""
+  },
+  NOVELIST:{
+    image:"library-character.png",
+    badge:"PROMPT ARCHITECT",
+    theme:{accent:"#6B3FA0",shadow:"#2255CC",note:"#C89A1A",tape:"#D8B943",wash:"rgba(107,63,160,.13)"},
+    figure:{w:"186px",h:"198px",y:"12px"},
+    desc:"你习惯先把背景讲清楚，再慢慢铺开限制、目标和期待。对你来说，prompt 不只是指令，更像一张写给 Agent 的故事地图。",
+    quote:"“Prompt has a plot.”"
+  }
+};
+const names = Object.keys(PERSONAS);
+const pages = document.getElementById("pages");
+
+function cardHTML(name, index){
+  const p = PERSONAS[name];
+  const theme = p.theme;
+  const figure = p.figure || {};
+  const themeStyle = `--persona-accent:${theme.accent};--persona-shadow:${theme.shadow};--persona-note:${theme.note};--persona-tape:${theme.tape};--persona-wash:${theme.wash};--figure-w:${figure.w || '198px'};--figure-h:${figure.h || '208px'};--figure-x:${figure.x || '0px'};--figure-y:${figure.y || '8px'};`;
+  const total = String(names.length).padStart(2, "0");
+  const page = String(index + 1).padStart(2, "0");
+  return `
+    <section class="page">
+      <div class="pf">
+        <div class="ph">
+          <div class="hd"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span>PERSONA CARD - ${name}</span><span>${page} / ${total}</span>
+        </div>
+        <div class="pb">
+          <div class="card-block">
+            <div class="final-label">//年度人格卡片</div>
+            <div class="card-wrap">
+              <div class="card-flip" style="${themeStyle}">
+                <div class="card-inner flipped">
+                  <div class="card-f"><div class="cf-hint">TAP TO REVEAL YOUR PERSONA</div></div>
+                  <div class="card-b">
+                    <div class="persona-stage">
+                      <div class="persona-figure">
+                        <img src="${p.image}" alt="${name} 年度人格形象">
+                      </div>
+                      <div class="persona-badge-card">
+                        <strong>${name}</strong>
+                        <span>${p.badge}</span>
+                      </div>
+                    </div>
+                    <div class="card-b-copy">
+                      <div class="persona-headline">
+                        <div class="pb-type">${name}</div>
+                        <div class="pb-quote">${p.quote}</div>
+                      </div>
+                      <div class="pb-desc">${p.desc}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+pages.innerHTML = names.map(cardHTML).join("");
+</script>
+</body>
+</html>

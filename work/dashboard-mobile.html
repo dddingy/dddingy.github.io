@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="Redesigning Dashboard for mobile and building a Mobile UI Kit around business needs."><title>Dashboard, Web to Mobile — DING Yue</title>
+<style>
+:root{--ink:#1F2528;--ink2:#3E4849;--mute:#778083;--panel:#F6F8FA;--line:#F0F1F1;--accent:#2f6fed;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:var(--sans);--g:24px;--side:clamp(24px,2.5vw,36px);--measure:1096px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}body{margin:0;background:#fff;color:var(--ink);font:400 15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}h1,h2,h3,p,figure,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+.wrap{width:min(100%,var(--measure));margin-inline:auto;padding:0 var(--side)}
+.grid{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,63fr);column-gap:5%;align-items:start}
+
+.dash-hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:clamp(56px,8vh,96px);align-items:start;padding:clamp(56px,9vh,104px) 0 clamp(64px,9vh,104px);font-family:var(--sans)}
+.vd-fig{grid-column:1/6;max-width:100%;margin:0}
+.vd-fig img{display:block;width:100%;height:auto}
+.vd-fig svg{display:block;width:100%;height:auto}
+.vd-fig .line{fill:none;stroke:currentColor;stroke-width:1.1}
+.vd-fig .guide{stroke-dasharray:5 5}
+.vd-f{grid-column:8/13;margin:0;display:grid;gap:.3em;font-size:clamp(15px,1.1vw,17px);line-height:1.35;letter-spacing:-.01em}
+.vd-f-meta{margin:0;display:grid;gap:.3em}
+.vd-f-meta div{display:grid;grid-template-columns:auto 1fr;gap:.5em;align-items:baseline}
+.vd-f dt{color:var(--mute);white-space:nowrap}
+.vd-f dt::after{content:"  _"}
+.vd-f dd{margin:0}
+.vd-f dd::before{content:"["}
+.vd-f dd::after{content:"]"}
+.vd-f .vd-type{padding-left:2.2em}
+.vd-f .vd-facts{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:.15em}
+.vd-facts dl{display:flex;gap:.5em;margin:0}
+.vd-facts dt::after,.vd-facts dd::before,.vd-facts dd::after{content:none}
+.vd-l{grid-column:1/7;margin-top:clamp(32px,5vh,64px)}
+.dash-hero h1{font-size:clamp(44px,4.4vw,76px);line-height:1.05;font-weight:600;letter-spacing:-.04em}
+.vd-q{margin:28px 0 0;font-size:clamp(18px,1.4vw,22px);line-height:1.45;font-weight:500;letter-spacing:-.02em}
+.vd-r{grid-column:8/13;padding-top:.6em;align-self:end}
+.vd-r p{font-size:15px;line-height:1.85;color:var(--ink2)}
+.vd-r p+p{margin-top:12px}
+@media(max-width:1000px){
+ .dash-hero{display:block;padding:56px 0}
+ .vd-f{margin-top:48px;font-size:14px}
+ .vd-f .vd-type{padding-left:0}
+ .vd-l{margin-top:64px}
+ .vd-r{margin-top:40px}
+}
+
+.ch-head{margin:0 0 48px;scroll-margin-top:96px}
+.ch-head span{display:block;font:400 12px/1 var(--mono);color:var(--mute);margin-bottom:14px}
+.ch-head p{font-size:28px;line-height:1.3;font-weight:500;letter-spacing:-.02em}
+.ch-head+.chapter{margin-top:0}
+/* rows */
+.row{margin-bottom:96px}
+.row.tight{margin-bottom:var(--g)}
+.chapter{margin-bottom:96px}
+.idx{font-size:12px;letter-spacing:.06em;color:var(--mute);margin-bottom:16px}.l h3{font-size:20px;font-weight:500;line-height:1.6;letter-spacing:-.025em;margin-bottom:20px;text-wrap:pretty}.l h3 em{font-style:normal;color:var(--accent)}.decision{margin-top:30px!important;padding-left:16px;border-left:2px solid var(--ink);font-size:15px!important;line-height:1.85!important;color:var(--ink)!important}.goal{margin-top:26px;padding:18px 20px;background:var(--panel)}
+.goal span{display:block;font-size:12px;letter-spacing:.06em;color:var(--mute);margin-bottom:6px}
+.goal p{font-size:15px!important;line-height:1.7!important;color:var(--ink)!important;font-weight:500}
+.goal strong{color:var(--accent)!important;font-weight:600}
+.persona{margin-top:30px}
+.pp{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.pp svg{width:56px;height:56px;display:block}
+.pp b{display:block;font-size:15px;font-weight:600;line-height:1.5;margin-top:2px}
+.pp p{font-size:15px!important;line-height:1.7!important;margin:2px 0 0!important}
+.pp .need strong{font-weight:600}
+.flow{display:flex;align-items:center;gap:14px;height:40px;margin:4px 0;padding-left:27.5px}
+.flow i{position:relative;width:1px;height:100%;background:var(--ink)}
+.flow i::after{content:"";position:absolute;left:-3.5px;bottom:-1px;border:4px solid transparent;border-top:5px solid var(--ink);border-bottom:0}
+.flow span{font:300 12px/1 var(--mono);color:var(--mute);margin-left:30px}
+.l p{font-size:15px;line-height:1.8;color:#3E4849}.l p strong{font-weight:600;color:var(--ink)}
+.l p+p{margin-top:12px}
+.l .note{font-size:15px;color:var(--mute);margin-top:18px}
+.r{display:grid;gap:var(--g);min-width:0}
+.panel{background:var(--panel);padding:24px;min-width:0}
+.kick{font:300 14px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.01em}
+.big{font-size:clamp(34px,3.6vw,51px);line-height:1.08;font-weight:400;letter-spacing:-.01em;margin:64px 0 56px}
+.big em{font-style:normal;color:var(--accent)}
+.sub{font:300 14px/1.6 var(--mono);color:var(--mute);margin:-36px 0 48px}
+.panel svg{display:block;width:100%;height:auto;overflow:visible}
+.svg-t{font-family:var(--mono);font-weight:300}
+.cap{display:flex;justify-content:space-between;gap:16px;font:300 12px/1.6 var(--mono);color:var(--mute);margin-top:16px}
+.lab{font:300 12px/1.4 var(--mono);color:var(--mute);text-transform:uppercase;margin-bottom:12px}
+/* cells */
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:32px -24px -24px;background:#fff;border-top:2px solid #fff}
+.cells.three{grid-template-columns:repeat(3,1fr)}
+.cells.flat{margin:0;border-top:0}
+.cell{background:var(--panel);padding:20px 24px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.cell b{font:300 14px/1.4 var(--mono)}
+.cell b.a{color:var(--accent)}
+.cell p{font-size:13.5px;line-height:1.75;color:#3E4849}
+.cell p strong{font-weight:500;color:var(--ink)}
+.cell dl{margin:0;display:grid;gap:10px}
+.cell dt{font:300 12px/1.4 var(--mono);color:var(--mute);text-transform:uppercase}
+.cell dd{margin:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.challenges{padding:0;background:#fff}
+.challenge{padding:24px;background:var(--panel)}
+.challenge .ch-label{font:400 12px/1.5 var(--mono);letter-spacing:.02em;color:var(--mute);margin-bottom:10px}
+.challenge+.challenge{border-top:2px solid #fff}
+.challenge h4{margin:0 0 8px;font-size:14px;line-height:22px;font-weight:600;letter-spacing:0}
+.challenge p{font-size:15px;line-height:1.75;color:var(--ink2)}
+.panel.challenges{padding:0}
+/* PC vs mobile skeleton pair */
+.pair{display:grid;grid-template-columns:minmax(0,2.7fr) 28px minmax(0,1fr);gap:16px;align-items:end}
+.pair .arr{font:300 20px/1 var(--mono);color:var(--mute);text-align:center;padding-bottom:180px}
+.hl-tab{--c-tab:var(--accent)}
+.hl-filters{--c-global:var(--accent);--c-pf:var(--accent);--c-cf:var(--accent);--n:var(--accent)}
+/* control compare */
+.ctl{display:grid;gap:2px;background:#fff}
+.ctl>div{display:grid;grid-template-columns:minmax(0,200fr) minmax(0,350fr) minmax(0,350fr);gap:16px;background:var(--panel);padding:16px 24px;font-size:14px;line-height:1.6;color:#3E4849}
+.ctl>div:first-child{font:300 12px/1.6 var(--mono);color:var(--mute);text-transform:uppercase;padding-block:12px}
+.ctl b{font-weight:500;color:var(--ink)}
+/* time compare */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:48px;align-items:center}
+.cmp+.cmp{margin-top:48px;padding-top:48px;border-top:1px solid #e0e0e0}
+.cmp img{border:1px solid #dedede;background:#fff}
+.cmp figcaption{font-size:12px;line-height:1.7;color:#778083;margin-top:14px}
+.cmp figcaption b{font-weight:500;color:var(--ink)}
+/* line-art phones */
+.phones{display:flex;flex-wrap:wrap;justify-content:center;gap:40px 48px;padding:8px 0 24px}
+.ph-fig{display:grid;gap:18px;justify-items:center;width:272px}
+.ph-fig figcaption{font-size:12px;line-height:1.7;color:#778083;width:100%}
+.ph-fig figcaption b{display:block;font-weight:500;color:var(--ink);margin-bottom:2px}
+.phone{width:272px;border:1.5px solid var(--ink);border-radius:36px;padding:9px;background:#fff}
+.scr{position:relative;height:540px;border-radius:27px;overflow:hidden;display:flex;flex-direction:column;font-size:10.5px;background:#fff;border:1px solid #ececec}
+.sb{display:flex;justify-content:space-between;padding:10px 20px 4px;font-size:10px;font-weight:500}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px}
+.hd.a{font-size:9.5px;color:var(--mute)}
+.hd.b{font-size:12px;font-weight:500;border-bottom:1px solid #ececec;padding-bottom:9px}
+.hd i{font-style:normal;color:var(--mute);font-weight:400}
+.bd{flex:1;padding:10px;display:grid;gap:9px;align-content:start}
+.cd{position:relative;border:1px solid #e4e4e4;border-radius:8px;padding:10px 11px}
+.cd .t{display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:10.5px}
+.cd .n{font-size:22px;letter-spacing:-.02em;margin-top:4px}
+.cd .m{font-size:9px;color:var(--accent);margin-top:3px}
+.cd svg{display:block;width:100%;margin-top:6px}
+.cd svg.fi{width:12px;height:12px;margin:0;overflow:visible}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.chip{font-size:9px;padding:2px 7px;border:1px solid var(--accent);color:var(--accent);border-radius:10px;white-space:nowrap}
+.chip.g{border-color:#d4d4d4;color:var(--mute)}
+.fab{position:absolute;left:12px;right:12px;bottom:14px;display:flex;justify-content:space-between}
+.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--ink);border-radius:16px;padding:6px 12px;background:#fff;font-size:9.5px;white-space:nowrap}
+.pill i{font-style:normal;color:var(--mute)}
+.pill .sep{width:1px;height:11px;background:#d4d4d4}
+.badge{display:inline-grid;place-items:center;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--accent);color:#fff;font-size:8.5px}
+.scope{padding:10px 14px 12px;border-bottom:1px solid #ececec}
+.scope small{display:block;font:300 8.5px/1.4 var(--mono);color:var(--mute);text-transform:uppercase;margin-bottom:5px}
+.scope b{display:inline-block;font-weight:500;font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:3px 8px}
+.scope p{font-size:9px;color:var(--mute);margin-top:6px;line-height:1.5}
+.fl>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #f0f0f0}
+.fl label{color:var(--mute);font-size:10px}.fl span{font-size:10px}
+.fl .cond{display:flex;gap:4px}.fl .cond i{font-style:normal;border:1px solid #d4d4d4;border-radius:4px;padding:1px 6px}
+.ft{display:flex;gap:8px;padding:10px 12px 16px;border-top:1px solid #ececec}
+.ft b{flex:1;text-align:center;padding:8px 0;border-radius:7px;border:1px solid var(--ink);font-weight:400;font-size:10.5px}
+.ft b.p{flex:2;background:var(--ink);color:#fff}
+.dimbg{position:absolute;inset:0;background:rgba(23,23,23,.18)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ink);border-radius:16px 16px 0 0;padding:9px 14px 0;display:grid;gap:11px}
+.grab{width:32px;height:3px;border-radius:2px;background:#d4d4d4;margin:0 auto}
+.sheet h4{margin:0;text-align:center;font-size:11.5px;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);border-radius:7px;overflow:hidden}
+.seg span{text-align:center;padding:5px 0;font-size:9.5px}.seg span+span{border-left:1px solid var(--ink)}.seg span.on{background:var(--ink);color:#fff}
+.grp small{display:flex;justify-content:space-between;align-items:center;font:300 8.5px/1.4 var(--mono);color:var(--mute);text-transform:uppercase;margin-bottom:6px}
+.grp .chips{margin-top:0;gap:5px}
+.grp .chip{font-size:9.5px;padding:3px 8px;border:1px solid #d4d4d4;color:var(--ink);border-radius:6px}
+.grp .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tog{display:inline-flex;align-items:center;gap:5px;text-transform:none;font-family:var(--sans);font-size:9px;color:var(--ink)}
+.tog i{position:relative;width:20px;height:11px;border-radius:6px;border:1px solid var(--ink)}
+.tog i::after{content:"";position:absolute;top:1.5px;left:1.5px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.mseg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden;font-family:var(--sans);text-transform:none}
+.mseg span{padding:1px 6px;font-size:8.5px;color:var(--ink)}.mseg span.on{background:var(--ink);color:#fff}
+.res{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ececec;padding:10px 0 16px;font-size:10px;color:var(--mute)}
+.res b{font-weight:500;color:var(--ink)}
+.res em{font-style:normal;background:var(--ink);color:#fff;border-radius:7px;padding:6px 16px}
+.sent{display:grid;gap:8px}
+.sent>div{display:flex;align-items:center;gap:5px;font-size:11px}
+.sent label{width:26px;font:300 9px/1 var(--mono);color:var(--mute)}
+.tok{padding:4px 8px;border-radius:6px;border:1px solid #d4d4d4}
+.tok.on{border-color:var(--accent);color:var(--accent)}
+.pick{display:flex;gap:4px;margin-left:31px}
+.pick span{flex:1;text-align:center;padding:3px 0;font-size:9.5px;color:var(--mute);border-bottom:1px solid #e4e4e4}
+.pick span.on{color:var(--accent);border-color:var(--accent)}
+.ghost{border:1px solid #ececec;border-radius:8px;height:72px}.ghost.s{height:110px}
+.shots{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,.62fr);gap:32px;align-items:end}
+.hero-board{margin:0 0 96px;padding:clamp(20px,3vw,40px);background:#F6F8FA}
+.hero-board figure{margin:0}
+.hero-board figcaption{margin-bottom:12px;font-size:12px;line-height:1.6;color:#666}
+.hero-board img{width:100%;height:auto;border:1px solid #e4e4e4;background:#fff}
+@media(max-width:900px){.hero-board{margin-bottom:64px}.hero-board .shots{grid-template-columns:1fr;justify-items:start}.hero-board .shots figure:last-child{max-width:240px}}
+.shots img{background:#fff}
+/* Mobile UI Kit source screenshots */
+.kit-shot{min-width:0;max-width:100%;background:#F6F8FA;padding:24px}
+.kit-shot img{display:block;width:100%;height:auto;margin-inline:auto}
+.kit-strategy-card .kit-build{padding:0;margin:24px 0 0;background:none}
+#kit-component > .grid:first-child > .l .kit-priorities{margin:12px 0 24px}
+.kit-priorities{padding:0;margin:0 0 24px;list-style:none;font-size:15px;line-height:1.7}
+.kit-priorities li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}
+.kit-priorities li+li{margin-top:10px}
+.kit-priorities strong{font-weight:500}
+.kit-priorities li{position:relative;padding-left:16px}
+.kit-priorities li::before{content:"";position:absolute;left:3px;top:.75em;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.kit-priorities span{color:var(--ink2)}
+.kit-strategy-card figure{margin:0}
+.kit-shot figcaption{margin-top:12px;font-size:12px;line-height:1.7;color:var(--mute)}
+.kit-shot figcaption b{font-weight:500;color:var(--ink)}
+.kit-section>.grid{align-items:start}
+.kit-section>.grid+.grid,.kit-section>.kit-shot+.grid{margin-top:64px}
+.kit-wide{margin-top:36px}
+.kit-section h4{margin:0 0 18px;font-size:20px;line-height:1.5;font-weight:500;letter-spacing:-.02em}
+.kit-section .l h3{font-size:clamp(26px,2.3vw,34px)}
+.kit-section .l p{font-weight:400}
+.kit-copy{font-size:14px;line-height:1.85;color:var(--ink2)}
+.kit-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:24px;background:#F6F8FA}
+.kit-map>div{border-top:1px solid var(--ink);padding-top:16px}
+.kit-map h4{font-size:16px;margin-bottom:16px}
+.kit-map p{font-size:14px;line-height:1.85;color:var(--ink2)}
+.kit-rules{margin:0;padding:24px;background:#F6F8FA}
+.kit-rules>div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;border-top:1px solid var(--line);padding:18px 0}
+.kit-rules>div:first-child{border-top-color:var(--ink)}
+#kit-evaluation .kit-rules>div{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:32px;row-gap:4px;align-items:start}
+#kit-evaluation dt{display:contents}
+#kit-evaluation .kit-evaluation-art{display:block;width:100%;height:auto;grid-column:1;grid-row:1 / span 2;align-self:center}
+#kit-evaluation dt strong{grid-column:2;grid-row:1;align-self:end;font-weight:600;line-height:1.45}
+#kit-evaluation dd{grid-column:2;grid-row:2;margin:0;padding-left:0;line-height:1.6}
+@media(max-width:420px){
+  #kit-evaluation .kit-rules>div{grid-template-columns:80px minmax(0,1fr);column-gap:20px}
+}
+#kit-evaluation .kit-rules{padding:0}
+#kit-evaluation .kit-rules>div:first-child{border-top:0;padding-top:0}
+#kit-evaluation .kit-rules>div:last-child{padding-bottom:0}
+.kit-rules dt{font-size:14px;font-weight:500;line-height:1.8}
+.kit-rules dt span{display:block;font:300 11px/1.8 var(--mono);color:var(--mute);margin-top:3px}
+.kit-rules dd{margin:0;font-size:15px;line-height:1.85;color:var(--ink2)}
+.kit-build{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:24px;background:#F6F8FA}
+
+.kit-build h4{font-size:12px;margin-bottom:4px}
+.kit-build p{font-size:12px;line-height:1.65;color:var(--ink2)}
+.kit-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,485px);gap:32px;align-items:center}
+.kit-detail .kit-rules>div{grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 0}
+.kit-detail .kit-rules dt{font-size:12px}
+.kit-detail .kit-shot{padding:24px}
+/* Native diagrams, following the portfolio's neutral line-art style. */
+.kit-board{min-width:0;padding:24px;background:#F6F8FA;color:var(--ink)}
+.kit-board figcaption{font-size:12px;line-height:1.7;color:var(--mute);margin-top:20px}
+.kit-coverage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:30px;padding-bottom:28px;border-bottom:1px solid #d9dde1}
+.kit-coverage svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--sans)}
+.kit-coverage-notes{display:grid;gap:20px}
+.kit-coverage-notes h4{font-size:15px;margin:0 0 2px}
+.kit-coverage-notes dl{margin:0;display:grid;gap:18px}
+.kit-coverage-notes dt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;margin-bottom:4px}
+.kit-coverage-notes dt::before{content:"";width:9px;height:9px;background:var(--source-mark);flex:none}
+.kit-coverage-notes dd{margin:0 0 0 17px;font-size:12px;line-height:1.75;color:var(--ink2)}
+.kit-coverage-note{font-size:11px;color:var(--mute);line-height:1.7}
+.kit-source svg{display:block;width:100%;height:88px;margin:0 0 18px;stroke:#515963;stroke-width:1.25;fill:none}
+.kit-sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;position:relative;padding-bottom:38px}
+.kit-source{position:relative;background:#fff;border-top:1px solid #262626;padding:18px 14px 20px;display:flex;flex-direction:column}
+.kit-source::after{content:"";position:absolute;height:20px;border-left:1px solid #aeb3b9;left:50%;bottom:-20px}
+.kit-source h4{font-size:14px;line-height:1.5;margin:0 0 14px;min-height:42px}
+.kit-source p{font-size:12px;line-height:1.75;color:var(--ink2);margin-bottom:20px}
+.kit-source .kit-source-use{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.kit-source-use b{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+.kit-source-use span{font-size:12px;line-height:1.7;color:var(--ink2)}
+.kit-sources::after{content:"";position:absolute;bottom:18px;left:calc((100% - 40px)/6);right:calc((100% - 40px)/6);height:1px;background:#aeb3b9}
+.kit-source-result{position:relative;border:1px solid #8f959c;background:#fff;text-align:center;padding:18px}
+.kit-source-result::before{content:"";position:absolute;height:18px;left:50%;top:-19px;border-left:1px solid #aeb3b9}
+.kit-source-result::after{content:"";position:absolute;left:calc(50% - 3px);top:-5px;width:6px;height:6px;border-right:1px solid #8f959c;border-bottom:1px solid #8f959c;transform:rotate(45deg)}
+.kit-source-result b{display:block;font-size:17px;font-weight:500;margin-bottom:5px}
+.kit-source-result p{font-size:12px;line-height:1.7;color:var(--ink2)}
+.kit-criteria-block>.kit-criteria-intro{margin:0}
+#kit-criteria .kit-criteria-intro h4{margin:0;font-size:14px;font-weight:600}
+.kit-criteria-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+.kit-criterion{position:relative}
+.kit-criterion:focus-visible{outline:2px solid #54796e;outline-offset:3px}
+.kit-criterion .kit-criterion-tip{position:absolute;inset:100% 0 auto;z-index:2;margin:0;padding:8px 10px;background:#fff;border:1px solid #ccd7d3;border-radius:6px;box-shadow:0 2px 6px #26344814;visibility:hidden}
+.kit-criterion-tip span{display:block;margin-top:6px}
+.kit-criterion:hover .kit-criterion-tip,.kit-criterion:focus .kit-criterion-tip{visibility:visible}
+.kit-criterion{min-width:0}
+
+.kit-criterion svg{display:block;width:100%;height:82px;margin-bottom:14px;background:#eaf1ee;border-radius:8px}
+.kit-criterion h5{font-size:14px;font-weight:500;margin:0 0 6px}
+.kit-criterion p{font-size:12px;line-height:1.8;color:var(--ink2)}
+
+
+
+
+
+
+
+
+
+.kit-foundation-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.kit-foundation-table th,.kit-foundation-table td{border:1px solid #d9dde1;padding:10px 12px;text-align:left;vertical-align:top}
+.kit-foundation-table th{font-weight:500}
+.kit-foundation-table th[scope="rowgroup"]{vertical-align:middle}
+#kit-foundation > .grid + .grid{margin-top:48px}
+#kit-foundation .kit-reference-images{display:grid;gap:16px}
+#kit-foundation .kit-reference-images figure{margin:0}
+.kit-foundation-table thead{background:#e9edf0}
+@media(max-width:560px){.kit-foundation-table th,.kit-foundation-table td{padding:7px 6px}}
+@media(max-width:1100px){.kit-board{padding:22px}.kit-sources{gap:12px}.kit-source{padding:14px 10px}.kit-sources::after{left:calc((100% - 24px)/6);right:calc((100% - 24px)/6)}.kit-criteria-grid{gap:18px}}
+@media(max-width:700px){.kit-coverage{grid-template-columns:1fr;gap:20px}.kit-coverage svg{max-width:420px;margin:auto}.kit-coverage-notes dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.kit-coverage-notes dt{align-items:start}.kit-coverage-notes dt::before{margin-top:5px}.kit-coverage-notes dd{margin-left:0}}
+@media(max-width:480px){.kit-coverage-notes dl{grid-template-columns:1fr;gap:14px}.kit-coverage-notes dd{margin-left:17px}.kit-source svg{height:72px;grid-column:1;margin-bottom:0}}
+@media(min-width:901px){.kit-criteria-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+@media(max-width:700px){.kit-criteria-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.kit-criteria-block>.kit-criteria-intro{display:block}.kit-shot,.kit-rules,.kit-build,.kit-map{padding:20px}}
+@media(max-width:480px){.kit-sources{grid-template-columns:1fr;padding-bottom:28px;gap:12px}.kit-source{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}.kit-source h4{min-height:0;margin-bottom:8px}.kit-source p{margin:0;grid-column:1}.kit-source .kit-source-use{grid-column:2;grid-row:1/3;align-self:center;border:0;padding:0 0 0 16px;border-left:1px solid var(--line)}.kit-source::after,.kit-sources::after{display:none}.kit-source-result::before{height:28px;top:-29px}.kit-criteria-grid{gap:24px 20px}.kit-criterion svg{height:74px}}
+@media(max-width:1100px){.kit-detail{grid-template-columns:1fr}.kit-build{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.kit-section>.grid+.grid,.kit-section>.kit-shot+.grid{margin-top:40px}.kit-rules>div{grid-template-columns:140px minmax(0,1fr);gap:16px}.kit-wide{margin-top:24px}}
+@media(max-width:560px){.kit-map{grid-template-columns:1fr}.kit-rules>div{grid-template-columns:1fr;gap:6px}.kit-rules dt span{display:inline;margin-left:8px}.kit-build{grid-template-columns:1fr}.kit-detail .kit-rules>div{grid-template-columns:100px minmax(0,1fr)}}
+/* closing */
+.closing{border-top:1px solid var(--line);padding-block:40px 160px}
+.closing p{font-size:24px;line-height:1.45;max-width:640px}
+.end{display:flex;justify-content:space-between;padding:18px var(--side) 28px;color:var(--mute);font-size:14px}
+.end a:hover{color:var(--ink)}
+/* desktop reading rhythm */
+@media(min-width:901px){
+ .ch-head{margin:0 0 48px}
+ .l h3{max-width:24em}
+ .l p{max-width:36em}
+ .panel{--panel-pad:24px;padding:var(--panel-pad)}
+ .cells{margin:32px calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad))}
+ .cell{padding:20px 24px}
+ .closing{padding-top:56px}
+ .closing p{grid-column:2;font-size:clamp(24px,2vw,30px)}
+}
+@media(max-width:900px){
+ .grid{grid-template-columns:1fr}
+ .ch-head{margin:0 0 40px}
+ .row{margin-bottom:80px}
+ .cells,.cells.three{grid-template-columns:1fr}.cell{min-height:140px}
+ .pair{grid-template-columns:1fr}.pair .arr{padding:0;transform:rotate(90deg)}.pair figure:last-child{max-width:240px;margin:auto;width:100%}
+ .ctl>div{grid-template-columns:1fr;gap:6px}.ctl>div:first-child{display:none}
+ .cmp{grid-template-columns:1fr;justify-items:center;gap:28px}
+ .shots{grid-template-columns:1fr}.shots img:last-child{max-width:240px;margin:auto}
+ .closing p{font-size:24px}
+}
+
+/* Case evidence: real interfaces, structural annotations and concise comparisons. */
+.context-board .goal{margin:0;padding:0 0 24px;background:none;border-bottom:1px solid #d9dde1}
+.context-board .goal p{font-size:15px!important;font-weight:400}
+.context-board .persona{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:18px;align-items:start;margin-top:28px}
+.context-board .pp{display:block}.context-board .pp svg{width:56px;height:56px;margin-bottom:14px}.context-board .pp b{font-size:15px;margin-bottom:8px}
+.context-board .flow{padding:0;margin:60px 0 0;height:1px;width:30px}.context-board .flow i{height:1px;width:30px}.context-board .flow i:after{left:auto;right:-1px;bottom:-3.5px;border:4px solid transparent;border-left:5px solid var(--ink);border-right:0}.context-board .flow span{display:none}
+.anatomy-board h4,.list-conversion h4,.filter-board h4,.time-overview h4,.date-detail h4,.review-board h4{margin:0 0 18px;font-size:15px;line-height:1.5;font-weight:500}
+.annotated-shot{position:relative}.annotated-shot img{width:100%;height:auto}
+.anatomy-zone{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border:1px solid #4a5562;background:rgba(48,69,91,.035);pointer-events:none}
+.anatomy-zone>b{position:absolute;left:-1px;top:-1px;min-width:20px;padding:1px 4px;text-align:center;background:#353e48;color:#fff;font:400 11px/1.4 var(--mono)}
+.anatomy-key{margin-top:24px;display:grid;gap:12px}.anatomy-key li{display:flex;gap:12px;align-items:baseline;font-size:12px;color:var(--ink2)}
+.anatomy-key b,.structure-line>b{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;font:400 11px/1 var(--mono);border:1px solid #9aa2aa;color:#353e48;background:#fff}
+#dashboard-filters .filter-copy-block + .filter-copy-block{margin-top:24px}
+#dashboard-filters .structure-tree{margin:12px 0 0}
+.structure-tree{margin:0 0 28px;font-size:12px}.structure-line{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:7px 0;line-height:1.6}.structure-line strong{font-weight:500}.structure-line span{color:#666e76}.structure-branch{border-left:1px solid #c8cdd2;margin-left:10px;padding-left:20px}
+.list-conversion{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.list-conversion img{height:auto;width:100%}.list-mobile{max-width:280px}.conversion-notes{margin:24px 0 0;display:grid;gap:20px}.conversion-notes dt{font-size:15px;font-weight:500;line-height:1.6}.conversion-notes dd{margin:4px 0 0;font-size:15px;line-height:1.8;color:var(--ink2)}
+.search-evidence{margin-top:22px;overflow:hidden;aspect-ratio:440/165;border:1px solid #dce0e4;background:#fff}.search-evidence img{width:100%;height:auto}
+.filter-mobile-flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:48px;align-items:center}.filter-board .filter-connections{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.filter-connections path{fill:none;stroke:#687580;stroke-width:1.25}.filter-connections circle{fill:#687580;stroke:#fff;stroke-width:1}
+@media(min-width:901px){.filter-board .filter-connections{display:block}}
+.filter-mobile-flow > figure{margin:0;align-self:stretch;display:flex;flex-direction:column}
+.filter-mobile-flow > figure > img{display:block}
+.filter-mobile-flow figcaption{margin-top:auto;padding-top:10px;font-size:12px;line-height:1.5;color:var(--mute)}
+.filter-entry-samples .filter-entry > span{display:flex;align-items:center}
+.filter-entry-samples .fp-mark{flex-shrink:0}
+.filter-entry-samples .filter-entry:first-child{margin-top:0}
+.filter-board .filter-mobile-title{margin:32px 0 20px}.filter-page{width:100%;max-width:260px;justify-self:end}.filter-page img{width:100%;height:auto}.filter-entry{margin-top:24px}.filter-entry>span{font-size:12px;display:block;margin-bottom:8px;color:#616973}
+.filter-entry img{width:100%;height:auto}
+.page-switch-note{margin:0;display:grid;justify-items:center}.page-switch-note svg{width:min(100%,240px);height:auto}
+.time-web{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:24px;align-items:center;padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid #d9dde1}.time-web h4{max-width:13em;margin:0}.time-web img{width:100%;border:1px solid #dce0e4}.date-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.date-gallery img{width:100%;height:auto}.date-gallery figcaption{font-size:12px;line-height:1.6;margin-top:14px}.date-gallery figcaption span{color:var(--ink2)}
+.date-detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);gap:32px;align-items:center}.date-detail img{width:100%;height:auto;border:1px solid #dce0e4}.date-detail>div:last-child{max-width:250px;justify-self:end}
+.review-compare{display:grid;grid-template-columns:1fr 1fr;gap:24px}.review-compare>div>p{font-size:12px;line-height:1.8;color:var(--ink2);margin-top:20px}.review-filter{background:#fff;border:1px solid #d5dbe0;padding:20px;min-height:64px}.review-filter>div{display:flex;justify-content:space-between;gap:16px;font-size:15px}.review-filter b{font-weight:500}.review-filter p{font-size:12px;line-height:1.8;color:#5c6570;margin-top:12px}
+.kit-map-visual{gap:24px;padding:24px}.kit-map-visual>div{border:0;padding:0;position:relative}.kit-map-visual h4{font-size:16px;margin-bottom:4px}.kit-map-visual .map-label{font-size:12px;color:#68717b}.kit-map-visual svg{width:100%;height:auto;display:block;stroke:#58616b;stroke-width:1.2;fill:none;margin:20px 0}.kit-map-visual p{font-size:12px;line-height:1.85}.map-output{display:block;font-size:12px;padding-top:14px;margin-top:14px;border-top:1px solid #d9dde1;color:#68717b}
+
+@media(max-width:1100px){.list-conversion{gap:20px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.filter-mobile-flow{gap:28px}.kit-map-visual{gap:18px;padding:22px}.review-filter{padding:16px}}
+@media(max-width:650px){.context-board .persona{grid-template-columns:1fr;gap:24px}.context-board .pp{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px}.context-board .flow{display:none}.anatomy-zone>b{font-size:9px;min-width:16px}.list-conversion{grid-template-columns:1fr;gap:32px}.list-mobile{max-width:280px;margin:auto;width:100%}.search-evidence{max-width:350px}.filter-mobile-flow{grid-template-columns:1fr;gap:28px}.filter-page{justify-self:center}.time-web{grid-template-columns:1fr}.time-web h4{max-width:none}.date-gallery{gap:10px}.date-gallery figcaption{font-size:11px}.date-detail{grid-template-columns:1fr;gap:28px}.date-detail>div:last-child{justify-self:center;width:100%}.review-compare{grid-template-columns:1fr}.structure-branch{padding-left:12px}.ch-head p{font-size:24px}}
+@media(max-width:560px){.kit-map-visual>div{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;border-top:1px solid #d9dde1;padding-top:18px}.kit-map-visual>div:first-child{border:0;padding-top:0}.kit-map-visual h4,.kit-map-visual .map-label{grid-column:1/-1}.kit-map-visual svg{grid-row:3/5;grid-column:1;margin:12px 0 0}.kit-map-visual p:not(.map-label){grid-row:3;grid-column:2;align-self:end;padding-top:12px}.map-output{grid-row:4;grid-column:2;margin-top:10px}}
+
+.list-mobile img{border-radius:5% / 2.3%}
+.list-conversion .conversion-title{grid-column:1 / -1;margin:0}
+.list-conversion h5{margin:0 0 12px;font-size:13px;line-height:1.5;font-weight:400;color:#454545}
+@media(min-width:901px){:is(#dashboard-list,#dashboard-page-switch) .list-conversion{row-gap:24px}}.search-evidence{border-radius:12px}.panel svg.inline-filter{width:14px;height:14px;display:inline-block;vertical-align:-2px;stroke:currentColor;fill:none;stroke-width:1.3;margin:0 5px 0 0}
+/* Dashboard case layout based on Figma 402-91. */
+:root{--measure:1710px}
+.dashboard-anatomy{display:grid;grid-template-columns:minmax(0,1.618123fr) minmax(0,1.643018fr);gap:4px;align-items:stretch}
+.dashboard-anatomy .anatomy-board{margin:0}
+.dashboard-anatomy .anatomy-key{grid-template-columns:1fr}
+.page-switch-note{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.page-switch-note>svg,.page-switch-mobile img{width:min(100%,240px);height:auto}
+.page-switch-mobile h4{margin:0 0 12px}
+@media(max-width:650px){
+ .dashboard-anatomy{grid-template-columns:1fr}
+ .page-switch-note{gap:12px}
+}
+
+.board-label{font-size:12px;color:var(--mute)}
+.context-board .goal{border:0}
+.context-board .board-label{margin:4px 0 0}
+.context-board .persona{margin-top:16px;padding-inline:24px}
+#c1 > .row > .r{gap:4px}
+.panel.challenges{padding:24px;background:#F6F8FA;border:0;margin-top:0;display:block}
+.challenge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #E6E8E8;background:var(--panel)}
+.challenges>.board-label{margin:0 0 16px;padding:0}
+.challenge+.challenge{border-top:0;border-left:1px solid #E6E8E8}
+.challenge .ch-label{color:var(--ink2)}
+.kit-evidence{display:grid;gap:4px}
+.kit-evidence>.kit-shot,.kit-evidence>.kit-rules,.kit-evidence>.kit-detail{margin:0}
+#kit-foundation .l .kit-rules{margin-top:8px}
+#kit-foundation .l .kit-rules>div{display:block;padding:6px 0}
+
+#kit-component .kit-detail>figure{order:-1}
+#kit-component .kit-detail{grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:12px}
+@media(min-width:901px){
+ main.wrap,.closing.wrap{--side:4.62vw;--measure:100%}
+ main .grid,.closing .grid{grid-template-columns:minmax(0,24.5%) minmax(0,1fr);column-gap:5.15%}
+ .l p{max-width:none}
+ #c2 .row{margin-bottom:4px}
+ #c2 .row:first-child{margin-bottom:48px}
+ #dashboard-filters,#part-kit .row{margin-bottom:48px}
+ .list-conversion{grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);gap:40px}
+ .filter-mobile-flow{grid-template-columns:1.25fr 1fr 1fr;align-items:start;justify-items:start;gap:40px}
+ .filter-page{justify-self:start}
+ #part-kit .l h3{font-size:clamp(24px,2vw,34px)}
+ .kit-section .kit-shot img{width:100%}
+}
+@media(max-width:650px){
+ .challenge-grid{grid-template-columns:1fr}
+ .challenge{padding:16px 20px}
+ .challenge+.challenge{border-left:0;border-top:1px solid #E6E8E8}
+ #kit-component .kit-detail{grid-template-columns:1fr}
+}
+
+.dashboard-anatomy{background:var(--panel);gap:40px;padding:24px}
+.dashboard-anatomy .anatomy-board{padding:0}
+.dashboard-anatomy .anatomy-key{gap:4px;margin-top:16px}
+.time-comparison{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);align-items:start;gap:8%;padding:clamp(20px,2.4vw,40px) 7.5%;margin:0}
+.date-example{min-width:0;margin:0}
+.date-example figcaption{margin:0 0 8px}
+.time-comparison .date-comparison-title{grid-column:1/-1;margin:0}
+#dashboard-time .time-comparison .date-comparison-title{font-weight:500;line-height:1.5;margin:0 0 4px}
+.date-comparison-arrow{place-self:center;color:var(--mute);font-size:20px;line-height:1}
+@media(max-width:650px){.date-comparison-arrow{transform:rotate(90deg)}}
+.time-comparison img{width:100%;height:auto}
+.time-preview{min-width:0;background:#fff}
+.time-preview[data-platform="mobile"]{container-type:inline-size}
+.time-preview-heading{aspect-ratio:621/87;overflow:hidden}
+.time-preview-heading img{display:block;transform:translateY(-10.74074%)}
+.time-preview[data-platform="mobile"] .time-preview-body{position:relative;aspect-ratio:621/1021}
+.time-preview[data-platform="mobile"] .time-preview-body img{position:absolute;bottom:-5cqw;margin:0;clip-path:inset(var(--mobile-image-top,22%) 0 0)}
+.web-date-popover > .time-preview-controls{display:flex;justify-content:center;flex-wrap:wrap;column-gap:clamp(6px,1.4vw,22px)}
+#dashboard-time .time-comparison{font-family:var(--sans)}
+#dashboard-time .time-comparison button{font-family:inherit}
+.web-date-popover > .time-preview-controls{border-bottom-color:#f1f2f4}
+.web-date-popover > .time-preview-controls button{padding-inline:0;border-bottom-width:1px}
+.time-preview[data-platform="mobile"] .time-preview-controls{margin:0 4.2% 12px;padding:.5%;border:0;border-radius:4px;background:#f4f5f5}
+.time-preview[data-platform="mobile"] .time-preview-controls button{min-height:0;aspect-ratio:188/47;border:0;border-radius:3px;background:transparent;color:#111;font-size:3.7cqw;font-weight:400}
+.time-preview[data-platform="mobile"] .time-preview-controls button[aria-pressed="true"]{background:#1890ff;color:#fff}
+.time-preview-body{overflow:hidden}
+.time-preview-body img{display:block;margin-top:var(--image-crop)}
+.time-preview-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #e5e8ec}
+.time-preview-controls button{min-height:30px;padding:3px 1px;border:0;border-bottom:2px solid transparent;background:#fff;color:#1f2528;font-weight:500;line-height:1.2;font-family:inherit;font-size:clamp(8px,1vw,12px);cursor:pointer}
+.time-preview-controls button[aria-pressed="true"]{color:#176bdb;border-bottom-color:#176bdb}
+.time-preview-controls button:focus-visible{outline:2px solid #176bdb;outline-offset:-2px}
+
+#kit-research-title{grid-column:1/-1;font-size:14px;font-weight:600;margin:0 0 16px}
+.kit-research-board .kit-coverage{display:block;border:0;padding:0;margin:0}
+.kit-research-board .kit-coverage svg{width:100%;max-width:none}
+.kit-research-board .kit-sources{display:grid;grid-template-columns:1fr;gap:0;background:#fff;padding-bottom:0}
+.kit-research-board .kit-sources::after,.kit-research-board .kit-source::after{display:none}
+.kit-research-board .kit-source{border:0;display:grid;grid-template-columns:1fr 1.3fr 1.45fr;gap:12px;align-items:center;padding:8px 14px}
+.kit-research-board .kit-source h4,.kit-research-board .kit-source svg,.kit-research-board .kit-source-use{margin:0;grid-column:auto;grid-row:auto}
+.kit-research-board .kit-source-use{border:0}
+.kit-research-board .kit-source-result{margin-top:24px}
+.kit-tag-board .kit-shot{padding:0}
+.kit-tag-board .kit-board-title{margin:0 0 18px;font-size:15px;line-height:1.5;font-weight:500}
+.kit-tag-stack{display:grid;gap:4px;min-width:0}
+.kit-tag-board > .kit-shot + .kit-shot{margin-top:20px}
+#kit-component .kit-tag-board .kit-detail{padding:0;background:transparent}
+#kit-component .kit-tag-board .kit-rules>div{display:block;padding:3px 0}
+#kit-component>.grid+.grid{margin-top:48px}
+#kit-criteria .kit-criteria-intro{margin-bottom:12px}
+@media(min-width:901px){
+ .kit-research-board{display:grid;grid-template-columns:1fr 2fr;column-gap:40px;row-gap:16px}
+ #kit-research-title{margin-bottom:0}
+}
+@media(max-width:650px){
+ .dashboard-anatomy{gap:24px}
+ .time-comparison{gap:12px;padding:16px}
+ .kit-research-board .kit-source{grid-template-columns:1fr 1fr 1fr;padding:8px}
+}
+
+.context-board .pp .persona-illustration{
+  width:min(100%,168px);height:auto;aspect-ratio:168/90;
+  fill:none;stroke:#838383;stroke-width:.8;stroke-linecap:square;stroke-linejoin:miter
+}
+.persona-illustration :is(path,rect,circle){vector-effect:non-scaling-stroke}
+.context-board .flow{margin-top:45px}
+@media(max-width:650px){
+  .context-board .persona{padding-inline:0}
+  .context-board .pp{grid-template-columns:minmax(72px,112px) minmax(0,1fr);align-items:center}
+  .context-board .pp .persona-illustration{margin:0}
+}
+
+
+.context-board .persona{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:24px;margin-top:28px;padding:0}
+@media(max-width:650px){.context-board .persona{grid-template-columns:1fr}}
+.context-board .pp{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:16px;align-items:start}
+.context-board .pp .pp-avatar{display:block;height:88px;width:auto;margin:0}
+.context-board .pp .pp-text{min-width:0}
+.context-board .pp b{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.context-board .pp p{font-size:15px!important;line-height:1.7!important;color:var(--ink2);margin:0!important}
+.context-board .pp .need{margin-top:8px!important}
+
+
+
+.list-conversion{display:grid;grid-template-columns:3.505fr 1fr;gap:40px;align-items:start}
+.list-conversion img{width:100%;height:auto;max-width:100%}
+@media(max-width:900px){
+ .list-conversion{grid-template-columns:1fr;gap:24px}
+ .list-conversion img{width:100%;height:auto}
+}
+
+/* Figma 402-445: list conversion */
+:is(#dashboard-list,#dashboard-page-switch) .conversion-notes{
+  margin:16px 0 0;
+  gap:8px;
+}
+:is(#dashboard-list,#dashboard-page-switch) .conversion-notes > div{position:relative;padding-left:16px}
+:is(#dashboard-list,#dashboard-page-switch) .conversion-notes > div::before{content:"";position:absolute;left:3px;top:.68em;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+:is(#dashboard-list,#dashboard-page-switch) .conversion-notes dd{margin-top:2px;font-size:15px}
+:is(#dashboard-list,#dashboard-page-switch) .list-conversion{margin:0;background:#F6F8FA}
+#c2 #dashboard-list{margin-bottom:48px}
+:is(#dashboard-list,#dashboard-page-switch) .list-web img{border:1px solid #d1d1d1;border-radius:2px}
+:is(#dashboard-list,#dashboard-page-switch) .list-mobile img{border:2px solid #1F2528;border-radius:6% / 2.8%}
+@media(min-width:901px){
+  :is(#dashboard-list,#dashboard-page-switch) .list-web img{aspect-ratio:750 / 448;object-fit:cover;object-position:top}
+  :is(#dashboard-list,#dashboard-page-switch) .list-mobile img{aspect-ratio:208 / 448;object-fit:cover}
+}
+@media(min-width:901px){
+  :is(#dashboard-list,#dashboard-page-switch) .list-conversion{grid-template-columns:minmax(0,750fr) minmax(0,208fr)}
+}
+@media(max-width:900px){
+  :is(#dashboard-list,#dashboard-page-switch) .list-mobile{margin-inline:0}
+}
+
+#dashboard-section-00{margin-top:clamp(48px,8vh,96px)}
+.kit-map.kit-map-visual{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) 48px minmax(0,1fr);gap:8px}
+.kit-map.kit-map-visual > div{padding:14px 12px 12px;border:1px solid #ccd7d3;border-radius:8px;background:#fff}
+.kit-map.kit-map-visual > div svg{min-width:0;margin:10px 0 0}
+@media(max-width:560px){.kit-map.kit-map-visual > div{display:block}.kit-map.kit-map-visual > div svg{max-width:180px}}
+.kit-map-visual .map-connector{align-self:center;display:grid;justify-items:center;gap:6px;margin-top:0;color:#305f52;text-align:center;font-size:11px;font-weight:600;white-space:nowrap}
+.map-connector::after{content:"";width:36px;height:16px;background:currentColor;clip-path:polygon(0 37.5%,73% 37.5%,73% 0,100% 50%,73% 100%,73% 62.5%,0 62.5%)}
+@media(max-width:650px){
+  .kit-map.kit-map-visual{grid-template-columns:minmax(0,1fr);gap:14px}
+  .kit-map-visual .map-connector{justify-self:start;grid-auto-flow:column;align-items:center;gap:12px;margin:0}
+  .map-connector::after{transform:rotate(90deg);width:24px}
+}
+@font-face{font-family:"Dashboard Roboto";src:url("demos/artihub/_next/static/media/roboto-latin-wght-normal.de647698.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+.web-date-demo{min-width:0;font-size:12px;font-family:"Dashboard Roboto",Roboto,sans-serif}
+.web-date-demo summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer}
+.web-date-demo summary::-webkit-details-marker{display:none}
+.web-date-range{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center;flex:1;min-width:0;padding:6px 8px;border:1px solid #cdd4dc;border-radius:2px;background:#fff;color:#606a75}
+.web-date-demo[open] .web-date-range{border-color:#80adfa}
+.web-date-popover{position:relative;display:grid;grid-template-columns:minmax(0,1fr);margin:8px 0 0;padding:0;background:#fff;border:1px solid #e4e8ed;border-radius:3px;box-shadow:0 2px 8px #26344814}
+.web-date-popover::before{content:"";position:absolute;top:-5px;left:50%;width:8px;height:8px;background:#fff;transform:rotate(45deg);border-top:1px solid #e4e8ed;border-left:1px solid #e4e8ed}
+.web-date-calendars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+.web-date-month h5{margin:0;font-size:12px;text-align:center}
+.web-date-month header{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;padding:4px 0 8px;border-bottom:1px solid #edf0f2}
+.web-date-nav{display:flex;align-items:center}
+.web-date-month:last-child .web-date-nav{justify-content:flex-end}
+.web-date-calendars .web-date-nav button{display:grid;place-items:center;width:20px;height:20px;color:#74808a}
+.web-date-nav svg{width:12px;height:12px}
+.web-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;padding-top:5px}
+.web-date-days span,.web-date-days button{display:grid;place-items:center;min-height:22px;font-size:10px}
+.web-date-calendars button{border:1px solid transparent;border-radius:2px;background:transparent;color:inherit;padding:0;cursor:pointer}
+.web-date-days button:hover,.web-date-days button[aria-pressed="true"]{border-color:#82aff9}
+.web-date-days button.in-range{background:#edf4ff}
+.web-date-days button[aria-pressed="true"]{border-color:#3b74d9;background:#3b74d9;color:#fff}
+.web-date-days span.outside-month{color:#a2aab2}
+.web-date-result{display:block;margin-inline:8px;border-top:1px solid #edf0f2;padding:8px 0;color:#767676;overflow-wrap:anywhere}
+/* Size the shared mode area from all three panels so switching tabs keeps the popover stable. */
+.web-date-popover > [data-date-mode]{grid-area:2/1;min-width:0}
+.web-date-popover > [data-date-mode][hidden]{display:none}
+.web-date-popover > [data-date-mode="fixed"]{display:flex;flex-direction:column}
+.web-date-popover .web-date-result{margin-top:auto;font-family:inherit;font-size:9.7px}
+.web-date-popover img{display:block}
+.web-date-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:auto 0 0;border-top:1px solid #edf0f2;padding:6px 8px}
+.web-date-popover .web-date-footer .web-date-result{margin:0;border:0;padding:0}
+.web-date-ok{flex:none;padding:3px 10px;border:0;border-radius:2px;background:#3b74d9;color:#fff;font-size:10px;line-height:1.4;cursor:pointer}
+.web-date-quick{display:flex;flex-wrap:wrap;gap:6px 5px;padding:10px 8px}
+.web-date-quick button{padding:2px 5px;border:1px solid #dbe7fb;border-radius:2px;background:#f2f7ff;color:#2f6fd6;font-size:9.5px;line-height:1.4;cursor:pointer}
+.web-date-quick button[aria-pressed="true"]{border-color:#3b74d9;background:#3b74d9;color:#fff}
+.web-date-dynamic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:12px 24px 10px}
+.web-date-dyn{display:grid;gap:8px;margin:0;padding:0;border:0;min-width:0;font-size:10.5px;color:#262626}
+.web-date-dyn legend{padding:0 0 8px}
+.web-date-dyn label{display:grid;gap:5px}
+.web-date-dyn select,.web-date-dyn input[type=number]{width:100%;height:24px;padding:0 8px;border:1px solid #dcdfe4;border-radius:2px;background:#fff;color:inherit;font:inherit}
+.web-date-dyn select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%23a2aab2'%3E%3Cpath d='m2 3.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 8px center}
+.web-date-dyn .web-date-check{display:flex;align-items:center;gap:6px}
+.web-date-dyn input[type=checkbox]{width:11px;height:11px;margin:0;accent-color:#3b74d9}
+@media(max-width:650px){.web-date-calendars{grid-template-columns:1fr}}
+.l:not(.kit-criteria-intro) h4{margin:0 0 8px;font-size:16px;font-weight:600;line-height:1.5;letter-spacing:-.02em}
+.kit-layers{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:20px;margin:0;background:#F6F8FA}
+.kit-layers .kl-step svg{display:block;width:100%;max-width:220px;height:auto;margin:0 auto 16px}
+.kit-layers h4{margin:0 0 6px;font-size:14px;font-weight:600;line-height:1.5}
+.kit-layers p{margin:0;font-size:12px;line-height:1.6;color:var(--mute)}
+.kit-layers .kl-arrow{color:#9aa1a6;font-size:20px;font-weight:400}
+.kit-layers .kl-step{align-self:start}
+.kit-layers{align-items:start}
+.kit-layers .kl-arrow{align-self:start;margin-top:clamp(28px,4.2vw,52px)}
+.kl-ill{color:#838383;fill:none;stroke:currentColor;stroke-width:.8;stroke-linecap:square;stroke-linejoin:miter}
+.kl-ill :is(path,rect,circle){vector-effect:non-scaling-stroke}
+.kl-ill .quiet{stroke:#E4E4E4}.kl-ill .detail{stroke:#BBBBBB}.kl-ill .paper{fill:#FFFFFF}
+.kl-ill .solid{fill:currentColor;stroke:none}.kl-ill .wash{fill:#ECEEF0;stroke:none}.kl-ill .mid{fill:#DDDDDD;stroke:none}
+.kl-ill .white-fill{fill:#FFFFFF;stroke:none}.kl-ill .strong{stroke-width:1.3}.kl-ill .fine{stroke-width:.6}
+.kl-ill .kl-type{fill:currentColor;stroke:none;font-size:20px;font-weight:500}
+.kl-ill .white-stroke{stroke:#FFFFFF}
+.kit-layers.kit-stack{display:grid;grid-template-columns:1fr;gap:6px;align-items:stretch}
+.kit-stack .ks-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:32px;align-items:center}
+.kit-stack .ks-row .kl-ill{display:block;width:100%;max-width:none;height:auto;margin:0}
+.kit-stack .kl-text h4{margin:0 0 4px}
+.kit-layers.kit-icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;align-items:start}
+.kit-icons .kl-icon{display:block;width:48px;height:48px;margin:0 0 20px}
+.kit-icons .kl-icon :is(path,polygon){vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.kit-icons .ic-grid{fill:none;stroke:#E6E8EA;stroke-width:.8;stroke-dasharray:2 2}
+.kit-icons .ic-face{fill:#fff;stroke:#3F474D;stroke-width:1}
+.kit-icons .ic-top{fill:#fff;stroke:#3F474D;stroke-width:1}
+.kit-icons .ic-fine{fill:none;stroke:#9AA1A6;stroke-width:.6}
+.kit-icons h4{margin:0 0 6px}
+.kit-icons .kl-col{position:relative}
+.kit-icons .kl-col:not(:last-child)::after{content:"";position:absolute;top:24px;left:64px;width:20px;height:1px;background:#1F2528}
+.kit-icons .kl-col:not(:last-child)::before{content:"";position:absolute;top:21px;left:77px;width:6px;height:6px;border-top:1px solid #1F2528;border-right:1px solid #1F2528;transform:rotate(45deg)}
+@media(max-width:650px){.kit-icons .kl-col::after,.kit-icons .kl-col::before{display:none}}
+@media(max-width:650px){.kit-layers.kit-icons{grid-template-columns:1fr;row-gap:24px}}
+.kit-layers.kit-iso{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:stretch}
+.kit-iso .iso-stack{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.kit-iso-text{display:grid;grid-template-rows:repeat(3,1fr);align-items:center}
+.kit-iso-text h4{margin:0 0 4px}
+.iso-stack :is(path,rect,circle,polygon){vector-effect:non-scaling-stroke;stroke-width:.8;stroke-linejoin:miter}
+.iso-stack .iso-top{fill:#F2F2F2;stroke:#8A8A8A}
+.iso-stack .iso-side{fill:#DCDCDC;stroke:#8A8A8A}
+.iso-stack .iso-edge{fill:none;stroke:#8A8A8A}
+.iso-stack .iso-guide{fill:none;stroke:#B5B5B5;stroke-dasharray:3 3}
+.iso-stack .iso-paper{fill:#fff;stroke:#8A8A8A}
+.iso-stack .iso-wash{fill:#E6E6E6;stroke:#A7A7A7}
+.iso-stack .iso-mid{fill:#C9C9C9;stroke:none}
+.iso-stack .iso-dark{fill:#1F2528;stroke:none}
+.iso-stack .iso-ln{fill:none;stroke:#737373}
+.iso-stack .iso-q{fill:none;stroke:#C4C4C4}
+.iso-stack .iso-txt{fill:#4A4A4A;font-size:16px;font-weight:500}
+@media(max-width:650px){.kit-layers.kit-iso{grid-template-columns:1fr;row-gap:20px}.kit-iso-text{grid-template-rows:none;gap:16px}}
+@media(max-width:650px){.kit-stack .ks-row{grid-template-columns:1fr;row-gap:10px}.kit-stack{gap:20px}}
+@media(max-width:560px){
+  .kit-layers{grid-template-columns:1fr;gap:12px}
+  .kit-layers .kl-arrow{line-height:1;transform:rotate(90deg);justify-self:start}
+}
+#dashboard-filters .fp-mark{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink);color:#fff;font:500 10px/1 var(--sans);font-style:normal;margin-right:6px;vertical-align:-3px}
+#dashboard-filters .fp-shot{position:relative;display:block}
+#dashboard-filters .fp-shot img{display:block;width:100%;height:auto}
+#dashboard-filters .fp-shot .fp-mark{position:absolute;left:var(--x);top:var(--y);margin:0;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff}
+
+#dashboard-filters .filter-page:last-of-type{position:relative}
+#dashboard-time .time-comparison{grid-template-columns:minmax(0,1fr) minmax(0,.6fr);column-gap:7%;align-items:start}
+#dashboard-time .date-example-mobile{width:100%;max-width:168px;justify-self:end}
+@media(max-width:650px){#dashboard-time .time-comparison{grid-template-columns:1fr;row-gap:24px}#dashboard-time .date-example-mobile{justify-self:center;max-width:200px}}
+#kit-research .kit-coverage svg circle{stroke:#9AA1A5;stroke-opacity:.7;fill-opacity:.55}
+#kit-research .kit-coverage svg circle:nth-of-type(1){fill:#E1E5E8}
+#kit-research .kit-coverage svg circle:nth-of-type(2){fill:#BFC6CB}
+#kit-research .kit-coverage svg circle:nth-of-type(3){fill:#8F989E}
+#kit-research .kit-coverage svg text{fill:#1F2528}
+#kit-research .kit-coverage-notes dl>div:nth-child(1){--source-mark:#8F989E!important}
+#kit-research .kit-coverage-notes dl>div:nth-child(2){--source-mark:#BFC6CB!important}
+#kit-research .kit-coverage-notes dl>div:nth-child(3){--source-mark:#E1E5E8!important}
+#kit-research .kit-coverage-notes dt::before{border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+#kit-research .kit-coverage-notes h4{font-size:14px;font-weight:500}
+#kit-research .kit-sources{border:1px solid #E3E6E8;border-radius:6px;padding:8px 0}
+#kit-research .kit-source{grid-template-columns:minmax(0,.9fr) 84px minmax(0,1.25fr);column-gap:18px;padding:14px 18px}
+#kit-research .kit-source h4{font-size:13px;font-weight:500;line-height:1.5}
+#kit-research .kit-source svg{height:auto;aspect-ratio:180/88;filter:grayscale(1)}
+#kit-research .kit-source-use b{font-size:13px;margin-bottom:2px}
+#kit-research .kit-source-use span{font-size:12px;line-height:1.6;color:var(--mute)}
+#kit-research .kit-source-result{border:1px solid #E3E6E8;border-radius:6px;padding:16px;margin-top:28px}
+#kit-research .kit-source-result::before{border-left-color:#C9CED2;height:20px;top:-21px}
+#kit-research .kit-source-result::after{border-color:#9AA1A5}
+#kit-research .kit-source-result b{font-size:15px}
+#kit-foundation .kit-foundation-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E3E6E8;border-radius:6px;overflow:hidden;font-size:13px;line-height:1.6}
+#kit-foundation .kit-foundation-table th,#kit-foundation .kit-foundation-table td{border:0;border-top:1px solid #EEF0F1;background:#fff;padding:12px 16px;text-align:left;vertical-align:top}
+#kit-foundation .kit-foundation-table thead th{border-top:0;padding-block:10px;font-size:12px;font-weight:400;color:var(--mute)}
+#kit-foundation .kit-foundation-table tbody th{width:118px;font-weight:500;color:var(--ink);hyphens:none;overflow-wrap:normal}
+#kit-foundation .kit-foundation-table td{color:var(--ink2)}
+#kit-foundation .kit-foundation-table td:last-child{width:32%;color:var(--ink)}
+#kit-criteria .kit-criterion svg,#kit-criteria .kit-criterion-tip{border-radius:0}
+#kit-criteria .kit-criterion svg rect{rx:0;ry:0}
+#kit-research .kit-sources,#kit-research .kit-source-result,#kit-foundation .kit-foundation-table{border-radius:0}
+.kit-reuse{padding:24px}
+.kit-reuse #kit-research-title{font-size:14px;font-weight:600;margin:0 0 16px}
+.kit-reuse .kr-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;padding-bottom:32px}
+.kit-reuse .kr-cols::after{content:"";position:absolute;left:calc((100% - 24px)/6);right:calc((100% - 24px)/6);bottom:16px;border-top:1px solid #C9CED2}
+.kit-reuse .kr-col{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #E3E6E8;padding:18px 16px}
+.kit-reuse .kr-col::after{content:"";position:absolute;left:50%;bottom:-17px;height:16px;border-left:1px solid #C9CED2}
+.kit-reuse h5{margin:0 0 6px;font-size:13px;font-weight:500;line-height:1.45}
+.kit-reuse .kr-cov{margin:0;font-size:12px;line-height:1.6;color:var(--mute)}
+.kit-reuse .kr-col svg{display:block;width:100%;height:auto;aspect-ratio:180/88;margin:16px 0;stroke:#515963;stroke-width:1.25;fill:none;filter:grayscale(1)}
+.kit-reuse .kr-use{margin-top:0}
+.kit-reuse .kr-use b{display:block;font-size:13px;font-weight:500;margin-bottom:2px}
+.kit-reuse .kr-use span{font-size:12px;line-height:1.6;color:var(--ink2)}
+.kit-reuse .kr-result{position:relative;background:#fff;border:1px solid #E3E6E8;padding:16px;text-align:center}
+.kit-reuse .kr-result::before{content:"";position:absolute;left:50%;top:-17px;height:16px;border-left:1px solid #C9CED2}
+.kit-reuse .kr-result::after{content:"";position:absolute;left:calc(50% - 3px);top:-5px;width:6px;height:6px;border-right:1px solid #9AA1A5;border-bottom:1px solid #9AA1A5;transform:rotate(45deg)}
+.kit-reuse .kr-result b{display:block;font-size:15px;font-weight:500;margin-bottom:4px}
+.kit-reuse .kr-result p{margin:0;font-size:12px;line-height:1.6;color:var(--ink2)}
+@media(max-width:560px){.kit-reuse{padding:20px}.kit-reuse .kr-cols{grid-template-columns:1fr;padding-bottom:20px}.kit-reuse .kr-cols::after,.kit-reuse .kr-col::after{display:none}.kit-reuse .kr-col svg{max-width:200px}.kit-reuse .kr-result::before{top:-19px;height:18px}}
+#kit-criteria .kit-criterion svg{height:72px;margin-bottom:12px;background:#EEF0F2}
+#kit-criteria .kit-criterion svg *{vector-effect:non-scaling-stroke}
+#kit-criteria .kit-criterion h5{margin:0 0 4px;font-size:13px}
+#kit-criteria .kit-criterion .kit-criterion-tip{inset:calc(100% + 6px) auto auto 0;width:max-content;max-width:200px;padding:8px 10px;border:1px solid #E3E6E8;box-shadow:none;font-size:12px;line-height:1.55;color:var(--ink2)}
+#kit-criteria .kit-criterion-tip span{margin:0}
+#kit-criteria .kit-criterion:last-child .kit-criterion-tip{left:auto;right:0}
+#dashboard-filters .fp-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;display:none}
+@media(min-width:901px){#dashboard-filters .fp-links{display:block}}
+#dashboard-filters .fp-links path{fill:none;stroke:#9AA1A5;stroke-width:1}
+#dashboard-filters .fp-links circle{fill:#9AA1A5}
+.kit-reuse .kr-venn{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 20px;font-family:var(--sans)}
+.kit-reuse .kr-venn *{vector-effect:non-scaling-stroke}
+.kit-reuse .kr-col svg{margin:0 0 14px}
+.kit-reuse .kr-col h5{margin-bottom:12px}
+.kit-reuse .kr-body{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:40px;align-items:center;margin-bottom:24px}
+.kit-reuse .kr-body .kr-venn{width:100%;max-width:220px;margin:0}
+.kit-reuse .kr-rows{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.kit-reuse .kr-rows li{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:10px}
+.kit-reuse .kr-rows li::before{content:"";grid-row:1/4;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--dot);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.kit-reuse .kr-rows span{font-size:12px;color:var(--mute);line-height:1.5}
+.kit-reuse .kr-rows b{font-size:13px;font-weight:500;line-height:1.5}
+.kit-reuse .kr-rows em{font-style:normal;font-size:12px;line-height:1.5;color:var(--ink2)}
+.kit-reuse .kr-result{padding:14px 16px;text-align:left}
+.kit-reuse .kr-result::before,.kit-reuse .kr-result::after{display:none}
+.kit-reuse .kr-result b{font-size:14px}
+@media(max-width:560px){.kit-reuse .kr-body{grid-template-columns:1fr;gap:20px}.kit-reuse .kr-body .kr-venn{max-width:200px;margin:0 auto}}
+.kit-reuse .kr-layout{display:grid;grid-template-columns:1fr;gap:20px}
+.kit-reuse .kr-venn{width:100%;max-width:240px;margin:0}
+.kit-reuse .kr-venn *{vector-effect:non-scaling-stroke}
+.kit-reuse .kr-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E3E6E8;font-size:12px;line-height:1.55;table-layout:fixed}
+.kit-reuse .kr-table th,.kit-reuse .kr-table td{padding:10px 12px;border:0;border-top:1px solid #EEF0F1;text-align:left;vertical-align:top;color:var(--ink2);font-weight:400}
+.kit-reuse .kr-table thead th{border-top:0;color:var(--ink);font-weight:500}
+.kit-reuse .kr-table thead th:first-child{color:var(--mute);font-weight:400}
+.kit-reuse .kr-table tbody th{color:var(--ink);font-weight:500}
+.kit-reuse .kr-table th:last-child,.kit-reuse .kr-table td:last-child{background:#FAFBFB;color:var(--ink)}
+.kit-reuse .kr-table ul{margin:0;padding-left:14px;list-style:disc}
+.kit-reuse .kr-table li+li{margin-top:2px}
+@media(min-width:1200px){.kit-reuse .kr-layout{grid-template-columns:200px minmax(0,1fr);align-items:center}}
+@media(max-width:640px){.kit-reuse .kr-table,.kit-reuse .kr-table tbody,.kit-reuse .kr-table tr,.kit-reuse .kr-table th,.kit-reuse .kr-table td{display:block;width:auto}
+.kit-reuse .kr-table thead{display:none}
+.kit-reuse .kr-table tbody th{padding-bottom:4px;background:#F6F8FA}
+.kit-reuse .kr-table td{border-top:0;padding-top:4px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.kit-reuse .kr-table td::before{content:attr(data-lib);color:var(--mute)}
+.kit-reuse .kr-table td:last-child{background:#fff}
+.kit-reuse .kr-venn{margin:0 auto}}
+.kit-calm{padding:32px 28px}
+.kit-calm #kit-research-title,.kit-board .kc-found h5{font-weight:500}
+.kit-calm #kit-research-title{font-size:14px;margin:0 0 8px}
+.kit-calm .kc-venn{display:block;width:100%;max-width:260px;height:auto;margin:0 0 36px;font-family:var(--sans)}
+.kit-calm svg *{vector-effect:non-scaling-stroke}
+.kit-calm .kc-steps svg path,.kc-found svg path{fill:none}
+.kit-calm .kc-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.kit-calm .kc-steps svg{display:block;width:100%;max-width:150px;height:auto;margin:0 0 14px}
+.kit-calm .kc-steps b{display:block;font-size:13px;font-weight:500;line-height:1.45}
+.kit-calm .kc-steps span{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+.kit-calm .kc-result{margin:36px 0 0;font-size:15px;font-weight:500;color:var(--ink)}
+.kit-calm .kc-result::before{content:"";display:inline-block;width:20px;margin:0 10px 4px 0;border-top:1px solid #9AA1A5}
+.kc-found{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding:12px 6px}
+.kc-found svg{display:block;width:100%;max-width:140px;height:auto;margin:0 0 16px}
+.kc-found svg *{vector-effect:non-scaling-stroke}
+.kc-found h5{margin:0 0 12px;font-size:13px;color:var(--ink)}
+.kc-found dl{margin:0;display:grid;gap:10px}
+.kc-found dt{font-size:13px;color:var(--ink);line-height:1.4}
+.kc-found dd{margin:0;font-size:12px;color:var(--mute);line-height:1.5}
+@media(max-width:560px){.kit-calm{padding:24px 20px}.kit-calm .kc-steps,.kc-found{grid-template-columns:1fr;gap:24px}.kit-calm .kc-steps svg,.kc-found svg{max-width:120px}}
+.kit-calm .kc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.kit-calm .kc-body .kc-venn{max-width:300px;margin:0}
+.kit-calm .kc-body .kc-steps{grid-template-columns:1fr;gap:22px}
+.kit-calm .kc-body .kc-steps li{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:20px;align-items:center}
+.kit-calm .kc-body .kc-steps svg{grid-row:1/3;width:96px;margin:0}
+.kit-calm .kc-body .kc-steps b{align-self:end}
+.kit-calm .kc-body .kc-steps span{align-self:start}
+.kit-calm .kc-result{margin-top:32px}
+#kit-criteria .kit-criterion svg{background:#fff}
+@media(max-width:700px){.kit-calm .kc-body{grid-template-columns:1fr}.kit-calm .kc-body .kc-venn{max-width:240px}}
+#kit-criteria .kit-criterion svg{width:108px;height:72px;background:none;margin-bottom:10px}
+.kst{padding:36px 32px}
+.kst #kit-research-title{margin:0 0 28px;font-size:16px;font-weight:500;letter-spacing:-.01em;line-height:1.4;max-width:30em}
+.kst-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.kst-venn{display:block;width:100%;max-width:360px;height:auto;font-family:var(--sans)}
+.kst-venn *{vector-effect:non-scaling-stroke}
+.kst-list{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.kst-list li{position:relative;padding-left:24px}
+.kst-list li::before{content:"";position:absolute;left:0;top:4px;width:11px;height:11px;border-radius:50%;background:var(--m)}
+.kst-list li.is-own::before{box-shadow:inset 0 0 0 1px #1F2528}
+.kst-list b{display:block;font-size:14px;font-weight:500;line-height:1.45;color:var(--ink)}
+.kst-list p{margin:4px 0 0;font-size:12px;line-height:1.6;color:var(--mute)}
+@media(max-width:760px){.kst{padding:28px 20px}.kst-body{grid-template-columns:1fr;gap:28px}.kst-venn{max-width:300px}}
+.kfd{list-style:none;margin:0;padding:8px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 28px}
+.kfd svg{display:block;width:100%;max-width:120px;height:auto;margin:0 0 14px;overflow:visible;font-family:var(--sans)}
+.kfd svg *{vector-effect:non-scaling-stroke}
+.kfd b{display:block;font-size:13px;font-weight:500;line-height:1.4;color:var(--ink)}
+.kfd span{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--mute)}
+@media(max-width:900px){.kfd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#kit-criteria .kit-criterion svg{display:none}
+#kit-criteria .kit-criteria-grid{gap:16px 24px;padding:8px 0 4px}
+#kit-criteria .kit-criterion h5{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em;line-height:1.3;color:var(--ink);cursor:default;transition:color .15s}
+#kit-criteria .kit-criterion:hover h5,#kit-criteria .kit-criterion:focus h5{color:var(--mute)}
+#kit-criteria .kit-criterion .kit-criterion-tip{top:calc(100% + 10px)}
+#kit-criteria .kit-criteria-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border-top:1px solid #DEDEDE;border-left:1px solid #DEDEDE}
+#kit-criteria .kit-criterion{border-right:1px solid #DEDEDE;border-bottom:1px solid #DEDEDE;padding:14px 14px 12px;aspect-ratio:1/1.08;display:flex;flex-direction:column}
+#kit-criteria .kit-criterion svg{display:block;width:84%;max-width:120px;height:auto;margin:auto;background:none}
+#kit-criteria .kit-criterion svg *{vector-effect:non-scaling-stroke}
+#kit-criteria .kit-criterion h5{font-size:13px;font-weight:500;margin:0;color:var(--ink)}
+@media(max-width:700px){#kit-criteria .kit-criteria-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#kit-criteria .kit-criterion{align-items:center;justify-content:center;gap:10px;text-align:center}
+#kit-criteria .kit-criterion svg{margin:0 auto}
+#kit-criteria .kit-criterion .kit-criterion-tip{left:50%;transform:translateX(-50%);text-align:left}
+#kit-criteria .kit-criterion:first-child .kit-criterion-tip{left:0;transform:none}
+#kit-criteria .kit-criterion:last-child .kit-criterion-tip{left:auto;right:0;transform:none}
+#kit-criteria .kit-criterion{aspect-ratio:auto;height:clamp(140px,11vw,176px)}
+@media(min-width:1400px){.kst-venn{max-width:420px}.kst-body{gap:64px}.kst-list{gap:30px}.kst-list b{font-size:15px}.kst-list p{font-size:12px}.kst #kit-research-title{font-size:17px}.kfd svg{max-width:140px}.kfd b{font-size:14px}.kfd span{font-size:13px}}
+.kit-board.kst{padding:24px}
+.kit-board.kst #kit-research-title,#kit-criteria .kit-criteria-intro h4{font-size:15px;font-weight:500;letter-spacing:0;line-height:1.4;margin:0 0 20px}
+#kit-criteria .kit-criteria-intro{margin:0}
+main .l h3,#part-kit .l h3{font-size:20px;line-height:32px}
+.kit-board .kfd{gap:0;padding:0;border-top:1px solid #DEDEDE;border-left:1px solid #DEDEDE}
+.kit-board .kfd li{border-right:1px solid #DEDEDE;border-bottom:1px solid #DEDEDE;padding:22px 20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.kit-board .kfd svg{height:56px;width:auto;max-width:100%;margin:0 0 16px}
+@media(min-width:651px){#dashboard-time .time-comparison{grid-template-columns:minmax(0,420px) 20px minmax(0,190px);justify-content:center;column-gap:clamp(6px,1.5%,16px);row-gap:20px}
+#dashboard-time .date-example-mobile{max-width:210px;justify-self:start}
+#dashboard-time .time-comparison{grid-template-columns:1fr minmax(0,420px) auto clamp(160px,calc(100% - 480px),210px) 1fr;column-gap:0}
+#dashboard-time .date-example{grid-column:2}#dashboard-time .date-comparison-arrow{grid-column:3;margin:0 clamp(12px,1.5vw,40px)}#dashboard-time .date-example-mobile{grid-column:4}}
+.scope-tree{list-style:none;margin:0;font-size:13px;line-height:1.5}
+.scope-tree li{position:relative;padding:6px 0 6px calc(var(--lvl) * 16px);color:var(--mute)}
+.scope-tree strong{font-weight:400}
+.scope-tree .is-filter strong{font-weight:500;color:var(--ink)}
+.scope-tree small{display:block;font-size:12px;color:var(--ink2)}
+.scope-tree li:not([style*="--lvl:0"])::before{content:"";position:absolute;left:calc(var(--lvl) * 16px - 11px);top:0;height:15px;width:7px;border-left:1px solid #C9CED2;border-bottom:1px solid #C9CED2}
+.scope-tree li.has-next::after{content:"";position:absolute;left:calc(var(--lvl) * 16px - 11px);top:15px;bottom:0;border-left:1px solid #C9CED2}
+#dashboard-filters .fw-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+#dashboard-filters :is(.scope-tree,.filter-entry-samples){padding:24px;background:#e9eef2;border-radius:0}
+#dashboard-filters .fw-row .scope-tree{width:fit-content;min-width:min(100%,224px);max-width:100%}
+@media(max-width:650px){#dashboard-filters .fw-row{grid-template-columns:1fr;gap:20px}}
+@media(min-width:1101px){
+  #dashboard-filters :is(.fw-row,.filter-mobile-flow){grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
+  #dashboard-filters .fw-row .scope-tree{grid-column:1;width:100%;min-width:0;align-self:stretch;display:grid;align-content:start}
+  #dashboard-filters .fw-row .annotated-shot{grid-column:2/4}
+  #dashboard-filters .filter-mobile-flow{row-gap:0}
+  #dashboard-filters .filter-mobile-flow > figure{display:grid;grid-template-rows:subgrid;grid-row:span 2;justify-self:stretch}
+  #dashboard-filters .filter-mobile-flow figcaption{margin-top:0}
+  #dashboard-filters :is(.fp-shot img,.filter-page > img){height:100%}
+  #dashboard-filters .filter-entry-samples{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  #dashboard-filters .filter-entry-samples .filter-entry{margin-top:0}
+}
+@media(min-width:1101px) and (max-width:1200px){
+  #dashboard-filters .filter-entry-samples{gap:5px}
+}
+/* Set the inset once on each right-column card. */
+main .grid > :is(.panel, .dashboard-anatomy, .kit-board, .kit-shot),
+main .grid > .r:not(.dashboard-anatomy) > :is(.panel, .kit-board, .kit-shot, .kit-layers) {
+  padding: 40px;
+}
+body .sc-head, body .sc-foot { --sc-sans: var(--sans); --sc-mono: var(--sans); }
+button, input, select, textarea { font-family: inherit; }
+/* image descriptions: 12/20, #000 45% */
+:is(#part-dashboard, #part-kit) figcaption,
+:is(#part-dashboard, #part-kit) .list-conversion h5 {
+  font-size: 12px;
+  line-height: 20px;
+  color: rgba(0, 0, 0, .45);
+}
+</style>
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js" defer></script>
+</head><body id="top">
+<!-- site-header -->
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>Dashboard, Web to Mobile</b></div><nav class="sc-ruler" aria-label="Project chapters"><a href="#top"><i>01</i><span>Context &amp; Goals</span></a><a href="#dashboard-section-01"><i>02</i><span>Mobile Page Structure</span></a><a href="#dashboard-section-02"><i>03</i><span>Multi-level Filters</span></a><a href="#dashboard-section-03"><i>04</i><span>Mobile UI Kit</span></a></nav></div></header>
+<!-- /site-header -->
+
+<!-- skeleton drawings: PC and mobile; highlight via CSS variables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pc" viewBox="0 0 590 360"><g style="font-family:var(--sans)">
+<rect x=".5" y=".5" width="559" height="359" fill="#fff" stroke="#1F2528"/>
+<line x1="0" y1="22" x2="560" y2="22" stroke="#1F2528"/>
+<text x="10" y="15" font-size="9" fill="#1F2528" style="font-family:var(--mono)">Data Suite Dashboard</text>
+<text x="12" y="40" font-size="10" fill="#1F2528">Dashboard Name ★</text>
+<line x1="0" y1="48" x2="560" y2="48" stroke="#e3e3e3"/>
+<g fill="none" style="stroke:var(--c-global,#cfcfcf)"><rect x="12" y="58" width="168" height="12"/><rect x="190" y="58" width="168" height="12"/><rect x="368" y="58" width="168" height="12"/><rect x="12" y="78" width="168" height="12"/><rect x="190" y="78" width="168" height="12"/><rect x="416" y="78" width="50" height="12"/></g>
+<rect x="474" y="78" width="62" height="12" style="fill:var(--c-global,#cfcfcf)"/>
+<line x1="0" y1="100" x2="560" y2="100" stroke="#e3e3e3"/>
+<g font-size="10" style="fill:var(--c-tab,#9a9a9a)"><text x="12" y="118">Page 1</text><text x="62" y="118">Page 2</text><text x="112" y="118">Page 3</text></g>
+<line x1="12" y1="124" x2="44" y2="124" stroke-width="1.5" style="stroke:var(--c-tab,#9a9a9a)"/>
+<rect x="1" y="128.5" width="558" height="230" fill="#f6f6f6"/>
+<line x1="0" y1="128" x2="560" y2="128" stroke="#e3e3e3"/>
+<rect x="12" y="140" width="536" height="46" fill="#fff" style="stroke:var(--c-pf,#d6d6d6)"/>
+<g fill="none" style="stroke:var(--c-pf,#d6d6d6)"><rect x="24" y="150" width="150" height="10"/><rect x="186" y="150" width="150" height="10"/><rect x="348" y="150" width="150" height="10"/><rect x="24" y="168" width="150" height="10"/><rect x="186" y="168" width="150" height="10"/></g>
+<rect x="488" y="168" width="48" height="10" style="fill:var(--c-pf,#d6d6d6)"/>
+<rect x="12" y="196" width="262" height="152" fill="#fff" stroke="#d6d6d6"/><rect x="286" y="196" width="262" height="152" fill="#fff" stroke="#d6d6d6"/>
+<text x="22" y="212" font-size="9" fill="#1F2528">Bar Chart</text><text x="296" y="212" font-size="9" fill="#1F2528">Line Chart</text>
+<g fill="none" style="stroke:var(--c-cf,#d6d6d6)"><rect x="22" y="220" width="90" height="9"/><rect x="118" y="220" width="90" height="9"/><rect x="296" y="220" width="120" height="9"/></g>
+<g style="fill:var(--c-cf,#d6d6d6)"><rect x="214" y="220" width="50" height="9"/><rect x="424" y="220" width="50" height="9"/></g>
+<g fill="#e3e3e3"><rect x="30" y="280" width="30" height="58"/><rect x="72" y="256" width="30" height="82"/><rect x="114" y="332" width="30" height="6"/><rect x="156" y="290" width="30" height="48"/><rect x="198" y="250" width="30" height="88"/></g>
+<polyline points="300,320 330,312 360,326 390,300 420,306 450,280 480,272 534,250" fill="none" stroke="#c4c4c4"/>
+<g font-size="12" style="fill:var(--n,transparent)"><text x="568" y="89">①</text><text x="568" y="168">②</text><text x="568" y="229">③</text></g>
+</g></symbol>
+<symbol id="mb" viewBox="0 0 220 400"><g style="font-family:var(--sans)">
+<rect x="1" y="1" width="198" height="398" rx="26" fill="#fff" stroke="#1F2528" stroke-width="1.2"/>
+<text x="22" y="22" font-size="8" fill="#1F2528">9:41</text><text x="168" y="22" font-size="8" fill="#1F2528">●●●</text>
+<text x="100" y="38" font-size="6.8" fill="#9a9a9a" text-anchor="middle">Done     Data Suite Dashboard     ⟳</text>
+<text x="14" y="55" font-size="9" fill="#9a9a9a">‹</text><text x="100" y="55" font-size="8.5" fill="#1F2528" text-anchor="middle">Dashboard Name</text><text x="178" y="55" font-size="8" fill="#9a9a9a">⋯</text>
+<line x1="1" y1="63" x2="199" y2="63" stroke="#e3e3e3"/>
+<rect x="12" y="71" width="176" height="20" rx="4" fill="#fff" style="stroke:var(--c-pf,#d6d6d6)"/>
+<text x="20" y="84" font-size="7.5" style="fill:var(--c-pf,#1F2528)">Filter 1</text><text x="180" y="84" font-size="8" fill="#9a9a9a">›</text>
+<rect x="12" y="97" width="176" height="58" rx="4" fill="#fff" stroke="#d6d6d6"/>
+<text x="20" y="111" font-size="7.5" fill="#1F2528">GMV</text><text x="20" y="132" font-size="13" fill="#1F2528">136,749</text>
+<polyline points="20,148 50,146 80,147 110,143 140,140 180,134" fill="none" stroke="#c4c4c4"/>
+<rect x="12" y="161" width="176" height="146" rx="4" fill="#fff" stroke="#d6d6d6"/>
+<text x="20" y="175" font-size="7.5" fill="#1F2528">Line Chart</text>
+<path transform="translate(170 167) scale(.7)" d="M2 3h12l-4.6 5.4V13l-2.8 1V8.4z" fill="none" stroke-linejoin="round" style="stroke:var(--c-cf,#9a9a9a)"/>
+<polyline points="22,292 45,284 68,290 91,270 114,276 137,254 160,248 180,228" fill="none" stroke="#c4c4c4"/>
+<rect x="12" y="313" width="176" height="40" rx="4" fill="#fff" stroke="#d6d6d6"/>
+<rect x="14" y="362" width="60" height="20" rx="10" fill="#fff" style="stroke:var(--c-tab,#9a9a9a)"/>
+<text x="44" y="375" font-size="7.5" text-anchor="middle" style="fill:var(--c-tab,#555)">Page ▾</text>
+<rect x="98" y="362" width="88" height="20" rx="10" fill="#fff" style="stroke:var(--c-global,#9a9a9a)"/>
+<text x="142" y="375" font-size="7" text-anchor="middle" style="fill:var(--c-global,#555)">Global Filter  ⟳</text>
+<g font-size="12" style="fill:var(--n,transparent)"><text x="204" y="86">②</text><text x="204" y="176">③</text><text x="204" y="377">①</text></g>
+</g></symbol>
+</defs></svg>
+
+<main class="wrap">
+
+<header class="dash-hero" aria-labelledby="dashboard-title">
+<figure class="vd-fig" aria-hidden="true"><img src="../assets/dashboard-mobile/hero-web-to-mobile.svg" width="640" height="268" alt=""></figure>
+<div class="vd-f">
+<dl class="vd-f-meta">
+<div><dt>Product</dt><dd>Dashboard, Data Suite at Shopee</dd></div>
+<div class="vd-type"><dt>Type</dt><dd>Mobile BI for Enterprise Dashboards</dd></div>
+</dl>
+<div class="vd-facts">
+<dl><dt>Timeline</dt><dd>2024</dd></dl>
+<dl><dt>Role</dt><dd>UX Design</dd></dl>
+<dl><dt>Teamwork</dt><dd>♟&#xFE0E;♙&#xFE0E;♙&#xFE0E;</dd></dl>
+</div>
+</div>
+<div class="vd-l"><h1 id="dashboard-title">Dashboard,<br>Web to Mobile</h1><p class="vd-q">Redesigning the mobile BI experience and turning reusable patterns into components and templates</p></div>
+<div class="vd-r">
+<p>Dashboard is Data Suite's self-service BI tool. It lets both technical and nontechnical users build dashboards.</p>
+<p>We brought Dashboard into the company's internal messaging app and reorganized page structure, information hierarchy, and filtering for mobile.</p>
+<p>We turned reusable interaction patterns and page layouts from the redesign into a Mobile UI Kit for other data products. I led the kit design and a team of three that delivered 56 components and page templates.</p>
+</div>
+</header>
+
+<section class="part" id="part-dashboard">
+<div class="ch-head" id="dashboard-section-00"><span>01</span><p>Context &amp; Goals</p></div>
+<section class="chapter" id="c1"><div class="row grid"><div class="l"><h3>Viewing and Sharing<br>Dashboards on Mobile</h3>
+<p>In markets such as Brazil, frontline teams need business data on site. Dashboards were only available on desktop. When connectivity was unreliable or the VPN was unavailable, users had to export dashboards in advance for offline viewing. This added steps and created data security risks.</p>
+<p>We integrated Dashboard into SeaTalk, the company's internal messaging app. Users can preview and share dashboards on their phones. Viewers can open, filter, switch pages, and favorite dashboards without a desktop or VPN.</p>
+<p>We identified three design challenges: organizing dense lists on smaller screens, making interactions clear across dashboard levels, and giving future mobile products a shared set of components and standards.</p></div>
+<div class="r"><div class="panel context-board"><div class="goal"><span>Goal</span><p>View and share dashboards in SeaTalk, with support for filtering, switching pages, and adding favorites.</p></div>
+<p class="board-label">Users</p><div class="persona">
+<div class="pp"><img class="pp-avatar" src="../assets/dashboard-mobile/avatar-07.svg" alt="" loading="lazy"><div class="pp-text"><b>BI Teams (Sharers and Viewers)</b><p>BI teams analyze data, build dashboards, and share them with local business teams.</p><p class="need">Need to <strong>preview and share dashboards on mobile</strong>.</p></div></div>
+<div class="pp"><img class="pp-avatar" src="../assets/dashboard-mobile/avatar-08.svg" alt="" loading="lazy"><div class="pp-text"><b>Local Business Teams (Viewers)</b><p>Local teams use dashboards to check day-to-day business data.</p><p class="need">When a desktop or VPN is unavailable, they still need to <strong>view and filter data on their phones</strong>.</p></div></div>
+</div></div>
+<div class="panel challenges"><p class="board-label">Design Challenges</p>
+<div class="challenge-grid">
+<div class="challenge"><p class="ch-label">Challenge 01: Mobile Experience</p><h4>How can we organize complex dashboard information on a small screen?</h4><p>The desktop list uses multiple columns, bulk actions, and pagination. Mobile needs a different information hierarchy and browsing pattern.</p></div>
+<div class="challenge"><p class="ch-label">Challenge 02: Multi-level Interactions</p><h4>How can users tell what an action affects on mobile?</h4><p>Some actions affect the whole dashboard, while others apply to a single page or chart. This distinction matters especially when users apply filters.</p></div>
+<div class="challenge"><p class="ch-label">Challenge 03: Design Consistency</p><h4>How can we build a mobile UI kit that keeps Data Suite consistent?</h4><p>Each product should offer a consistent experience across web and mobile. Common tasks should also work the same way across Data Suite products.</p></div>
+</div>
+</div></div></div>
+</section>
+
+
+
+<div class="ch-head" id="dashboard-section-01"><span>02 Design Challenge</span><p>Adapting Page Structure for Mobile</p></div>
+<section class="chapter" id="c2">
+<div class="row grid"><div class="l"><h3>Anatomy of the List and Dashboard Pages</h3><p>The list page helps users find and manage dashboards. On the dashboard page, users can switch between pages, explore charts, and filter data.</p></div>
+<div class="r dashboard-anatomy">
+<figure class="panel anatomy-board"><h4>Finding a Dashboard in the List</h4><div class="annotated-shot list-anatomy"><img src="../assets/dashboard-mobile/pc-dashboard-list.png" width="2000" height="1236" alt="Dashboard list on web with search, filters, table, bulk actions, and pagination annotated"><span class="anatomy-zone" style="--x:6.8%;--y:13.8%;--w:91%;--h:5.5%"><b>1</b></span><span class="anatomy-zone" style="--x:6.8%;--y:19.6%;--w:91%;--h:71.5%"><b>2</b></span><span class="anatomy-zone" style="--x:6.8%;--y:92.6%;--w:28%;--h:3.7%"><b>3</b></span><span class="anatomy-zone" style="--x:74.3%;--y:92.6%;--w:23.5%;--h:3.7%"><b>4</b></span></div>
+<ol class="anatomy-key compact"><li><b>1</b><span>Search / Project / Owner / My Own / Favorites</span></li><li><b>2</b><span>Name, status, project, permissions, owner, last modified, actions</span></li><li><b>3</b><span>Bulk sharing, tagging, permissions, and deletion</span></li><li><b>4</b><span>Pagination and page size</span></li></ol></figure>
+<figure class="panel anatomy-board"><h4>Exploring Dashboard Data</h4><div class="annotated-shot"><img src="../assets/dashboard-mobile/pc-dashboard-demo.png" width="2918" height="1776" alt="Web dashboard with the header, global actions, date and city filters, metrics, and charts annotated"><span class="anatomy-zone" style="--x:.3%;--y:4.9%;--w:99.4%;--h:5.6%"><b>1</b></span><span class="anatomy-zone" style="--x:.3%;--y:15.4%;--w:99.4%;--h:5.1%"><b>2</b></span><span class="anatomy-zone" style="--x:.3%;--y:21.2%;--w:99.4%;--h:71.4%"><b>3</b></span></div>
+<ol class="anatomy-key"><li><b>1</b><span>Header and global actions</span></li><li><b>2</b><span>User-configured filters</span></li><li><b>3</b><span>User-configured charts</span></li></ol>
+</figure>
+</div></div>
+<div class="row grid" id="dashboard-list"><div class="l"><h3>List Page Conversion</h3><p>The web table is built for management. On mobile, the task is finding and opening a dashboard, so the list keeps only the name and a few quick actions. Search and filters are split into separate structures, following common mobile patterns.</p><dl class="conversion-notes"><div><dt>Table row → List item</dt><dd>Favorite stays as key to viewing; other content folds into a detail half-sheet.</dd></div><div><dt>Multi-level filters → One row of categories</dt><dd>Common views are one tap away, without opening a filter panel.</dd></div><div><dt>Separate search fields → One search field</dt><dd>The web gives each searchable field its own input. Mobile combines them into one.</dd></div></dl></div>
+<figure class="panel list-conversion"><h4 class="conversion-title">Finding a Dashboard</h4><div class="list-web"><h5>Web</h5><img src="../assets/dashboard-mobile/pc-dashboard-list.png" width="2000" height="1236" alt="Web dashboard table with seven columns and management actions"></div><div class="list-mobile"><h5>Mobile</h5><img src="../assets/dashboard-mobile/mobile-dashboard-list.png" width="440" height="953" loading="lazy" alt="Mobile dashboard list with search and categories at the top, and a name, favorite control, and details entry in each row"></div></figure></div>
+<div class="row grid" id="dashboard-page-switch"><div class="l"><h3>Dashboard Page Conversion</h3><p>On mobile, the dashboard runs inside the SeaTalk mini-app template. The template header shows the product name, and a second header shows the dashboard name, which leaves little room at the top.</p><dl class="conversion-notes"><div><dt>Multi-column charts → One column</dt><dd>Charts stack in reading order.</dd></div><div><dt>Top page tabs → Bottom page picker</dt><dd>Pages open as a list from the bottom floating button, avoiding a third header row and fitting any page name length or page count.</dd></div><div><dt>Per-chart data refresh → Data Reload</dt><dd>One Data Reload in the floating bar refreshes all charts, saving room on mobile chart cards.</dd></div></dl></div><figure class="panel list-conversion"><h4 class="conversion-title">Viewing a Dashboard</h4><div class="list-web"><h5>Web</h5><img src="../assets/dashboard-mobile/pc-dashboard-demo.png" width="2918" height="1776" alt="Web dashboard with page tabs, filters, and charts" loading="lazy"></div><div class="list-mobile"><h5>Mobile</h5><img src="../assets/dashboard-mobile/mobile-page-switch-figma.png" width="946" height="2048" alt="Mobile dashboard from the Figma design, with the page switcher at the bottom" loading="lazy"></div></figure></div>
+</section>
+
+<div class="ch-head" id="dashboard-section-02"><span>03 Design Challenge</span><p>Redesigning Multi-level Filters</p></div>
+<section class="chapter" id="c3">
+<div class="row grid" id="dashboard-filters"><div class="l"><h3>Different Entry Points,<br>One Filter Screen</h3><div class="filter-copy-block">
+<h4>Complexity of Multi-level Filtering</h4>
+<p>Complex filtering is typical of B2B tools. A dashboard can carry filters at three levels: global filters affect the entire dashboard, page filters affect the current page, and chart filters affect only their chart. The web has room to show the fields directly at each level. Mobile does not.</p>
+</div>
+<div class="filter-copy-block">
+<h4>Mobile Entry Points</h4>
+<p>Each filter entry point needed to make its scope clear before users tapped it. We researched mobile filter patterns and chose a distinct entry point for each scope.</p>
+<p>Some filters, such as date ranges and conditional inputs, were more complex to configure. We moved the filter fields to a dedicated screen to make these controls easier to use on mobile and leave more room for charts. All three entry points open that screen, which shows only the fields for the selected scope.</p>
+</div>
+</div>
+<div class="r"><div class="panel filter-board"><div class="filter-web"><h4>Filters at Each Level on the Web</h4><div class="fw-row"><ul class="scope-tree" aria-label="Dashboard structure and filter scope">
+<li style="--lvl:0"><strong>Dashboard</strong></li>
+<li style="--lvl:1" class="is-filter has-next"><strong>Global Filter</strong><small>Applies to every chart across all pages.</small></li>
+<li style="--lvl:1"><strong>Page</strong></li>
+<li style="--lvl:2" class="is-filter has-next"><strong>Page Filter</strong><small>Applies to all charts on this page.</small></li>
+<li style="--lvl:2"><strong>Chart</strong></li>
+<li style="--lvl:3" class="is-filter"><strong>Chart Filter</strong><small>Applies only to this chart.</small></li>
+</ul><div class="annotated-shot"><img src="../assets/dashboard-mobile/web-filter-scopes-redacted.png" width="2114" height="1166" alt="Global, page, and chart filters show their fields inline on the web"><span class="anatomy-zone" style="--x:.3%;--y:12.5%;--w:99.4%;--h:16.1%"><b>Global</b></span><span class="anatomy-zone" style="--x:.3%;--y:34.7%;--w:99.4%;--h:16.9%"><b>Page</b></span><span class="anatomy-zone" style="--x:.3%;--y:59.3%;--w:99.4%;--h:5%"><b>Charts</b></span></div></div></div>
+<h4 class="filter-mobile-title">Three Filter Entry Points on Mobile</h4><div class="filter-mobile-flow"><figure class="filter-entry-map"><div class="filter-entry-samples"><div class="filter-entry"><span><i class="fp-mark">1</i>Floating Button for Global Filters</span><img src="../assets/dashboard-mobile/filter-entry-global-bar.png" width="946" height="164" loading="lazy" alt="Full-width mobile action bar with the Global Filter button outlined between the page picker and Data Reload"></div><div class="filter-entry"><span><i class="fp-mark">2</i>Card for Page Filters</span><img src="../assets/dashboard-mobile/filter-entry-page.png" width="938" height="132" loading="lazy" alt="Filter 1 card"></div><div class="filter-entry"><span><i class="fp-mark">3</i>Icon for Chart Filters</span><img src="../assets/dashboard-mobile/filter-entry-chart.png" width="938" height="724" loading="lazy" alt="Filter icon at the upper right of the Line Chart card"></div></div><figcaption>Filter Entry Points</figcaption></figure><figure class="filter-page"><span class="fp-shot"><img src="../assets/dashboard-mobile/mobile-page-switch-figma.png" width="946" height="2048" loading="lazy" alt="Mobile dashboard from Figma showing the global, page, and chart filter entry points"><i class="fp-mark" style="--x:58%;--y:90.6%">1</i><i class="fp-mark" style="--x:3.5%;--y:20%">2</i><i class="fp-mark" style="--x:95%;--y:54%">3</i></span><figcaption>Mobile Dashboard</figcaption></figure><figure class="filter-page"><img src="../assets/dashboard-mobile/mobile-filter-page.png" width="427" height="925" loading="lazy" alt="Shared filter screen with fields for the current scope and Reset and Apply fixed at the bottom"><figcaption>Shared Filter Screen</figcaption></figure><svg class="fp-links" aria-hidden="true"></svg></div></div>
+</div></div>
+
+<div class="row grid" id="dashboard-time"><div class="l"><h3>From a Desktop Popover<br>to a Dedicated Date Filter</h3><p>On desktop, users can filter by date in three ways: Quick Filter, Fix Date, and Dynamic Date.</p><p>Mobile brings all three modes together on a dedicated screen with touch controls. Presets are grouped by time unit, fixed dates use a calendar and time wheels, and dynamic dates have separate start and end settings with selectable operators and units.</p></div>
+<div class="panel time-comparison">
+<h4 class="date-comparison-title">Selecting a Date Range</h4>
+<figure class="date-example"><figcaption>Web</figcaption>
+<details class="web-date-demo" open>
+<summary><span>Date</span><span class="web-date-range"><span data-date-start>Start date</span><span aria-hidden="true">→</span><span data-date-end>End date</span><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2.5" y="4" width="11" height="10" rx="1"/><path d="M2.5 7h11M5 2v4m6-4v4"/></svg></span></summary>
+<div class="web-date-popover">
+<div class="time-preview-controls" role="group" aria-label="Web Date Filter">
+<button type="button" data-mode="quick" aria-pressed="false">Quick Filter</button>
+<button type="button" data-mode="fixed" aria-pressed="true">Fix Date</button>
+<button type="button" data-mode="dynamic" aria-pressed="false">Dynamic Date</button>
+</div>
+<div data-date-mode="fixed"><div class="web-date-calendars"></div><div class="web-date-footer"><output class="web-date-result" aria-live="polite">Select Date: 2026-10-27 – 2026-10-27</output><button type="button" class="web-date-ok">ok</button></div></div>
+<div data-date-mode="quick" hidden><div class="web-date-quick"><button type="button" aria-pressed="false">Today</button><button type="button" aria-pressed="true">Yesterday</button><button type="button" aria-pressed="false">Last 7 Days</button><button type="button" aria-pressed="false">Last 14 Days</button><button type="button" aria-pressed="false">Last 28 Days</button><button type="button" aria-pressed="false">Last 7 Days (Include Today)</button><button type="button" aria-pressed="false">Last 14 Days (Include Today)</button><button type="button" aria-pressed="false">Last 28 Days (Include Today)</button><button type="button" aria-pressed="false">This Week (Monday)</button><button type="button" aria-pressed="false">Last Week (Monday)</button><button type="button" aria-pressed="false">This Week (Sunday)</button><button type="button" aria-pressed="false">Last Week (Sunday)</button><button type="button" aria-pressed="false">This Month (1st)</button><button type="button" aria-pressed="false">Last Month (1st)</button><button type="button" aria-pressed="false">This Month (Last Day)</button><button type="button" aria-pressed="false">Last Month (Last Day)</button><button type="button" aria-pressed="false">This quarter(1st)</button><button type="button" aria-pressed="false">Last quarter(1st)</button><button type="button" aria-pressed="false">This quarter(Last Day)</button><button type="button" aria-pressed="false">Last quarter(Last Day)</button><button type="button" aria-pressed="false">This Year (1st)</button><button type="button" aria-pressed="false">Last Year (1st)</button><button type="button" aria-pressed="false">This Year (Last Day)</button><button type="button" aria-pressed="false">Last Year (Last Day)</button></div><div class="web-date-footer"><output class="web-date-result" aria-live="polite">Select Date: 2026-10-26</output><button type="button" class="web-date-ok">ok</button></div></div>
+<div data-date-mode="dynamic" hidden><div class="web-date-dynamic"><fieldset class="web-date-dyn" data-side="start"><legend>Today</legend><label>Operator<select data-field="op"><option>Minus</option><option>Plus</option></select></label><label>Value<input data-field="value" type="number" min="0" value="0"></label><label>Units<select data-field="unit"><option>Days</option><option>Weeks</option><option>Months</option><option>Years</option></select></label><label class="web-date-check"><input data-field="trunc" type="checkbox">Truncate Date</label></fieldset><fieldset class="web-date-dyn" data-side="end"><legend>Today</legend><label>Operator<select data-field="op"><option>Minus</option><option>Plus</option></select></label><label>Value<input data-field="value" type="number" min="0" value="0"></label><label>Units<select data-field="unit"><option>Days</option><option>Weeks</option><option>Months</option><option>Years</option></select></label><label class="web-date-check"><input data-field="trunc" type="checkbox">Truncate Date</label></fieldset></div><div class="web-date-footer"><output class="web-date-result" aria-live="polite">Select Date: 2026-10-27 - 2026-10-27</output><button type="button" class="web-date-ok">ok</button></div></div>
+</div>
+</details></figure>
+<span class="date-comparison-arrow" aria-hidden="true">→</span>
+<figure class="date-example date-example-mobile"><figcaption>Mobile</figcaption>
+<div class="time-preview" data-platform="mobile" ><div class="time-preview-heading"><img src="../assets/dashboard-mobile/mobile-date-quick-reference.png" width="621" height="1350" alt="Date-time Range" loading="lazy"></div><div class="time-preview-controls" role="group" aria-label="Mobile Date Filter"><button type="button" aria-label="Quick Filter" data-mode="quick" aria-pressed="false" data-preview="../assets/dashboard-mobile/mobile-date-quick-reference.png" data-size="621 1350" data-crop="22.074074">Quick Filter</button><button type="button" aria-label="Fix Date" data-mode="fixed" aria-pressed="true" data-preview="../assets/dashboard-mobile/mobile-date-fixed.png" data-size="607 1306" data-crop="22">Fix Date</button><button type="button" aria-label="Dynamic Date" data-mode="dynamic" aria-pressed="false" data-preview="../assets/dashboard-mobile/mobile-date-dynamic.png" data-size="603 1306" data-crop="22">Dynamic Date</button></div><div class="time-preview-body"><img src="../assets/dashboard-mobile/mobile-date-fixed.png" width="607" height="1306" alt="Fix Date on Mobile" loading="lazy"></div></div>
+</figure></div></div>
+</section>
+
+
+
+</section>
+
+<section class="part" id="part-kit">
+<!-- 01.5 / Challenge 3 / Mobile UI Kit -->
+<div class="ch-head" id="dashboard-section-03"><span>04 Design Challenge</span><p>Maintaining Design Consistency on Mobile</p></div>
+<section class="chapter" id="kit-content">
+<section class="row kit-section" id="kit-background">
+<div class="grid"><div class="l"><h3>A Mobile UI Kit<br>for Future Data Suite Products</h3><p>Data Suite brought Scheduler and Dashboard to SeaTalk so users could handle daily data tasks without a company laptop or VPN.</p><p>As more products and designers joined, components were hard to choose, designs drifted apart, existing components missed many business scenarios, and communication took more effort. We built a Mobile UI Kit in three layers, foundations, components, and page templates, to give future mobile projects a shared starting point.</p></div>
+<div class="r kit-evidence">
+<figure class="kit-layers kit-icons" aria-label="Foundation, Component, and Template layers">
+<div class="kl-col"><svg class="kl-icon" viewBox="0 0 48 48" role="img" aria-label="A base plate"><path class="ic-grid" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/><g transform="translate(-2.39 7.92) scale(1.100)"><polygon class="ic-face" points="5.81,16.20 24.00,26.70 24.00,23.55 5.81,13.05"/><polygon class="ic-face" points="42.19,16.20 24.00,26.70 24.00,23.55 42.19,13.05"/><polygon class="ic-top" points="24.00,2.55 42.19,13.05 24.00,23.55 5.81,13.05"/><path class="ic-fine" d="M28.55 5.17L10.36 15.67M19.45 5.17L37.64 15.67"/><path class="ic-fine" d="M33.09 7.80L14.91 18.30M14.91 7.80L33.09 18.30"/><path class="ic-fine" d="M37.64 10.42L19.45 20.92M10.36 10.42L28.55 20.92"/></g></svg><h4>Foundation</h4><p>Color, typography, grid, layout, icons, motion, and design tokens shared by every component.</p></div>
+<div class="kl-col"><svg class="kl-icon" viewBox="0 0 48 48" role="img" aria-label="Building blocks"><path class="ic-grid" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/><g transform="translate(-9.40 6.10) scale(1.294)"><polygon class="ic-face" points="26.73,17.78 34.00,21.98 34.00,8.32 26.73,4.12"/><polygon class="ic-face" points="41.28,17.78 34.00,21.98 34.00,8.32 41.28,4.12"/><polygon class="ic-top" points="34.00,-0.08 41.28,4.12 34.00,8.32 26.73,4.12"/><polygon class="ic-face" points="10.36,15.68 18.54,20.40 18.54,12.00 10.36,7.27"/><polygon class="ic-face" points="26.73,15.68 18.54,20.40 18.54,12.00 26.73,7.27"/><polygon class="ic-top" points="18.54,2.55 26.73,7.27 18.54,12.00 10.36,7.27"/><polygon class="ic-face" points="14.91,23.55 22.18,27.75 22.18,21.45 14.91,17.25"/><polygon class="ic-face" points="29.46,23.55 22.18,27.75 22.18,21.45 29.46,17.25"/><polygon class="ic-top" points="22.18,13.05 29.46,17.25 22.18,21.45 14.91,17.25"/></g></svg><h4>Component</h4><p>Six categories: common, navigation, information display, information input, feedback, and guidance tips.</p></div>
+<div class="kl-col"><svg class="kl-icon" viewBox="0 0 48 48" role="img" aria-label="Blocks assembled on the base"><path class="ic-grid" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/><g transform="translate(-2.39 7.92) scale(1.100)"><polygon class="ic-face" points="5.81,20.40 24.00,30.90 24.00,27.75 5.81,17.25"/><polygon class="ic-face" points="42.19,20.40 24.00,30.90 24.00,27.75 42.19,17.25"/><polygon class="ic-top" points="24.00,6.75 42.19,17.25 24.00,27.75 5.81,17.25"/><polygon class="ic-face" points="17.63,12.52 24.00,16.20 24.00,5.70 17.63,2.02"/><polygon class="ic-face" points="30.37,12.52 24.00,16.20 24.00,5.70 30.37,2.02"/><polygon class="ic-top" points="24.00,-1.65 30.37,2.02 24.00,5.70 17.63,2.02"/><polygon class="ic-face" points="24.91,17.77 31.27,21.45 31.27,15.15 24.91,11.47"/><polygon class="ic-face" points="37.64,17.77 31.27,21.45 31.27,15.15 37.64,11.47"/><polygon class="ic-top" points="31.27,7.80 37.64,11.47 31.27,15.15 24.91,11.47"/><polygon class="ic-face" points="10.36,17.77 16.73,21.45 16.73,16.20 10.36,12.52"/><polygon class="ic-face" points="22.18,18.30 16.73,21.45 16.73,16.20 22.18,13.05"/><polygon class="ic-top" points="15.82,9.38 22.18,13.05 16.73,16.20 10.36,12.52"/><polygon class="ic-face" points="18.54,22.50 24.00,25.65 24.00,17.25 18.54,14.10"/><polygon class="ic-face" points="29.46,22.50 24.00,25.65 24.00,17.25 29.46,14.10"/><polygon class="ic-top" points="24.00,10.95 29.46,14.10 24.00,17.25 18.54,14.10"/></g></svg><h4>Template</h4><p>Reusable page layouts built from components.</p></div>
+</figure>
+<figure class="kit-shot"><img src="../assets/dashboard-mobile/mobile-library-figma-preview.png" width="3366" height="2103" loading="lazy" alt="Mobile UI Kit: form template and 25 original component examples covering navigation, data entry, display and feedback"></figure>
+</div></div>
+</section>
+
+<section class="row kit-section" id="kit-research">
+<div class="grid"><div class="l"><h3>Research &amp; Strategy</h3><p>I compared SeaTalk Mobile Library, Ant Design Mobile, and InfraD, the design system Data Suite uses, to see which visual standards, components, and page patterns could support mobile workflows.</p><p>I kept SeaTalk's visual conventions, adapted common mobile components, and added components for Data Suite workflows. Five design criteria guided the component and page designs.</p></div>
+<div class="r kit-evidence"><figure class="kit-board kst" aria-labelledby="kit-research-title">
+<h4 id="kit-research-title">Build on existing libraries, add only what Data Suite needs</h4>
+<div class="kst-body">
+<svg class="kst-venn" viewBox="0 0 320 240" role="img" aria-labelledby="kst-venn-t"><title id="kst-venn-t">Data Suite scenarios are the largest set. Ant Design Mobile covers part of them; SeaTalk Mobile covers a small part.</title>
+<circle cx="200" cy="116" r="104" fill="#fff" stroke="#1F2528"/>
+<circle cx="108" cy="110" r="66" fill="#DCE0E3" fill-opacity=".85"/>
+<circle cx="126" cy="186" r="36" fill="#8F989E" fill-opacity=".92"/>
+<g font-size="11" fill="#1F2528" text-anchor="middle"><text x="236" y="106" font-weight="500">Data Suite</text><text x="236" y="121" font-weight="500">scenarios</text><text x="236" y="139" font-size="9" fill="#778083">Infra (Ant Design)</text><text x="236" y="151" font-size="9" fill="#778083">Library</text>
+<text x="86" y="104">Ant Design</text><text x="86" y="119">Mobile</text>
+<text x="126" y="190" fill="#fff" font-size="10">SeaTalk</text></g></svg>
+<ol class="kst-list">
+<li style="--m:#8F989E"><b>Follow SeaTalk for style</b><p>Colors from SeaTalk Design Library, so pages fit the host app.</p></li>
+<li style="--m:#DCE0E3"><b>Borrow components from Ant Design Mobile</b><p>It covers common B2B cases, so nothing is built from scratch.</p></li>
+<li style="--m:#fff" class="is-own"><b>Build for Data Suite scenarios</b><p>Workflow components, business icons, and templates.</p></li>
+</ol>
+</div>
+</figure>
+<div class="kit-board kit-criteria-block" id="kit-criteria">
+<div class="l kit-criteria-intro"><h4>Design Criteria</h4></div>
+<figure aria-label="Five design criteria for the Mobile UI Kit">
+<div class="kit-criteria-grid">
+<div class="kit-criterion" tabindex="0" aria-describedby="criterion-usability"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="#1F2528"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="58" r="26"/><circle cx="50" cy="66" r="18"/><circle cx="50" cy="74" r="10"/></g><circle cx="50" cy="74" r="2.5" fill="#1F2528"/></svg><h5>Usability</h5><p id="criterion-usability" class="kit-criterion-tip" role="tooltip"><span lang="en">Design should be user-centered, easy to understand, and touch-friendly.</span></p></div>
+<div class="kit-criterion" tabindex="0" aria-describedby="criterion-accessibility"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="#1F2528"><circle cx="50" cy="50" r="14"/><path d="M70.0 50.0L90.0 50.0M90.0 50.0l-4.1 2.0M90.0 50.0l-4.1 -2.0M64.1 64.1L78.3 78.3M78.3 78.3l-4.2 -1.5M78.3 78.3l-1.5 -4.2M50.0 70.0L50.0 90.0M50.0 90.0l-2.0 -4.1M50.0 90.0l2.0 -4.1M35.9 64.1L21.7 78.3M21.7 78.3l1.5 -4.2M21.7 78.3l4.2 -1.5M30.0 50.0L10.0 50.0M10.0 50.0l4.1 -2.0M10.0 50.0l4.1 2.0M35.9 35.9L21.7 21.7M21.7 21.7l4.2 1.5M21.7 21.7l1.5 4.2M50.0 30.0L50.0 10.0M50.0 10.0l2.0 4.1M50.0 10.0l-2.0 4.1M64.1 35.9L78.3 21.7M78.3 21.7l-1.5 4.2M78.3 21.7l-4.2 1.5"/></g></svg><h5>Accessibility</h5><p id="criterion-accessibility" class="kit-criterion-tip" role="tooltip"><span lang="en">Design should comply with accessibility standards and be easy to access and operate.</span></p></div>
+<div class="kit-criterion" tabindex="0" aria-describedby="criterion-consistency"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="#1F2528"><path d="M30 26v48M38 26v48M46 26v48M54 26v48M62 26v48M70 26v48M30 26.0h40M30 35.6h40M30 45.2h40M30 54.8h40M30 64.4h40M30 74.0h40"/><path d="M24 80V18m0 0-3 4m3-4 3 4M24 80h58m0 0-4-3m4 3-4 3"/></g></svg><h5>Consistency</h5><p id="criterion-consistency" class="kit-criterion-tip" role="tooltip"><span lang="en">Visual design and interactions should be consistent across the app.</span></p></div>
+<div class="kit-criterion" tabindex="0" aria-describedby="criterion-simplicity"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="#1F2528"><rect x="22.5" y="33" width="55" height="34"/><path d="M56.5 33v34M56.5 54h21M64.5 54v13M56.5 59h8M61.5 54v5"/><path d="M22.5 67A34 34 0 0 1 56.5 33A21 21 0 0 1 77.5 54A13 13 0 0 1 64.5 67A8 8 0 0 1 56.5 59A5 5 0 0 1 61.5 54"/></g></svg><h5>Simplicity</h5><p id="criterion-simplicity" class="kit-criterion-tip" role="tooltip"><span lang="en">Design should present information with a clear hierarchy and prioritization to reduce cognitive effort.</span></p></div>
+<div class="kit-criterion" tabindex="0" aria-describedby="criterion-flexibility"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="#1F2528"><ellipse cx="40.0" cy="32" rx="22" ry="6"/><ellipse cx="43.2" cy="38" rx="22" ry="6"/><ellipse cx="46.4" cy="44" rx="22" ry="6"/><ellipse cx="49.6" cy="50" rx="22" ry="6"/><ellipse cx="52.8" cy="56" rx="22" ry="6"/><ellipse cx="56.0" cy="62" rx="22" ry="6"/><ellipse cx="59.2" cy="68" rx="22" ry="6"/></g></svg><h5>Flexibility</h5><p id="criterion-flexibility" class="kit-criterion-tip" role="tooltip"><span lang="en">Design should adapt to different screen sizes while preserving usability and visual quality.</span></p></div>
+</div>
+</figure></div></div></div>
+</section>
+
+<section class="row kit-section" id="kit-foundation">
+<div class="grid"><div class="l"><h3>01 / Foundation</h3>
+<p>Data Suite's mobile pages run inside SeaTalk. I used SeaTalk’s color standards and built-in page template, followed the system typography on iOS and Android, and tailored the grid and layout for Data Suite’s mobile pages.</p>
+</div><div class="r kit-evidence"><figure class="kit-board">
+<ul class="kfd" aria-label="Seven foundation standards and their sources"><li><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0" y="14" width="24" height="28" fill="#1F5FD6"/><rect x="24" y="14" width="24" height="28" fill="#2F6FED"/><rect x="48" y="14" width="24" height="28" fill="#6E9BF3"/><rect x="72" y="14" width="24" height="28" fill="#B7CEF9"/><rect x="96" y="14" width="24" height="28" fill="#E6EEFD"/></svg><b>Color</b><span>SeaTalk Design Library</span></li><li><svg viewBox="0 0 120 56" aria-hidden="true"><text x="0" y="40" font-size="30" font-weight="500" fill="#1F2528">Aa</text><text x="50" y="40" font-size="18" fill="#5D666A">Aa</text><text x="80" y="40" font-size="12" fill="#9AA1A5">Aa</text></svg><b>Typography</b><span>SF (iOS) / Roboto (Android)</span></li><li><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0.5" y="6.5" width="119" height="43" fill="#fff" stroke="#DEDEDE"/><g fill="#EEF0F2"><rect x="10" y="7" width="22" height="42"/><rect x="38" y="7" width="22" height="42"/><rect x="66" y="7" width="22" height="42"/><rect x="94" y="7" width="16" height="42"/></g></svg><b>Grid</b><span>Tailored</span></li><li><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0.5" y="6.5" width="119" height="43" fill="#fff" stroke="#DEDEDE"/><rect x="12" y="14" width="96" height="10" fill="#EEF0F2"/><rect x="12" y="30" width="96" height="12" fill="#EEF0F2"/><path d="M1 19h11M108 19h11" stroke="#2F6FED" stroke-dasharray="2 2"/></svg><b>Layout</b><span>Tailored</span></li><li><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="0.5" y="6.5" width="119" height="43" fill="#fff" stroke="#DEDEDE"/><text x="8" y="22" font-size="8" fill="#2F6FED">Done</text><text x="60" y="22" font-size="8" font-weight="500" fill="#1F2528" text-anchor="middle">Page Title</text><circle cx="110" cy="19" r="3.5" fill="none" stroke="#2F6FED"/><path d="M1 30.5h118" stroke="#EEF0F2"/></svg><b>SeaTalk Subpages</b><span>Regular template</span></li><li><svg viewBox="0 0 120 56" aria-hidden="true"><g fill="none" stroke="#1F2528"><rect x="4.5" y="18.5" width="18" height="18"/><circle cx="44" cy="27.5" r="9.5"/><path d="M66 37l10-19 10 19z"/><path d="M98 37V27m6 10V22m6 15V30" /></g></svg><b>Icons</b><span>AntD + Data Suite</span></li><li><svg viewBox="0 0 120 56" aria-hidden="true"><path d="M2 48.5h116M2.5 6v42.5" stroke="#E3E6E8"/><path d="M3 48C40 48 50 8 117 8" fill="none" stroke="#1F2528"/><circle cx="117" cy="8" r="2.5" fill="#1F2528"/></svg><b>Motion</b><span>AntD + Tailored</span></li><li class="kfd-empty" aria-hidden="true"></li></ul></figure>
+</div></div>
+<div class="grid"><div class="l">
+<h4>Tokens and Styles</h4>
+<p><strong>Tokens.</strong> Three Figma variable collections: Color Theme (light and dark), Dimension (spacing, radii, strokes), and System (brand colors and fonts for iOS and Android). Components use them across themes and platforms.</p>
+<p><strong>Styles.</strong> Text styles for headings, body, and supporting text, plus brand, neutral, and functional colors, ready to use in the SeaTalk page template.</p>
+</div>
+<div class="kit-shot kit-reference-images">
+<figure><img src="../assets/dashboard-mobile/kit-tokens-full.png" width="2122" height="1218" loading="lazy" alt="Three token collections: Color Theme, Dimension, and System"></figure>
+<figure><img src="../assets/dashboard-mobile/kit-styles-full.png" width="2124" height="1214" loading="lazy" alt="Mobile page template, typography specifications, and color palettes"></figure>
+</div></div>
+</section>
+
+<section class="row kit-section" id="kit-component">
+<div class="grid"><div class="l"><h3>02 / Components</h3><h4>Build Priorities</h4>
+<p>We compared SeaTalk and Ant Design Mobile with Data Suite's needs and ranked components by workflow fit and frequency.</p>
+<ul class="kit-priorities">
+<li><strong>P0 Reuse</strong><span>Existing components that fit.</span></li>
+<li><strong>P1 Fill Gaps</strong><span>Frequent needs Ant Design Mobile lacks.</span></li>
+<li><strong>P2 Extend</strong><span>General components, added as needed.</span></li>
+<li><strong>P3 Defer</strong><span>Low relevance for now.</span></li>
+</ul>
+<h4>Build Components</h4>
+<p>Auto Layout lets components resize to fit content, and properties handle common variations. Business needs guided the addition of new types, styles, and components, with Arco, TDesign, Material, and Fluent serving as references for how to organize them.</p>
+</div><div class="r kit-evidence"><div class="kit-shot kit-strategy-card">
+<figure><img src="../assets/dashboard-mobile/kit-component-strategy.png" width="2114" height="1202" loading="lazy" alt="Original component strategy: properties, atomic components, compound components, and documentation"></figure>
+<ol class="kit-build"><li><h4>Properties</h4><p>Expose size, style, theme, and content as configurable properties.</p></li><li><h4>Atomic Components</h4><p>Build reusable units that adapt to content with Auto Layout.</p></li><li><h4>Compound Components</h4><p>Combine reusable units into controls for specific workflows.</p></li><li><h4>Documentation</h4><p>Explain when to use each component and how to configure its variants.</p></li></ol>
+</div></div></div>
+<div class="grid"><div class="l"><h4>Tailoring Components for Data Suite</h4><p>Ant Design Mobile only partially aligned with Data Suite’s dense layouts, business states, and data controls.</p><p>We first mapped the business scenarios each component had to serve, then listed the variants those scenarios required. On that basis, some components applied directly, some were extended with new types and configurable properties, and others were added after comparing several mobile component libraries built for B2B use.</p></div><div class="kit-tag-stack"><div class="kit-board kit-tag-board"><h4 class="kit-board-title">Adding Interactive Tags for Business Needs</h4><figure class="kit-shot"><img src="../assets/dashboard-mobile/kit-tag-extension.png" width="3402" height="1410" loading="lazy" alt="Original Ant Design Mobile Tags on the left; Data Suite Basic Tags, new Interactive Tags in Enable, Pressed, and Disable states, and the Basic Tag property panel on the right"><figcaption>Original Ant Design Mobile Tags (left) and Data Suite’s Basic and Interactive Tags (right).</figcaption></figure></div><div class="kit-board kit-tag-board"><h4 class="kit-board-title">Component Documentation</h4><figure class="kit-shot"><img src="../assets/dashboard-mobile/kit-component-docs.png" width="2944" height="1304" loading="lazy" alt="Component documentation pages for Navigation bar, Tabs, Segmented control, and ActionSheet, each with a scenario preview and a usage guide"><figcaption>Each component document includes a scenario preview and a usage guide.</figcaption></figure></div></div></div>
+</section>
+
+<section class="row kit-section" id="kit-template">
+<div class="grid"><div class="l"><h3>03 / Page Templates</h3><p>Layouts qualified for the template library if they could be reused across products and existing components supported their primary actions. Examples include task lists, settings pages, and data entry forms.</p></div>
+<div class="r">
+<figure class="kit-shot"><img src="../assets/dashboard-mobile/kit-template-overview.png" width="2248" height="1282" loading="lazy" alt="Page templates with a task list and settings page on the left and four form layouts on the right"></figure>
+</div></div>
+</section>
+<section class="row kit-section" id="kit-evaluation">
+<div class="grid">
+<div class="l"><h3>Evaluation Method</h3><p>The evaluation focuses on design effort, UI consistency, and development efficiency.</p>
+</div>
+<div class="r"><div class="kit-shot"><dl class="kit-rules">
+<div><dt>
+<svg class="kit-evaluation-art" aria-hidden="true" width="112" height="84" viewBox="0 0 112 84">
+  <g fill="none" stroke="#394147" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M23 43h66m-4-3 4 3-4 3M56 16v54m-3-50 3-4 3 4"/>
+  <ellipse cx="56" cy="24" rx="29" ry="8"/>
+  <ellipse cx="56" cy="33" rx="15" ry="5"/>
+  <ellipse cx="56" cy="53" rx="15" ry="5"/>
+  <ellipse cx="56" cy="62" rx="29" ry="8"/>
+  <path d="M27 24l58 38m0-38L27 62M42 18l28 50m0-50L42 68" opacity=".64"/>
+  <circle cx="56" cy="43" r="2" fill="#394147" stroke="none"/>
+  </g>
+</svg>
+<strong>Design Efficiency</strong>
+</dt><dd>Compare the time and effort required for similar design tasks before and after adopting shared components and standardized workflows.</dd></div>
+<div><dt>
+<svg class="kit-evaluation-art" aria-hidden="true" width="112" height="84" viewBox="0 0 112 84">
+  <g fill="none" stroke="#394147" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 16h9m-9 0v9m72-9h-9m9 0v9M20 68h9m-9 0v-9m72 9h-9m9 0v-9" opacity=".62"/>
+  <circle cx="47" cy="42" r="20"/>
+  <circle cx="65" cy="42" r="20"/>
+  <path d="m53 26 5 5m-9-1 12 12m-14-7 17 17m-17-9 15 15m-13-5 9 9" opacity=".78"/>
+  <path d="M44 42h6m-3-3v6m15-3h6m-3-3v6"/>
+  <circle cx="56" cy="24" r="1.5" fill="#394147" stroke="none"/>
+  <circle cx="56" cy="60" r="1.5" fill="#394147" stroke="none"/>
+  </g>
+</svg>
+<strong>UI Consistency</strong>
+</dt><dd>Use internal reviews and user feedback to assess whether visuals and interactions are more consistent across pages.</dd></div>
+<div><dt>
+<svg class="kit-evaluation-art" aria-hidden="true" width="112" height="84" viewBox="0 0 112 84">
+  <g fill="none" stroke="#394147" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 28v11m0 0H34v14m22-14h22v14" stroke="#617078"/>
+    <path d="m32 50 2 3 2-3m40 0 2 3 2-3" stroke="#617078"/>
+    <rect x="47" y="14" width="18" height="14" rx="1" fill="#f6f8fa"/>
+    <path d="m56 17 4 4-4 4-4-4Z"/>
+    <path d="M19 48v22h30V48H39m-10 0H19m44 0v22h30V48H83m-10 0H63" stroke="#617078"/>
+    <path d="M23 64h14m30 0h14m8-9h-5" stroke="#8b969c"/>
+    <path d="m34 54 4 4-4 4-4-4Zm44 0 4 4-4 4-4-4Z" fill="#f6f8fa"/>
+    <circle cx="56" cy="39" r="1.4" fill="#394147" stroke="none"/>
+  </g>
+</svg>
+<strong>Development Efficiency</strong>
+</dt><dd>Evaluate whether standardized components speed up development and reduce repetitive implementation.</dd></div>
+</dl>
+</div></div>
+</div>
+</section>
+</section>
+
+
+</section>
+
+</main>
+<section class="closing wrap" id="dashboard-conclusion"><div class="grid"><p>B2B products are inherently complex: information-dense, feature-rich, and deeply nested. Mobile, by contrast, calls for simplicity. To bridge the two, we started from familiar mobile interactions and tailored each one to the business logic behind it.</p></div></section>
+<!-- site-footer -->
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee, Product Design, 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling, Built with AI, 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee, Built with AI, 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee, Built with AI, 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee, Built with AI, 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee, Product Design, 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee, Research, 2025</span></span></a><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee, Product Design, 2024</span></span></div><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu, Product Design, 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu, Product Design, 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project, Research, 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths, Research, 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google, Product Design, 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+<!-- /site-footer -->
+
+<script>
+{
+  const demo = document.querySelector('.web-date-demo');
+  const calendars = demo.querySelector('.web-date-calendars');
+  const months = new Intl.DateTimeFormat('en', {month:'short', year:'numeric', timeZone:'UTC'});
+  const comparison = demo.closest('.time-comparison');
+  const mobile = comparison.querySelector('.time-preview[data-platform=mobile]');
+  const mobileImage = mobile.querySelector('.time-preview-body img');
+  const modes = comparison.querySelectorAll('[data-mode]');
+  const panels = demo.querySelectorAll('[data-date-mode]');
+  const dateAt = (offset, day) => new Date(Date.UTC(2026, 9 + offset, day));
+  const iso = date => date.toISOString().slice(0, 10);
+  let monthOffset = 0;
+  let start = '2026-10-27';
+  let end = start;
+  let choosingEnd = false;
+
+  function dateNavButton(step, label, path) {
+    return `<button type="button" data-step="${step}" aria-label="${label}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="${path}"/></svg></button>`;
+  }
+  const previousMonthControls = '<div class="web-date-nav">' +
+    dateNavButton(-12, 'Previous year', 'm7 4-4 4 4 4m6-8-4 4 4 4') +
+    dateNavButton(-1, 'Previous month', 'm10 4-4 4 4 4') + '</div>';
+  const nextMonthControls = '<div class="web-date-nav">' +
+    dateNavButton(1, 'Next month', 'm6 4 4 4-4 4') +
+    dateNavButton(12, 'Next year', 'm3 4 4 4-4 4m6-8 4 4-4 4') + '</div>';
+
+  function renderCalendars() {
+    calendars.innerHTML = [monthOffset, monthOffset + 1].map((offset, index) => {
+      const first = dateAt(offset, 1);
+      const days = Array.from({length:42}, (_, cell) => {
+        const date = dateAt(offset, cell - first.getUTCDay() + 1);
+        const day = date.getUTCDate();
+        if (date.getUTCMonth() !== first.getUTCMonth()) return `<span class="outside-month" aria-hidden="true">${day}</span>`;
+        const key = iso(date);
+        const selected = key === start || key === end;
+        const within = key > start && key < end;
+        return `<button type="button" data-day="${key}" aria-label="${key}" aria-pressed="${selected}" class="${within ? 'in-range' : ''}">${day}</button>`;
+      }).join('');
+      const weekdays = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(day => `<span aria-hidden="true">${day}</span>`).join('');
+      const navigation = index ? nextMonthControls : previousMonthControls;
+      return `<section class="web-date-month"><header>${index ? '<span></span>' : navigation}<h5>${months.format(first)}</h5>${index ? navigation : '<span></span>'}</header><div class="web-date-days">${weekdays}${days}</div></section>`;
+    }).join('');
+  }
+
+  function selectMode(mode) {
+    const mobileTab = mobile.querySelector(`[data-mode="${mode}"]`);
+    const [width, height] = mobileTab.dataset.size.split(' ').map(Number);
+    mobileImage.width = width;
+    mobileImage.height = height;
+    mobileImage.alt = 'Mobile Date Filter: ' + mobileTab.getAttribute('aria-label');
+    mobileImage.src = mobileTab.dataset.preview;
+    mobile.style.setProperty('--mobile-image-top', mobileTab.dataset.crop + '%');
+
+    modes.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode)));
+    panels.forEach(panel => { panel.hidden = panel.dataset.dateMode !== mode; });
+  }
+
+  const today = dateAt(0, 27);
+  const day = (y, m, d) => new Date(Date.UTC(y, m, d));
+  const shift = (d, n) => day(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n);
+  const Y = today.getUTCFullYear(), M = today.getUTCMonth(), Q = M - M % 3;
+  const weekStart = (sunday, back) => shift(today, -((today.getUTCDay() + (sunday ? 0 : 6)) % 7) - back * 7);
+  const range = (a, b) => iso(a) === iso(b) ? iso(a) : iso(a) + ' – ' + iso(b);
+  const quickDates = {
+    'Today': () => iso(today), 'Yesterday': () => iso(shift(today, -1)),
+    'This Week (Monday)': () => range(weekStart(false, 0), today), 'Last Week (Monday)': () => range(weekStart(false, 1), shift(weekStart(false, 1), 6)),
+    'This Week (Sunday)': () => range(weekStart(true, 0), today), 'Last Week (Sunday)': () => range(weekStart(true, 1), shift(weekStart(true, 1), 6)),
+    'This Month (1st)': () => iso(day(Y, M, 1)), 'Last Month (1st)': () => iso(day(Y, M - 1, 1)),
+    'This Month (Last Day)': () => iso(day(Y, M + 1, 0)), 'Last Month (Last Day)': () => iso(day(Y, M, 0)),
+    'This quarter(1st)': () => iso(day(Y, Q, 1)), 'Last quarter(1st)': () => iso(day(Y, Q - 3, 1)),
+    'This quarter(Last Day)': () => iso(day(Y, Q + 3, 0)), 'Last quarter(Last Day)': () => iso(day(Y, Q, 0)),
+    'This Year (1st)': () => iso(day(Y, 0, 1)), 'Last Year (1st)': () => iso(day(Y - 1, 0, 1)),
+    'This Year (Last Day)': () => iso(day(Y, 11, 31)), 'Last Year (Last Day)': () => iso(day(Y - 1, 11, 31))
+  };
+  const quick = demo.querySelector('.web-date-quick');
+  quick.addEventListener('click', event => {
+    const chip = event.target.closest('button');
+    if (!chip) return;
+    quick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === chip)));
+    const label = chip.textContent;
+    const n = Number((label.match(/Last (\d+) Days/) || [])[1]);
+    const value = n ? (label.includes('Include') ? range(shift(today, 1 - n), today) : range(shift(today, -n), shift(today, -1))) : quickDates[label]();
+    quick.parentElement.querySelector('output').textContent = 'Select Date: ' + value;
+  });
+  const dynamic = demo.querySelector('.web-date-dynamic');
+  function dynamicDate(side) {
+    const get = f => side.querySelector(`[data-field="${f}"]`);
+    const n = (Number(get('value').value) || 0) * (get('op').value === 'Minus' ? -1 : 1);
+    const unit = get('unit').value;
+    let d = unit === 'Days' ? shift(today, n) : unit === 'Weeks' ? shift(today, n * 7)
+      : unit === 'Months' ? day(Y, M + n, today.getUTCDate()) : day(Y + n, M, today.getUTCDate());
+    if (get('trunc').checked) {
+      if (unit === 'Weeks') d = shift(d, -((d.getUTCDay() + 6) % 7));
+      if (unit === 'Months') d = day(d.getUTCFullYear(), d.getUTCMonth(), 1);
+      if (unit === 'Years') d = day(d.getUTCFullYear(), 0, 1);
+    }
+    return iso(d);
+  }
+  dynamic.addEventListener('input', () => {
+    const [a, b] = dynamic.querySelectorAll('.web-date-dyn');
+    dynamic.parentElement.querySelector('output').textContent = 'Select Date: ' + dynamicDate(a) + ' - ' + dynamicDate(b);
+  });
+
+  modes.forEach(button => button.addEventListener('click', () => {
+    selectMode(button.dataset.mode);
+  }));
+  calendars.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.step) {
+      monthOffset += Number(button.dataset.step);
+      renderCalendars();
+      calendars.querySelector(`[data-step="${button.dataset.step}"]`).focus();
+      return;
+    }
+    const day = button.dataset.day;
+    if (!choosingEnd) {
+      start = day;
+      end = '';
+    } else {
+      [start, end] = [start, day].sort();
+    }
+    choosingEnd = !choosingEnd;
+    demo.querySelector('[data-date-start]').textContent = start;
+    demo.querySelector('[data-date-end]').textContent = end || 'End date';
+    demo.querySelector('output').textContent = 'Select Date: ' + start + (end ? ' – ' + end : '');
+    renderCalendars();
+    calendars.querySelector(`[data-day="${day}"]`).focus();
+  });
+  demo.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && demo.open) {
+      demo.open = false;
+      demo.querySelector('summary').focus();
+    }
+  });
+  renderCalendars();
+}
+</script>
+<script>
+{
+  const flow=document.querySelector('#dashboard-filters .filter-mobile-flow');
+  const layer=flow.querySelector('.fp-links');
+  const shot=flow.querySelector('.fp-shot');
+  const target=flow.querySelectorAll('.filter-page img')[1];
+  const marks=[...shot.querySelectorAll('.fp-mark')];
+  const draw=()=>{
+    if(!layer.clientWidth) return;
+    const f=layer.getBoundingClientRect(), d=shot.getBoundingClientRect(), t=target.getBoundingClientRect();
+    const x0=d.right-f.left, x2=t.left-f.left, bus=x0+(x2-x0)*.45, ty=t.top-f.top+t.height*.5;
+    let out='';
+    marks.forEach(m=>{const r=m.getBoundingClientRect(), y=r.top-f.top+r.height/2;
+      out+=`<circle cx="${x0}" cy="${y}" r="2"/><path d="M${x0} ${y}H${bus}V${ty}"/>`;});
+    out+=`<path d="M${bus} ${ty}H${x2-2}"/><path d="M${x2-7} ${ty-3.5}L${x2-2} ${ty}L${x2-7} ${ty+3.5}"/>`;
+    layer.innerHTML=out;
+  };
+  new ResizeObserver(draw).observe(flow);
+  [shot.querySelector('img'),target].forEach(i=>i.complete?draw():i.addEventListener('load',draw));
+}
+</script>
+</body></html>

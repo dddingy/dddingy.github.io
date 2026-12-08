@@ -1,0 +1,21 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.83933 30.9708H4.64654C3.73884 30.9708 3.00195 30.2338 3.00195 29.3259V4.64487C3.00195 3.73701 3.73884 3 4.64654 3H35.3554C36.2631 3 37 3.73701 37 4.64487V29.3259C37 30.2338 36.2631 30.9708 35.3554 30.9708H33.1626" stroke="#EB2F96" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M6.01661 6.83736C6.47075 6.83736 6.83893 6.46921 6.83893 6.01508C6.83893 5.56094 6.47075 5.19278 6.01661 5.19278C5.56247 5.19278 5.19434 5.56094 5.19434 6.01508C5.19434 6.46921 5.56247 6.83736 6.01661 6.83736Z" fill="#EB2F96"/>
+<path d="M8.75782 6.83727C9.21196 6.83727 9.58009 6.46912 9.58009 6.01498C9.58009 5.56084 9.21196 5.19269 8.75782 5.19269C8.30368 5.19269 7.93555 5.56084 7.93555 6.01498C7.93555 6.46912 8.30368 6.83727 8.75782 6.83727Z" fill="#EB2F96"/>
+<path d="M11.4981 6.83727C11.9522 6.83727 12.3204 6.46912 12.3204 6.01498C12.3204 5.56084 11.9522 5.19269 11.4981 5.19269C11.044 5.19269 10.6758 5.56084 10.6758 6.01498C10.6758 6.46912 11.044 6.83727 11.4981 6.83727Z" fill="#EB2F96"/>
+<path d="M3 9.03134H37" stroke="#EB2F96" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#clip0_1_2236)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21.2783 25.7216H18.7212V28.2787H21.2783V25.7216ZM17.123 24.1234V29.8768H22.8765V24.1234H17.123Z" fill="#EB2F96"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M28.4013 18.5982H25.8443V21.1552H28.4013V18.5982ZM24.2461 17V22.7534H29.9995V17H24.2461Z" fill="#EB2F96"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M10 24.1234V29.8768H15.7534V24.1234H10Z" fill="#EB2F96"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M10 31.2467V37H15.7534V31.2467H10Z" fill="#EB2F96"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M17.123 17.0002V22.7535H22.8764V17.0002H17.123Z" fill="#EB2F96"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M10.0002 17.0002V22.7536H15.7536V17.0002H10.0002Z" fill="#EB2F96"/>
+</g>
+<defs>
+<clipPath id="clip0_1_2236">
+<rect width="20" height="20" fill="white" transform="translate(10 17)"/>
+</clipPath>
+</defs>
+</svg>
+

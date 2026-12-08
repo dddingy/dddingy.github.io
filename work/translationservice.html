@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App Translation Service for Google Play Console · DING Yue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;600&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600&display=swap">
+<link rel="stylesheet" href="case.css">
+<!-- site-chrome -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js" defer></script>
+<!-- /site-chrome -->
+<style>
+/* Content below the cover shares one reading width. */
+.case > .row {
+  max-width: 880px;
+  font-weight: 400;
+}
+.case .row.head h2 { scroll-margin-top: 88px; }
+.translation-overview-image { width: 600px; margin-inline: auto; }
+.translation-emphasis { color: #246beb; }
+.case > .translation-purchase-flow { margin-top: 44px; }
+.translation-purchase-flow .cell { gap: 36px; }
+.case > .translation-insights-heading { margin-top: 44px; }
+.case > .translation-insights { margin-top: 36px; column-gap: 20px; }
+.translation-insight-image { position: relative; }
+.translation-insight-image img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid #dedede;
+}
+.translation-insight-image span {
+  position: absolute;
+  right: -4px;
+  bottom: -12px;
+  color: var(--ink);
+  font: 600 26px/1 var(--f-head);
+}
+.translation-insights .cell { gap: 16px; }
+.translation-insights p { line-height: 1.6; }
+.case > .translation-ab-heading { margin-top: 100px; }
+.translation-ab-heading + .row { margin-top: 36px; }
+.translation-ab-heading + .row + .row { margin-top: 36px; }
+.translation-experiment, .translation-ideation {
+  --cols: minmax(0, 25fr) minmax(0, 69.4fr);
+  --gap: 5.6%;
+}
+.translation-experiment { margin-top: 34px; }
+.translation-ideation { margin-top: 60px; }
+.translation-ideation h3 { color: #246beb; }
+.translation-experiment img, .translation-ideation img { width: 100%; }
+@media (max-width: 760px) {
+  .translation-ideation { margin-top: 40px; }
+  .case > .translation-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+  .case > .translation-ab-heading { margin-top: 56px; }
+}
+.case > .translation-process {
+  margin-top: 40px;
+  padding: 24px;
+  background: #f5f5f5;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: 24px;
+}
+.translation-process img { mix-blend-mode: multiply; }
+.case > .translation-comparison {
+  width: auto;
+  max-width: none;
+  margin: 80px calc(-1 * var(--side)) 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+}
+.translation-comparison .cell { position: relative; }
+.translation-comparison img {
+  width: 100%;
+  height: 520px;
+  object-fit: cover;
+  object-position: center top;
+}
+.translation-comparison h3 {
+  position: absolute;
+  inset: auto 5% 42px;
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+.translation-comparison .cell:last-child h3 {
+  color: #246beb;
+  text-align: right;
+}
+@media (max-width: 760px) {
+  .case > .translation-process, .case > .translation-comparison { grid-template-columns: 1fr; }
+  .case > .translation-comparison { margin-top: 48px; }
+  .translation-comparison img { height: auto; }
+  .translation-comparison h3 { position: static; padding-inline: var(--side); }
+  .translation-comparison .cell:last-child h3 { text-align: left; }
+}
+.case > .translation-goals {
+  --cols: minmax(0, 3fr) minmax(0, 2fr);
+  --gap: clamp(20px, 4vw, 44px);
+  align-items: stretch;
+  margin-top: 44px;
+}
+.translation-goals .cell {
+  padding: 26px;
+  gap: 20px;
+  background: #e8effb;
+}
+.case > .translation-research { margin-top: 42px; }
+.translation-research .cell { gap: 18px; }
+.translation-research h3 { font-size: 18px; }
+.translation-goals ul, .translation-research ul { line-height: 2; }
+.translation-goals ul, .translation-research ul { padding-inline-start: 28px; }
+.translation-research + .row { margin-top: 42px; }
+.case > .translation-prototype-board {
+  width: auto;
+  max-width: 1280px;
+  margin-inline: max(calc(-.75 * var(--side)), calc((100% - 1280px) / 2));
+}
+.translation-prototype-board img { width: 100%; }
+.case > .translation-evaluation {
+  width: auto;
+  max-width: 1040px;
+  margin-inline: max(calc(-.5 * var(--side)), calc((100% - 1040px) / 2));
+  align-items: center;
+}
+.translation-evaluation img { width: 100%; }
+.case > .translation-prototype { margin-top: 20px; }
+.translation-prototype iframe {
+  display: block;
+  /* Offset Figma's internal horizontal padding so the device aligns with the copy. */
+  --embed-width: min(calc(100% + 128px), 100vw);
+  width: var(--embed-width);
+  margin-inline: calc((100% - var(--embed-width)) / 2);
+  aspect-ratio: 4 / 3;
+  border: 0;
+  background: white;
+}
+@media (max-width: 680px) {
+  .translation-prototype iframe { --embed-width: 100%; aspect-ratio: 1; }
+}
+.translation-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 900px;
+  padding: clamp(199px, 12.4vw, 212px) 5% 56px;
+  background: #fdfdfd;
+}
+.translation-hero-image {
+  position: absolute;
+  z-index: -1;
+  inset: 100px 0 0 28.57%;
+  width: 71.43%;
+  height: calc(100% - 100px);
+  object-fit: cover;
+}
+.translation-hero h1, .translation-name {
+  max-width: 40vw;
+  margin: 0;
+  font: 600 clamp(28px, 2.75vw, 38.4px)/1.5 var(--f-head);
+  text-wrap: initial;
+}
+.translation-name { color: #246beb; }
+.translation-period {
+  margin-top: 25px;
+  font: 300 16px/1.5 var(--f-head);
+  color: var(--ink);
+}
+.translation-hero .lead {
+  max-width: 26.4vw;
+  margin-top: 40px;
+  font: 400 18px/1.6 "Avenir Next", var(--f-body);
+  color: var(--ink);
+}
+.translation-facts {
+  display: grid;
+  gap: 21px;
+  max-width: min(289px, 23vw);
+  margin: 64px 0 0;
+  font: 400 14px/1.5 "Avenir Next", var(--f-body);
+  color: #4f4f4f;
+}
+.translation-facts dt { font-weight: 600; }
+.translation-facts dd { margin: 0; }
+.translation-team { display: flex; gap: 8px; }
+.translation-hero + .row.head { margin-top: 72px; }
+@media (max-width: 900px) {
+  .translation-hero { min-height: auto; padding: 48px var(--side) 0; }
+  .translation-hero-image {
+    position: static;
+    width: 100%;
+    height: auto;
+    margin-top: 32px;
+  }
+  .translation-hero h1, .translation-name, .translation-hero .lead, .translation-facts { max-width: 100%; }
+  .translation-facts { margin-top: 32px; }
+}
+@media (min-width: 901px) {
+  .case { padding-top: 0; }
+  .translation-hero { margin-inline: calc(-1 * var(--side)); }
+}
+</style>
+</head>
+<body id="top">
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>App Translation Service</b></div><nav class="sc-ruler" aria-label="Chapters" data-end=".sc-foot"><a href="#sc-1"><i>01</i><span>Project Overview</span></a><a href="#sc-2"><i>02</i><span>Exploration</span></a><a href="#sc-3"><i>03</i><span>New translation service</span></a><a href="#sc-4"><i>04</i><span>Prototype</span></a><a href="#sc-5"><i>05</i><span>Design Evaluation</span></a><a href="#sc-6"><i>06</i><span>New play console | 2019</span></a></nav></div></header>
+<main class="case">
+<section class="translation-hero" aria-labelledby="project-title">
+  <p class="translation-name">Orbis Play</p>
+  <h1 id="project-title">Translation Service for Apps on Google&nbsp;Play&nbsp;Console</h1>
+  <p class="translation-period">UI Design | 2016-2017 | Update 2019</p>
+  <p class="lead">The translation service is based on Google play store which helps the developers in play console to translate their app to reach global users.</p>
+  <dl class="translation-facts">
+    <div><dt>Duration</dt><dd>2016.10 – 2017.08 / 2019.06 – 2020.01</dd></div>
+    <div class="translation-team"><dt>Teamwork</dt><dd>♟♙</dd></div>
+    <div><dt>Role</dt><dd>UI/UX design</dd></div>
+    <div><dt>Client</dt><dd>Google Play Console</dd></div>
+  </dl>
+  <img class="translation-hero-image" src="../assets/work/translationservice/01.jpg" width="1828" height="1564" alt="Google Play Console translation order screen">
+</section>
+<section class="row head "><div class="cell"><h2 id="sc-1"><span class="translation-emphasis">01</span>   Project Overview</h2></div></section>
+<section class="row "><div class="cell"><p class="">Orbis is a localization platform to make content hosted on Google platforms (Android and Chrome Webstore apps, YouTube videos) available to users across every language. The mission is to enable Google platforms to make the world’s information universally accessible and useful. Since launched in May 2013, Orbis helped translate 6327 apps into 4.81 languages on average. According to the data in Aug 2016, there were 100 million installs for app translation monthly, 40% re-order within 6 months and 170 new users per month, which indicated the service need a better user experience and it was also a good opportunity to increase the impact of both platform and our team.</p></div></section>
+<section class="row "><div class="cell"><img class="translation-overview-image" src="../assets/work/translationservice/02.jpg" width="1056" height="548" alt="" loading="lazy"></div></section>
+<section class="row "><div class="cell"><p class="">The design proposal was based on product requirements and user pain points. Fully engaging with Play UX, the service design <span class="translation-emphasis">aimed to increase the proportion of apps which use Orbis, improve the purchase and after-sale experience, as well as increase our impact.</span> We would like any app developer to be able to start,  continue, and order translations through Orbis.</p></div></section>
+<section class="row multi translation-process"><div class="cell"><h4>Design process</h4></div><div class="cell"><img src="../assets/work/translationservice/03.jpg" width="635" height="242" alt="" loading="lazy"></div></section>
+<section class="row multi translation-comparison"><div class="cell"><img src="../assets/work/translationservice/04.jpg" width="1280" height="727" alt="" loading="lazy">
+<h3>Before - since 2013</h3></div><div class="cell"><img src="../assets/work/translationservice/05.jpg" width="1280" height="844" alt="" loading="lazy">
+<h3>New design - update in 2017</h3></div></section>
+<section class="row head "><div class="cell"><h2 id="sc-2"><span class="translation-emphasis">02</span>   Exploration</h2></div></section>
+<section class="row "><div class="cell"><p class="">To <span class="translation-emphasis">find the opportunities to update the service and increase the number of developers to use this translation service</span>, we analyzed the previous purchase flow, then acquired insights about potential user pain points, usability issues and conversion rate reducing, partially through heuristic evaluation.</p></div></section>
+<section class="row translation-purchase-flow"><div class="cell"><h3>|  Previous purchase flow study</h3>
+<img src="../assets/work/translationservice/06.jpg" width="1600" height="1061" alt="" loading="lazy"></div></section>
+<section class="row translation-insights-heading"><div class="cell"><h3>|  Insights</h3></div></section>
+<section class="row multi translation-insights" style="--cols:repeat(4, minmax(0, 1fr));--gap:20px"><div class="cell"><div class="translation-insight-image"><img src="../assets/work/translationservice/07.jpg" width="400" height="280" alt="" loading="lazy"><span>01</span></div>
+<p class="">The entrance was hard to find. Few developers knew this service.</p></div><div class="cell"><div class="translation-insight-image"><img src="../assets/work/translationservice/08.jpg" width="400" height="280" alt="" loading="lazy"><span>02</span></div>
+<p class="">The information hierarchy was messy. Some contents were not clear enough for users to understand.</p></div><div class="cell"><div class="translation-insight-image"><img src="../assets/work/translationservice/09.jpg" width="400" height="280" alt="" loading="lazy"><span>03</span></div>
+<p class="">Developers didn&#x27;t know about the translation provider and had no idea what to select, while they believed the provider was one of the primary factor of their purchase.</p></div><div class="cell"><div class="translation-insight-image"><img src="../assets/work/translationservice/10.jpg" width="400" height="240" alt="" loading="lazy"><span>04</span></div>
+<p class="">After-sale experience was uncompleted.</p></div></section>
+<section class="row translation-ab-heading"><div class="cell"><h3>|  AB testing</h3></div></section>
+<section class="row "><div class="cell"><p class="">Meanwhile, through A/B testing, it was found that when we selected a default service provider for users the conversion rate increased 1.2%, compared with asking users to select a provider. Besides, we also did A/B testing to find if the onboarding page could help users know about our service, improve user experience and increase clicks/orders.</p></div></section>
+<section class="row multi" style="--cols:361fr 380fr;--gap:59px"><div class="cell"><img src="../assets/work/translationservice/11.jpg" width="900" height="482" alt="" loading="lazy"></div><div class="cell"><img src="../assets/work/translationservice/12.jpg" width="900" height="477" alt="" loading="lazy"></div></section>
+<section class="row multi translation-experiment"><div class="cell"><p class="">Select provider update ↑</p>
+<p class="">Onboarding page experiment→</p></div><div class="cell"><img src="../assets/work/translationservice/13.jpg" width="1120" height="470" alt="" loading="lazy"></div></section>
+<section class="row multi translation-ideation"><div class="cell"><h3>|  Ideation</h3></div><div class="cell"><img src="../assets/work/translationservice/14.jpg" width="1120" height="649" alt="" loading="lazy"></div></section>
+<section class="row head "><div class="cell"><h2 id="sc-3"><span class="translation-emphasis">03</span>   New translation service</h2></div></section>
+<section class="row multi translation-goals">
+<div class="cell"><h4>Objectives</h4><ul>
+<li class="">Help new users onboard</li>
+<li class="">Reduce latency</li>
+<li class="">Decrease the cancellation rate</li>
+<li class="">Make the use of the translation service smooth, reliable and effective</li>
+<li class="">Increase the service&#x27;s impact</li>
+</ul></div>
+<div class="cell"><h4>Design specification</h4><ul>
+<li>Material design</li>
+<li>Google play console design spec</li>
+</ul></div>
+</section>
+<section class="row translation-research"><div class="cell"><h3>Evaluative research</h3>
+<ul>
+<li class="">Methodology: Screen interviews</li>
+<li class="">Goal: Evaluate the new (1st mocks ) user flow</li>
+<li class="">Usability Testing Findings<br>+ New users know little about our service.<br>+ Users are concerned about the quality of service provider.<br>+ Users feel confused about the name of the content which are needed to add.<br>+ Users have troubles in applying translation.</li>
+<li class="">Solutions: Mocks below with red border</li>
+</ul></div></section>
+<section class="row "><div class="cell"><img src="../assets/work/translationservice/15.jpg" width="1600" height="1023" alt="" loading="lazy"></div></section>
+<section class="row head "><div class="cell"><h2 id="sc-4"><span class="translation-emphasis">04</span>   Prototype</h2></div></section>
+<section class="row translation-prototype-board"><div class="cell"><img src="../assets/work/translationservice/16.jpg" width="2048" height="1108" alt="" loading="lazy"></div></section>
+<section class="row head "><div class="cell"><h2 id="sc-5"><span class="translation-emphasis">05</span>   Design Evaluation</h2></div></section>
+<section class="row multi translation-evaluation" style="--cols:480fr 288fr;--gap:32px"><div class="cell"><img src="../assets/work/translationservice/17.jpg" width="960" height="589" alt="" loading="lazy"></div><div class="cell"><img src="../assets/work/translationservice/18.jpg" width="624" height="544" alt="" loading="lazy"></div></section>
+<section class="row head "><div class="cell"><h2 id="sc-6"><span class="translation-emphasis">06</span>   New play console | 2019</h2></div></section>
+<section class="row "><div class="cell"><p class="">In compliance with the Play Console 2019 new version, the service was updated with new UI components. The new interface following Play Console UX spec, picked up the optimal components as well as found a balance between Play UI and its features. The final interfaces were polished multiple rounds and approved by ENG team and Play UX team.</p></div></section>
+<section class="row translation-prototype" aria-label="2019 interactive prototype">
+  <iframe title="Create a new translation order — Figma prototype" src="https://embed.figma.com/proto/yV3tAc5JaF3titjtEpuQOB/translation-service-2019?node-id=3%3A41&amp;scaling=contain&amp;page-id=0%3A1&amp;starting-point-node-id=3%3A42&amp;embed-host=share&amp;hide-ui=1" allowfullscreen></iframe>
+</section>
+</main>
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google, Product Design, 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+</body>
+</html>

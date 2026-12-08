@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" class="wellness">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Wellness Revolution · DING Yue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;600&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,500;6..12,600&display=swap">
+<link rel="stylesheet" href="case.css">
+<!-- site-chrome -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js" defer></script>
+<!-- /site-chrome -->
+<style>/* Wellness Revolution page: the original site's look */
+.case { --tw: #7b2ff7; }
+.case h2 .n { color: var(--tw); margin-right: .35em; }
+.case h4 { line-height: 24px; }
+.case p, .case li { font-size: 16px; line-height: 28px; font-weight: 400; }
+.case p.b, .case li.b { font-weight: 400; }
+.row.ov-intro { display: grid; grid-template-columns: auto 1fr; column-gap: 48px; align-items: center; border-top: 2px dotted #e3e3e3; border-bottom: 2px dotted #e3e3e3; padding: 20px 0; }
+.ov-intro-logos {
+  display: grid;
+  grid-template-columns: 128px 144px;
+  column-gap: 24px;
+  align-items: center;
+  padding-left: 24px;
+}
+.ov-intro-goldsmiths { overflow: hidden; }
+/* Show the Goldsmiths half of the combined image at its original display scale. */
+.ov-intro-goldsmiths img { width: 200%; max-width: none; }
+.ov-intro-wellness {
+  padding-left: 24px;
+  border-left: 1px solid #d8d8d8;
+}
+.row.ov-intro p {
+  min-height: 64px;
+  align-content: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.row.ov-intro a { color: var(--tw); text-decoration: none; font-weight: 400; }
+.row.box { background: #f4f2fd; padding: 28px 40px 23px; }
+.row.box .cell { gap: 16px; }
+.row.box h4 { font-size: 16px; }
+.row.box ul { padding-left: 2.2em; gap: 0; }
+.row.dl { margin-top: 56px; display: grid; grid-template-columns: 1fr 157px 85px; align-items: center; border-top: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; padding: 34px 0; }
+.row.dl .t { font-size: 16px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+.row.dl .sz { font-size: 13px; color: var(--ink); line-height: 1; }
+.row.dl a { color: #2b2be0; display: inline-flex; width: 22px; }
+.case a.tl { color: var(--tw); text-decoration: none; }
+.row.dl a:hover { opacity: .7; }
+@media (max-width: 760px) { .row.ov-intro { grid-template-columns: 1fr; row-gap: 16px; } .row.dl { grid-template-columns: 1fr auto auto; column-gap: 20px; } }
+.row.personas { position: relative; isolation: isolate; padding: 30px 0 60px; }
+.row.personas::before { content: ""; position: absolute; inset: 0 51px; background: #f4f2fd; z-index: -1; }
+.row.personas h4 { font-size: 16px; padding-left: 91px; }
+.row.personas .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; margin-top: 24px; }
+@media (max-width: 760px) { .row.personas .pc { grid-template-columns: 1fr; gap: 20px; } .row.personas::before { inset: 0 16px; } .row.personas h4 { padding-left: 32px; } }
+.row.crit { display: grid; grid-template-columns: repeat(4, 1fr); }
+.row.crit div { aspect-ratio: 5 / 3; display: grid; place-items: center; text-align: center; padding: 0 12px; font-family: var(--f-head); font-weight: 600; font-size: 17px; line-height: 1.3; color: var(--ink); }
+.row.crit div:nth-child(1) { background: var(--tw); color: #fff; }
+.row.crit div:nth-child(2) { background: #f0b3f5; }
+.row.crit div:nth-child(3) { background: #b0f0fc; }
+.row.crit div:nth-child(4) { background: #f9e65a; }
+@media (max-width: 760px) { .row.crit { grid-template-columns: 1fr 1fr; } }
+.row.issues ul { list-style: none; padding: 0; margin: 24px 0 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.row.issues li { flex: none; width: var(--d); aspect-ratio: 1; border-radius: 50%; background: var(--c); display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.row.issues li:nth-child(n+5) { font-size: 12px; }
+@media (max-width: 760px) { .row.issues ul { flex-wrap: wrap; } }
+.row.viewer .stage { height: 560px; display: flex; justify-content: center; align-items: center; }
+.row.viewer .stage img { width: auto; height: 100%; max-width: 100%; object-fit: contain; }
+@media (max-width: 760px) { .row.stories table { min-width: 560px; } .row.viewer .arr { display: none; } .row.viewer .stage { height: auto; } .row.viewer .stage img { width: 100%; height: auto; } }
+.row.viewer .stage img[hidden] { display: none; }
+.row.viewer .vcap { margin-top: 10px; font-size: 13px; line-height: 1.5; color: #666; text-align: center; }
+.row.viewer .frame { position: relative; }
+.row.viewer .arr { position: absolute; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 8px; font: 400 22px/1 var(--f-body); color: var(--ink); cursor: pointer; }
+.row.viewer .arr.prev { right: calc(100% + 12px); }
+.row.viewer .arr.next { left: calc(100% + 12px); }
+.row.viewer .arr:disabled { color: #c4c4c4; cursor: default; }
+.row.viewer .thumbs { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.row.viewer .th { border: 0; background: none; padding: 0; cursor: pointer; opacity: .4; transition: opacity .15s; }
+.row.viewer .th:hover, .row.viewer .th.on { opacity: 1; }
+.row.viewer .th img { height: 64px; width: auto; display: block; }
+.row.demos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.row.demos video { width: 100%; height: auto; aspect-ratio: 414 / 896; object-fit: contain; background: #fff; }
+@media (max-width: 760px) { .row.demos { grid-template-columns: repeat(2, 1fr); } }
+figure.cap { margin: 0; }
+figure.cap figcaption { margin-top: 10px; font-size: 13px; line-height: 1.5; color: #666; text-align: center; }
+.case h2.md { font-size: 20px; }
+.row.dl.md-dl { margin-top: 24px; }
+.row.stories { overflow-x: auto; }
+.row.stories table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.row.stories th, .row.stories td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1.5px solid #dcdcdc; font-weight: 400; }
+.row.stories thead th { background: #efefef; font-style: italic; text-align: center; color: var(--ink); }
+.row.stories tbody th { width: 20%; color: var(--ink); }
+.row.stories tr.g th, .row.stories tr.g td { background: #efefef; }
+.row.stories ul, .row.stories ol { margin: 0; padding-left: 3.2em; gap: 0; display: block; }
+.row.stories li { font-size: 14px; line-height: 1.45; padding-left: .4em; }
+.row.stories .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.row:has(> .cell > p:first-child) + .row:has(> .cell > p:first-child) { margin-top: 12px; }
+.case ul.tight { gap: 0; }
+.case ul.tight li { line-height: 28px; }
+.gb { background: #fafafa; }
+.gb > img { mix-blend-mode: multiply; }
+.bd { border: 1px solid #efefef; }
+.gb.pt { padding-top: 24px; }
+.case-content { display: flow-root; padding-top: var(--overview-top-space); padding-bottom: 112px; }
+.case-content > .row.head:first-child { margin-top: 0; }
+/* opening and closing images fill the screen under the header; a script turns them like whole pages */
+.row.screen-panel {
+  margin-top: 0;
+  height: calc(100vh - var(--wellness-header-height));
+  height: calc(100dvh - var(--wellness-header-height));
+  overflow: hidden;
+}
+.screen-panel > img { width: 100%; height: 100%; object-fit: cover; }
+/* the cover runs edge to edge at its own proportions: never cropped, never narrowed */
+.row.screen-panel.cover-panel { height: auto; }
+.cover-panel > img { width: 100%; height: auto; }
+html.wellness {
+  --wellness-header-height: 49px;
+  --overview-top-space: 88px;
+  scroll-padding-top: var(--wellness-header-height);
+}
+.wellness .case h2[id] { scroll-margin-top: 15px; }
+#sc-1 { scroll-margin-top: var(--overview-top-space); }
+@media (max-width: 760px) {
+  .row.screen-panel, .screen-panel > img { height: auto; }
+}
+@media print {
+  .row.screen-panel, .screen-panel > img { height: auto; }
+}
+/* Prototyping images: edge to edge (no side margins), up to 1280px */
+.row.wide-proto { max-width: none; width: auto; margin-inline: calc(-1 * var(--side)); }
+.row.wide-proto > * { max-width: 1280px; margin-inline: auto; }
+.row.demos.wide-proto { max-width: 1280px; margin-inline: max(calc(-1 * var(--side)), calc((100% - 1280px) / 2)); }
+.row.wide-proto figcaption { padding-inline: var(--side); }
+.row.demo-cap p { font-size: 13px; line-height: 1.5; color: #666; text-align: center; }
+/* the chapter bar stops short of the window's right edge, mirroring the header's left padding */
+@media (min-width: 761px) { html.wellness .sc-ruler { margin-right: var(--sc-pad, 36px); } }
+</style>
+</head>
+<body id="top">
+<!-- site-header -->
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>Wellness Revolution</b></div><nav class="sc-ruler" aria-label="Chapters" data-from-first data-end="#more-details"><a href="#sc-1"><i>01</i><span>Project Overview</span></a><a href="#sc-2"><i>02</i><span>Background Research</span></a><a href="#sc-3"><i>03</i><span>User Study</span></a><a href="#sc-4"><i>04</i><span>Findings and Insights</span></a><a href="#sc-5"><i>05</i><span>Ideate</span></a><a href="#sc-6"><i>06</i><span>Prototyping</span></a><a href="#sc-7"><i>07</i><span>Formative Evaluation</span></a></nav></div></header>
+<!-- /site-header -->
+<main class="case" style="padding-top:0">
+<section class="row bleed screen-panel cover-panel"><img src="../assets/work/masterproject/01.jpg?v=4k" width="3840" height="2160" alt="Eudemonium app screens on the project cover"></section>
+<div class="case-content">
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-1"><span class="n">01</span>Project Overview</h2></div></section>
+<section class="row ov-intro" style="--w:880px">
+  <div class="ov-intro-logos">
+    <div class="ov-intro-goldsmiths"><img src="../assets/work/masterproject/02.jpg" width="900" height="147" alt="Goldsmiths, University of London" loading="lazy"></div>
+    <div class="ov-intro-wellness"><img src="../assets/work/masterproject/02-twr.jpg" width="340" height="120" alt="The Wellness Revolution" loading="lazy"></div>
+  </div>
+  <p><a href="https://thewellnessrevolution.co.uk/" target="_blank" rel="noopener">The Wellness Revolution</a> is a pioneering startup company aiming to reimagine the workplace to unleash human potential and help organisations create cultures of happiness.</p>
+</section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Eudemonium™ is a custom-built product for the culture and employee wellbeing of small/medium enterprises, which provides insights and solutions to happier, more productive teams and cultures. It will allow employees to track their well-being states, support them with personal growth, and collect autonomous data for employers to develop a happier and healthier workplace culture. The project discovered UX solutions for employees’ well-being, especially the user experience regarding collecting individual wellness data. It explored UX approaches to improving user engagement and attempted to provide employees with a delightful experience to track as well as enhance their wellness states.</p></div></section>
+<section class="row box" style="--w:880px"><div class="cell"><h4>Research questions</h4>
+<ul>
+<li class="b">How to encourage employees to use the platform from the perspective of UX design?</li>
+<li class="b">How to make employees happy to track their wellness states?</li>
+</ul></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The final outcome of the project is a set of mockups demonstrating the fundamental user flow of self-reporting wellness states and corresponding reinforcement features based on a series of preceding user studies; then through usability testing, the study attempts to help the company to explore the feasibility, user preference, product directions and acquire insights of the future development.</p></div></section>
+<section class="row " style="--w:880px"><div class="cell"><h4>Design process</h4></div></section>
+<section class="row " style="--w:880px;margin-top:20px"><div class="cell"><img src="../assets/work/masterproject/03-crop.jpg?v=4k" width="2262" height="1336" alt="Design process from May to August: research, empathy, define, ideate, prototype and validation" loading="lazy"></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-2"><span class="n">02</span>Background Research</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><div class="gb pt"><img src="../assets/work/masterproject/04-crop.jpg?v=4k" width="3840" height="1879" alt="Background research: care for employees’ wellbeing, UX challenges, mHealth technology and benchmark study, with the insights from each" loading="lazy"></div></div></section>
+<section class="row " style="--w:880px"><div class="cell"><div class="bd"><img src="../assets/work/masterproject/05-row.jpg?v=4k" width="3996" height="518" alt="Target mobile platform: employees are the primary users; employers and professionals are stakeholders" loading="lazy"></div></div></section>
+<section class="row dl" style="--w:880px"><span class="t">Conceptual &amp; Architectural Proposal</span><span class="sz">294KB</span><a href="../assets/master-project-conceptual-architectural-proposal.pdf" target="_blank" rel="noopener" aria-label="Download Conceptual &amp; Architectural Proposal (PDF)"><svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 2v14M5 10l6 6 6-6M1 21h20"/></svg></a></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-3"><span class="n">03</span>User Study</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">To achieve the primary research objectives, I intended to acquire both qualitative and quantitative data to gain a holistic understanding of the target users and their preferences. Since the product is at the initial step of design, I anticipated acquiring formative, elaborated and qualitative users’ thoughts about the product concepts through interviews and obtaining quantitative data on user feelings of general wellness apps through surveys.</p></div></section>
+<section class="row box" style="--w:880px"><div class="cell"><h4>Goals</h4>
+<ul>
+<li class="b">Understand employees’ requirements and needs regarding wellness in the workplace;</li>
+<li class="b">Learn about employees’ user experience and user habits of wellness tracking apps;</li>
+<li class="b">Find out employees’ preferences and expectations of the wellness tracking apps provided by their companies.</li>
+</ul></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The interview contained two parts that separately focused on the user’s thoughts about their workplace culture and their user experience of wellness products. The online survey collected quantitative data on user preferences and objections, exploring their likely motivations, discontinue reasons and preferred user behaviour.</p></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-4"><span class="n">04</span>Findings and Insights</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">8 interviewees participated in the interview and <a class="tl" href="https://7s8ssm8d2ya.typeform.com/report/mxtUc40t/j51LsVqx975lJ0Ph" target="_blank" rel="noopener">90 responses</a> to the online survey were received, 86 of which were included in the analysis.</p>
+<div class="gb"><img src="../assets/work/masterproject/07-nobanner.jpg?v=4k" width="3840" height="1549" alt="Questionnaire with 86 responses and interviews with 8 participants" loading="lazy"></div></div></section>
+<section class="row issues" style="--w:880px"><p>The wellness issues participants reported most often:</p><ul><li style="--d:166px;--c:#e1cefc">Mental<br>Wellbeing<br>(53%)</li><li style="--d:154px;--c:#adecfd">Emotional<br>Wellbeing<br>(50%)</li><li style="--d:139px;--c:#ffc7d8">Burnout<br>(41%)</li><li style="--d:117px;--c:#ffd7fa">Physical<br>Wellbeing<br>(32%)</li><li style="--d:103px;--c:#fae5f8">Occupational<br>Wellbeing<br>(22%)</li><li style="--d:90px;--c:#a9f2f9">Financial<br>Wellbeing<br>(17%)</li></ul></section>
+<section class="row " style="--w:880px;margin-top:72px"><div class="cell"><p class="">The tables below are elaborating the user study findings and opportunities generated.</p></div></section>
+<section class="row viewer" style="--w:880px;margin-top:12px"><div class="frame"><button type="button" class="arr prev" aria-label="Previous image" disabled>←</button><div class="stage"><img src="../assets/work/masterproject/11.jpg" width="1600" height="972" alt="Views from each interviewee" data-cap="Views from each interviewee"><img hidden src="../assets/work/masterproject/09-hd.jpg" width="2180" height="2080" alt="Interview findings sorted into symptoms, causes and opportunities" data-cap="Interview findings sorted into symptoms, causes and opportunities"><img hidden src="../assets/work/masterproject/12.jpg?v=4k" width="3840" height="2160" alt="Interview and survey results sorted into findings, insights and opportunities" data-cap="Interview and survey results sorted into findings, insights and opportunities"><img hidden src="../assets/work/masterproject/10.jpg" width="1288" height="986" alt="Opportunities from the interviews and survey, analysed on an impact–effort quadrant" data-cap="Opportunities from the interviews and survey, analysed on an impact–effort quadrant"></div><button type="button" class="arr next" aria-label="Next image">→</button></div><p class="vcap">Views from each interviewee</p><div class="thumbs"><button type="button" class="th on" aria-label="Show image 1" aria-current="true"><img src="../assets/work/masterproject/11.jpg" alt=""></button><button type="button" class="th" aria-label="Show image 2"><img src="../assets/work/masterproject/09-hd.jpg" alt=""></button><button type="button" class="th" aria-label="Show image 3"><img src="../assets/work/masterproject/12.jpg?v=4k" alt=""></button><button type="button" class="th" aria-label="Show image 4"><img src="../assets/work/masterproject/10.jpg" alt=""></button></div></section>
+<section class="row personas" style="--w:982px;margin-top:72px"><h4>Personas &amp; user stories</h4><div class="pc"><img src="../assets/work/masterproject/13.jpg?v=4k" width="1656" height="816" alt="Persona 1: Steve, 25, sales" loading="lazy"><img src="../assets/work/masterproject/14.jpg?v=4k" width="1656" height="816" alt="Persona 2: Abby, 30, product manager" loading="lazy"></div></section>
+<section class="row stories" style="--w:880px;margin-top:16px"><table>
+<thead><tr><th scope="col"><span class="vh">Item</span></th><th scope="col">User story 1</th><th scope="col">User story 2</th></tr></thead>
+<tbody>
+<tr><th scope="row">User end goals</th><td>Maintain health and share ideas and insights with others</td><td>Maintain health and form a good habit</td></tr>
+<tr class="g"><th scope="row">Product requirements</th><td colspan="2"><ul><li>Connected with organisation email/accounts</li><li>Users have to answer several questions to self-report their wellness states.</li></ul></td></tr>
+<tr><th scope="row" rowspan="2">Activities and steps</th><td colspan="2"><ol start="0"><li>Onboarding and login</li><li>Answer daily questions to track wellness states</li><li>Pick personal wellness goals and record progress</li></ol></td></tr>
+<tr><td><ol start="3"><li>Share insights and achievements.</li><li>View the leadership board</li><li>Organise and participate in team-building activities</li></ol></td><td><ol start="3"><li>Check wellness diary and personal dashboard</li><li>Add personal goals</li><li>View activity history</li></ol></td></tr>
+</tbody></table></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-5"><span class="n">05</span>Ideate</h2></div></section>
+<section class="row box" style="--w:880px"><div class="cell"><h4>Objectives</h4>
+<ul>
+<li class="b">Making the user experience of data collecting fun and easy.</li>
+<li class="b">Explore killer features and UX solutions to improve user engagement.</li>
+<li class="b">Build a demonstration to show the product’s fundamentals.</li>
+</ul></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Combining the user study insights and company requirements, I decided to design for one of the basic features – complete daily questions and pick personal wellness goals.</p></div></section>
+<section class="row " style="--w:880px"><div class="cell"><img src="../assets/work/masterproject/16.jpg?v=4k" width="3840" height="2160" alt="Fundamental user flow: onboarding, daily questions, wellness goals, daily tasks and rewards" loading="lazy"></div></section>
+<section class="row " style="--w:880px"><div class="cell"><h4>Design Criteria</h4></div></section>
+<section class="row crit" style="--w:880px;margin-top:24px"><div>Customisability</div><div>Simple &amp; Quick Tasks</div><div>Easy-to-use</div><div>Delight</div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-6"><span class="n">06</span>Prototyping</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The project focused on five user tasks on the subject of the primary user flow that is completing daily questions and picking personal wellness goals.</p>
+<ul class="tight">
+<li class="">First-time users onboarding - login</li>
+<li class="">Complete onboarding survey and pick a wellness goal</li>
+<li class="">Complete daily questions</li>
+<li class="">Check daily tasks and add a personal goal</li>
+<li class="">View personal journey</li>
+</ul></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The onboarding flow is designed for first-time users to collect their essential wellness information and help them quickly learn about the app’s functions. The key tasks at the initial stage are separately completing daily questions and accomplishing personal wellness goals. The personal journey flow is related to the reward system.</p></div></section>
+<section class="row wide-proto"><figure class="cap"><div class="gb"><img src="../assets/work/masterproject/17.jpg?v=4k" width="3840" height="2160" alt="Sketches" loading="lazy"></div><figcaption>Sketches</figcaption></figure></section>
+<section class="row wide-proto"><figure class="cap"><img src="../assets/work/masterproject/18.jpg?v=4k" width="3840" height="2160" alt="Lo-fi prototype" loading="lazy"><figcaption>Lo-fi prototype</figcaption></figure></section>
+<section class="row wide-proto"><figure class="cap"><img src="../assets/work/masterproject/19.jpg?v=4k" width="3840" height="2160" alt="Hi-fi prototype version 1" loading="lazy"><figcaption>Hi-fi prototype version 1</figcaption></figure></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The prototype was developed within the design-evaluation-redesign cycles. The final mockup was developed from paper sketches of several design proposals, lo-fi prototypes, design iterations and separately corresponding reviews with TWR. In the design critique with TWR, I found the first version of the mockup did not match the brand style; thus I modified the mockup visual style closer to the brand style, simplified the avatar elements, and added more pages to make the user flow more coherent, making it ready for the next evaluation.</p></div></section>
+<section class="row wide-proto"><figure class="cap"><img src="../assets/work/masterproject/20.jpg?v=4k" width="3840" height="2160" alt="Mockup" loading="lazy"><figcaption>Mockup</figcaption></figure></section>
+<section class="row demos wide-proto"><video src="../assets/work/masterproject/task-1.mp4" poster="../assets/work/masterproject/21.jpg" width="414" height="896" controls playsinline preload="none" aria-label="Task 1 demo: First-time users onboarding"></video><video src="../assets/work/masterproject/task-2.mp4" poster="../assets/work/masterproject/22.jpg" width="414" height="896" controls playsinline preload="none" aria-label="Task 2 demo: Complete onboarding survey and pick wellness goals"></video><video src="../assets/work/masterproject/task-3.mp4" poster="../assets/work/masterproject/23.jpg" width="414" height="896" controls playsinline preload="none" aria-label="Task 3 demo: Complete daily questions"></video><video src="../assets/work/masterproject/task-4.mp4" poster="../assets/work/masterproject/24.jpg" width="414" height="896" controls playsinline preload="none" aria-label="Task 4 demo: Check daily tasks and add a personal goal"></video><video src="../assets/work/masterproject/task-5.mp4" poster="../assets/work/masterproject/25.jpg" width="414" height="896" controls playsinline preload="none" aria-label="Task 5 demo: View personal journey"></video></section>
+<section class="row demo-cap" style="--w:880px;margin-top:10px"><p>Demo videos of the five user tasks</p></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-7"><span class="n">07</span>Formative Evaluation</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Four users ultimately participated in the focus group. The preplanned script contained two general questions: “what do you think of the design” and “do you have any questions”. After going through the user flows, participants discussed their thoughts and questions about the design.</p></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Overall, the participants felt it was simple and easy to understand and use for the overall design, and the question patterns were good. The features provided in the mockup can roughly meet their needs. Since there were only 4 participants with diverse opinions in some design, I selected feedback with better reasonability and fewer biases. Besides, the participants also indicated that a process that took a long time to understand or finish would make them stop using it.</p></div></section>
+<section class="row " style="--w:880px;margin-top:56px"><figure class="cap"><img src="../assets/work/masterproject/26.jpg?v=4k" width="3840" height="2160" alt="Formative evaluation findings and solutions" loading="lazy"><figcaption>Formative evaluation findings and solutions</figcaption></figure></section>
+</div>
+<section class="row bleed screen-panel" id="overview"><img src="../assets/work/masterproject/27.jpg?v=4k" width="3840" height="2150" alt="Eudemonium app screens" loading="lazy"></section>
+<section class="row head" id="more-details" style="--w:880px"><div class="cell"><h2 class="md">More details</h2></div></section>
+<section class="row dl md-dl" style="--w:880px"><span class="t">Project thesis</span><span class="sz">1.5 MB</span><a href="../assets/master-project-thesis.pdf" target="_blank" rel="noopener" aria-label="Download Project thesis (PDF)"><svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 2v14M5 10l6 6 6-6M1 21h20"/></svg></a></section>
+</main>
+<!-- site-footer -->
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></div><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+<!-- /site-footer -->
+<script>
+(() => {
+  // Whole-screen page turns: cover -> start of the text, and end of the text -> closing overview.
+  const header = document.querySelector('.sc-head');
+  const content = document.querySelector('.case-content');
+  const overview = document.getElementById('overview');
+  if (!header || !content || !overview) return;
+  const wide = matchMedia('(min-width: 761px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pageTop = el => el.getBoundingClientRect().top + scrollY - header.offsetHeight;
+  let animating = false, cooling = false, coolTimer, acc = 0, accTimer;
+
+  // where one scroll in direction dir should turn to, or null to scroll normally
+  const target = dir => {
+    if (!wide.matches) return null;
+    const y = scrollY, c = pageTop(content), o = pageTop(overview);
+    const screen = innerHeight - header.offsetHeight;
+    if (dir > 0 && y < c - 2) return c;                          // cover -> text
+    if (dir < 0 && y > 2 && y <= c + 2) return 0;                // text -> cover
+    if (dir > 0 && y >= o - screen - 100 && y < o - 2) return o; // end of text (its blank tail counts) -> overview
+    if (dir < 0 && y > o - screen + 2 && y <= o + 2) return o - screen; // overview -> end of text
+    return null;
+  };
+  const settle = () => {   // stay locked until the wheel/trackpad goes quiet, so momentum can't carry on
+    clearTimeout(coolTimer);
+    coolTimer = setTimeout(() => { cooling = false; }, 220);
+  };
+  const turn = y => {
+    animating = cooling = true;
+    const from = scrollY, dist = y - from, dur = reduced.matches ? 0 : 700, t0 = performance.now();
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const step = now => {
+      const t = dur ? Math.min(1, (now - t0) / dur) : 1;
+      scrollTo(0, from + dist * ease(t));
+      if (t < 1) requestAnimationFrame(step); else { animating = false; settle(); }
+    };
+    requestAnimationFrame(step);
+  };
+  const locked = () => animating || cooling;
+
+  addEventListener('wheel', e => {
+    if (e.ctrlKey) return;
+    if (locked()) { if (e.cancelable) e.preventDefault(); if (!animating) settle(); return; }
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const y = target(Math.sign(e.deltaY));
+    if (y === null) return;
+    if (e.cancelable) e.preventDefault();
+    acc += e.deltaMode ? e.deltaY * 32 : e.deltaY;
+    clearTimeout(accTimer);
+    accTimer = setTimeout(() => { acc = 0; }, 200);
+    if (Math.abs(acc) >= 24) { acc = 0; turn(y); }
+  }, { passive: false });
+
+  let touchY = null;
+  addEventListener('touchstart', e => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (touchY === null || !e.cancelable) return;
+    if (locked()) { e.preventDefault(); return; }
+    const dy = touchY - e.touches[0].clientY;
+    if (Math.abs(dy) < 8) return;
+    const y = target(Math.sign(dy));
+    if (y === null) { touchY = null; return; }
+    e.preventDefault();
+    if (Math.abs(dy) >= 32) { touchY = null; turn(y); }
+  }, { passive: false });
+
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (/^(INPUT|TEXTAREA|SELECT|BUTTON|VIDEO)$/.test(tag || '')) return;
+    const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (!dir) return;
+    if (locked()) { e.preventDefault(); return; }
+    const y = target(dir);
+    if (y === null) return;
+    e.preventDefault();
+    turn(y);
+  });
+})();
+
+document.querySelectorAll('.row.viewer').forEach(v=>{const im=[...v.querySelectorAll('.stage img')],th=[...v.querySelectorAll('.th')],cap=v.querySelector('.vcap'),p=v.querySelector('.arr.prev'),n=v.querySelector('.arr.next');let i=0;
+const go=k=>{i=Math.max(0,Math.min(im.length-1,k));im.forEach((e,j)=>e.hidden=j!==i);th.forEach((t,j)=>{t.classList.toggle('on',j===i);j===i?t.setAttribute('aria-current','true'):t.removeAttribute('aria-current');});if(cap)cap.textContent=im[i].dataset.cap||'';p.disabled=i===0;n.disabled=i===im.length-1;};
+th.forEach((b,k)=>b.onclick=()=>go(k));p.onclick=()=>go(i-1);n.onclick=()=>go(i+1);});
+</script>
+</body>
+</html>

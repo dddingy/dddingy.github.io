@@ -1,0 +1,19 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M21 21V3" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+<path d="M15.5 2V4H17.5V2H15.5Z" fill="currentColor"/>
+<path d="M15.5 11V13H17.5V11H15.5Z" fill="currentColor"/>
+<path d="M15.5 20V22H17.5V20H15.5Z" fill="currentColor"/>
+<path d="M11 2V4H13V2H11Z" fill="currentColor"/>
+<path d="M11 6.5V8.5H13V6.5H11Z" fill="currentColor"/>
+<path d="M11 11V13H13V11H11Z" fill="currentColor"/>
+<path d="M11 15.5V17.5H13V15.5H11Z" fill="currentColor"/>
+<path d="M11 20V22H13V20H11Z" fill="currentColor"/>
+<path d="M6.5 2V4H8.5V2H6.5Z" fill="currentColor"/>
+<path d="M6.5 11V13H8.5V11H6.5Z" fill="currentColor"/>
+<path d="M6.5 20V22H8.5V20H6.5Z" fill="currentColor"/>
+<path d="M2 2V4H4V2H2Z" fill="currentColor"/>
+<path d="M2 6.5V8.5H4V6.5H2Z" fill="currentColor"/>
+<path d="M2 11V13H4V11H2Z" fill="currentColor"/>
+<path d="M2 15.5V17.5H4V15.5H2Z" fill="currentColor"/>
+<path d="M2 20V22H4V20H2Z" fill="currentColor"/>
+</svg>

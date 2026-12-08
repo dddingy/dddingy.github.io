@@ -1,0 +1,153 @@
+/* Shared header + footer for every content page, drawn in the case-page system (Geist / Geist Mono, hairlines,
+   section hatching): DING! as the anchor and the chapters on a fine ruler with a reading cursor; at the foot
+   on its own grid-paper sheet: every case on one swipeable row, a full-width DING! drawn as a hatched section, and the links. sc- prefix. */
+.sc-head, .sc-foot {
+  --sc-ink: #1F2528; --sc-text: #3E4849; --sc-muted: #778083; --sc-faint: #A9B0B2;
+  --sc-line: #E6E8E8; --sc-rule: #D8DCDA; --sc-hatch: #E3E7E5; --sc-mark: #363D3C;
+  --sc-sans: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --sc-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --sc-w: 1180px; --sc-pad: 36px; --sc-h: 48px;
+}
+/* each case system has its own bare header / footer / nav rules: neutralise them */
+.sc-head, .sc-foot, .sc-ruler, .sc-block { margin: 0; border: 0; padding: 0; max-width: none; width: auto; float: none;
+  font-size: 13px; line-height: 1.4; letter-spacing: normal; text-transform: none; text-align: left; flex-wrap: nowrap;
+  font-family: var(--sc-sans); color: var(--sc-text); -webkit-font-smoothing: antialiased; }
+/* some systems give footer { display: grid; justify-items: center } — in block layout that would still shrink-and-centre our children */
+.sc-head, .sc-foot { justify-items: normal; align-items: normal; gap: normal; }
+.sc-head *, .sc-foot * { box-sizing: border-box; }
+/* anchor jumps (ruler ticks, Top ↑) land below the sticky bar */
+html:has(.sc-head) { scroll-padding-top: 64px; }
+.sc-head a, .sc-foot a { color: inherit; text-decoration: none; }
+.sc-head a:focus-visible, .sc-foot a:focus-visible { outline: 1px solid var(--sc-ink); outline-offset: 3px; }
+.sc-lab { font: 400 10px/1.4 var(--sc-mono); letter-spacing: .08em; color: var(--sc-muted); }
+
+/* ---------- header ---------- */
+.sc-head { position: sticky; top: 0; z-index: 50; background: #FFFFFF; border-bottom: 1px solid var(--sc-line); }
+/* full-bleed bar: DING! on the screen's left gutter, the ruler running on to the right edge, like the footer's ruler edge */
+.sc-in { height: var(--sc-h); padding-left: var(--sc-pad); display: flex; align-items: stretch; overflow-x: clip; }
+/* the anchor: DING! in ink */
+.sc-mark { position: relative; flex: none; display: flex; align-items: center; padding-right: 22px; }
+.sc-mark svg { display: block; height: 14px; width: auto; fill: var(--sc-ink); overflow: visible; }
+.sc-mark .sc-d { transform-box: fill-box; transform-origin: 50% 100%; }
+.sc-mark:hover .sc-d { animation: sc-ding .75s cubic-bezier(.3, 0, .2, 1); }
+.sc-title { flex: none; display: flex; align-items: baseline; gap: 10px; align-self: center; padding: 0 22px 0 4px; line-height: 18px; max-width: 30vw; }
+.sc-title .sc-lab { font-variant-numeric: tabular-nums; color: var(--sc-faint); }
+.sc-title b { font: 600 12.5px/18px var(--sc-sans); letter-spacing: -.01em; color: var(--sc-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the ruler: hairline ticks every 5px, longer every 25, hanging from the bar's bottom edge */
+.sc-ruler { position: relative; flex: 1; min-width: 0; margin: 0 0 0 20px; display: flex; gap: 18px; align-items: center; }
+.sc-ruler::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--sc-rule) 0 1px, transparent 1px 25px) bottom / 100% 6px no-repeat,
+              repeating-linear-gradient(90deg, var(--sc-line) 0 1px, transparent 1px 5px) bottom / 100% 3px no-repeat; }
+.sc-ruler a { position: relative; white-space: nowrap; font: 400 10px/1 var(--sc-mono); letter-spacing: .02em; color: var(--sc-muted); }
+.sc-ruler a i { font-style: normal; color: var(--sc-faint); margin-right: 5px; font-variant-numeric: tabular-nums; }
+.sc-ruler a:hover, .sc-ruler a.sc-at { color: var(--sc-ink); }
+.sc-ruler a.sc-at { font-weight: 600; }
+/* scripted pages: keep the plain link row hidden until the script has placed the ticks (no jump on load) */
+.sc-on .sc-head:not(.sc-js) .sc-ruler a { visibility: hidden; }
+/* with JS: each chapter is a numbered tick where it really starts in the article (lower row, by the ticks); the name
+   of the one you are in rides with the cursor on the row above, so nothing collides */
+.sc-js .sc-ruler { display: block; }
+.sc-js .sc-ruler a { position: absolute; top: 24px; left: 0; padding-left: 4px; font-size: 9px; }
+.sc-js .sc-ruler a i { margin: 0; }
+.sc-js .sc-ruler a span { position: absolute; left: 4px; top: -2px; padding: 2px 4px 2px 15px; background: #FFFFFF; color: var(--sc-ink); white-space: nowrap; opacity: 0; pointer-events: none; }
+.sc-js .sc-ruler a:hover span { opacity: 1; }
+.sc-js .sc-ruler a.sc-endl span { left: auto; right: calc(100% - 4px); padding: 2px 6px 2px 4px; }
+.sc-js .sc-ruler a::after { content: ""; position: absolute; left: 0; top: -1px; height: calc(var(--sc-h) - 23px); border-left: 1px solid var(--sc-rule); }
+.sc-js .sc-ruler a.sc-at::after, .sc-js .sc-ruler a.sc-done::after { border-color: var(--sc-mark); }
+.sc-js .sc-ruler a.sc-at i, .sc-js .sc-ruler a.sc-done i { color: var(--sc-ink); }
+.sc-fill { position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: var(--sc-ink); pointer-events: none; }
+.sc-cur { position: absolute; left: 0; bottom: 0; height: 36px; width: 0; border-left: 1px solid var(--sc-ink); pointer-events: none; display: none; }
+.sc-js .sc-cur { display: block; }
+.sc-cur::before { content: ""; position: absolute; left: -3px; top: -5px; width: 5px; height: 5px; background: var(--sc-ink); }
+.sc-cur em { position: absolute; left: 6px; top: -8px; display: flex; gap: 8px; white-space: nowrap; font: 500 10px/1 var(--sc-mono); font-style: normal; letter-spacing: .02em; color: var(--sc-ink); background: #FFFFFF; padding: 1px 4px 1px 2px; }
+.sc-cur em s { text-decoration: none; font-weight: 400; color: var(--sc-muted); font-variant-numeric: tabular-nums; }
+.sc-cur.sc-flip em { left: auto; right: 5px; padding: 1px 2px 1px 4px; }
+/* ---------- footer ---------- */
+/* the footer: "more work" stays on the white page (reading carries on), then the page ends on a pale grid board —
+   a ruler edge along its top answering the header's ruler — holding only the sign-off */
+.sc-foot { display: block; width: 100%; margin-top: 180px; }
+/* one value per case: --sc-tone (set on the footer; a pale tint). Every other colour on the board is mixed from it toward ink */
+.sc-board { --sc-board: var(--sc-tone, #F2F3F3); --sc-ink-base: #1F2528;
+  --sc-ink: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 96%); --sc-text: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 80%);
+  --sc-muted: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 55%); --sc-faint: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 34%);
+  --sc-line: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 7%); --sc-rule: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 13%);
+  --sc-mark: var(--sc-text); --sc-hatchline: color-mix(in oklab, var(--sc-board), var(--sc-ink-base) 20%);
+  position: relative; margin-top: 28px; padding-top: 56px; background-color: var(--sc-board); color: var(--sc-text);
+  background-image: linear-gradient(rgba(31, 37, 40, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 37, 40, .05) 1px, transparent 1px);
+  background-size: 16px 16px; background-position: -1px -1px; }
+.sc-board::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--sc-muted) 0 1px, transparent 1px 25px) top / 100% 6px no-repeat,
+              repeating-linear-gradient(90deg, var(--sc-faint) 0 1px, transparent 1px 5px) top / 100% 3px no-repeat; }
+.sc-fin { max-width: var(--sc-w); margin: 0 auto; padding: 0 var(--sc-pad); }
+/* more work: every case in homepage order, one row you can swipe / drag / step through; the one you are reading is marked */
+.sc-mhead { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: -12px; position: relative; z-index: 1; }
+.sc-mhead .sc-lab { font: 400 12px/1.4 var(--sc-sans); letter-spacing: normal; }
+.sc-mhead .sc-lab b { font-size: 14px; font-weight: 600; color: var(--sc-ink); margin-right: 10px; }
+.sc-nav { display: flex; gap: 6px; }
+.sc-nav button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--sc-rule); background: none; color: var(--sc-text);
+  font: 400 12px/1 var(--sc-sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.sc-nav button:hover:not(:disabled) { border-color: var(--sc-muted); color: var(--sc-ink); }
+.sc-nav button:disabled { opacity: .35; cursor: default; }
+.sc-nav button:focus-visible { outline: 1px solid var(--sc-ink); outline-offset: 2px; }
+/* a focus row: the card in the middle is in full colour; the others step back, grey out and fade (set per frame
+   from their distance to the centre in site-chrome.js), and both ends of the row dissolve */
+.sc-track { --sc-cw: clamp(176px, 17vw, 220px);
+  position: relative; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  padding: 22px calc(50% - var(--sc-cw) / 2) 24px; scrollbar-width: none; cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.sc-track::-webkit-scrollbar { display: none; }
+.sc-track.sc-drag { cursor: grabbing; scroll-snap-type: none; }
+.sc-track.sc-drag a { pointer-events: none; }
+.sc-track:focus-visible { outline: 1px solid var(--sc-muted); outline-offset: 4px; }
+.sc-card { flex: 0 0 var(--sc-cw); scroll-snap-align: center; transform-origin: 50% 50%; will-change: transform, opacity; transition: filter .3s; display: grid; gap: 12px; align-content: start; padding: 8px 8px 11px;
+  background: #FFFFFF; border: 1px solid var(--sc-line); transition: border-color .2s; user-select: none; -webkit-user-drag: none; }
+.sc-card:hover { border-color: var(--sc-faint); }
+.sc-th { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #FAFBFB; outline: 1px solid var(--sc-line); outline-offset: -1px; }
+.sc-th img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.sc-card:hover .sc-th img { transform: scale(1.04); }
+.sc-tx { display: grid; gap: 4px; min-width: 0; padding: 0 2px; }
+.sc-tx b { font: 600 13px/1.25 var(--sc-sans); letter-spacing: -.02em; color: var(--sc-ink); }
+.sc-tx .sc-lab { font-family: var(--sc-sans); letter-spacing: normal; color: var(--sc-muted); line-height: 1.45; min-height: 2.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sc-card[aria-current] { position: relative; border-color: var(--sc-mark); cursor: default; }
+/* A 2px hatched offset, clipped to the exposed right and bottom edges. */
+.sc-card[aria-current]::after { content: ""; position: absolute; inset: -1px; transform: translate(2px, 2px); pointer-events: none;
+  background: repeating-linear-gradient(-45deg, var(--sc-rule) 0 1px, transparent 1px 3px);
+  clip-path: polygon(calc(100% - 2px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 2px), calc(100% - 2px) calc(100% - 2px)); }
+.sc-card[aria-current] .sc-th img { transform: none; }
+.sc-th img[src*="year-in-studio-animated-cover.svg"] { object-fit: contain; object-position: center; background: #C6D2E4; }
+
+.sc-big { position: relative; }
+.sc-big svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sc-big .sc-gl { stroke: var(--sc-rule); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sc-big .sc-dl { stroke: var(--sc-faint); stroke-width: 1px; vector-effect: non-scaling-stroke; fill: none; }
+.sc-big .sc-ah { fill: var(--sc-faint); }
+.sc-big text { font: 400 3.4px var(--sc-mono); letter-spacing: .04em; fill: var(--sc-muted); font-variant-numeric: tabular-nums; }
+.sc-big .sc-sec path { fill: url(#sc-hatch); fill-rule: evenodd; stroke: var(--sc-ink); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.sc-big .sc-pb { fill: var(--sc-board); }
+.sc-big .sc-pl { stroke: var(--sc-hatchline); stroke-width: .38; }
+.sc-big .sc-d { fill: var(--sc-ink); transform-box: fill-box; transform-origin: 50% 100%; }
+.sc-big .sc-ring { fill: none; stroke: var(--sc-ink); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.sc-big.sc-in-view .sc-d { animation: sc-ding .95s cubic-bezier(.3, 0, .2, 1) .15s both; }
+.sc-big.sc-in-view .sc-ring { animation: sc-ring 1.4s cubic-bezier(.1, .6, .3, 1) .5s; }
+.sc-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 28px; padding: 14px 0 22px; border-top: 1px solid var(--sc-rule); }
+.sc-bar .sc-links { display: flex; gap: 20px; }
+.sc-bar a:hover { color: var(--sc-ink); }
+
+@keyframes sc-ding { 0% { transform: translateY(-60%); opacity: 0; } 42% { transform: translateY(0) scaleY(.75); opacity: 1; } 62% { transform: translateY(-18%); } 80% { transform: translateY(0) scaleY(.92); } 100% { transform: none; opacity: 1; } }
+@keyframes sc-ring { from { transform: scale(.6); opacity: .8; } to { transform: scale(4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sc-head *, .sc-foot * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 860px) {
+  .sc-head, .sc-foot { --sc-pad: 16px; }
+  .sc-title { display: none; }
+  .sc-ruler { margin: 0 14px; }
+  .sc-cur em b { display: none; }
+}
+@media (max-width: 720px) {
+  .sc-track { --sc-cw: 56vw; }
+  .sc-big text { display: none; }
+  .sc-bar { flex-wrap: wrap; row-gap: 6px; }
+  .sc-bar .sc-links { order: 3; width: 100%; flex-wrap: wrap; gap: 6px 16px; }
+}
+@media print { .sc-head { position: static; } }

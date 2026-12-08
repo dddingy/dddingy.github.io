@@ -1,0 +1,9 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.52505 6.95C8.71045 6.95 8.05005 6.2896 8.05005 5.475H6.05005C6.05005 7.3942 7.60585 8.95 9.52505 8.95V6.95ZM8.05005 5.475C8.05005 4.66038 8.71045 4 9.52505 4V2C7.60585 2 6.05005 3.55581 6.05005 5.475H8.05005ZM9.52505 4C10.3396 4 11 4.66038 11 5.475H13C13 3.55581 11.4442 2 9.52505 2V4ZM11 5.475V7.95H13V5.475H11ZM12 6.95H9.52505V8.95H12V6.95ZM14.475 8.95C16.3942 8.95 17.95 7.3942 17.95 5.475H15.95C15.95 6.2896 15.2896 6.95 14.475 6.95V8.95ZM17.95 5.475C17.95 3.55581 16.3942 2 14.475 2V4C15.2896 4 15.95 4.66038 15.95 5.475H17.95ZM14.475 2C12.5558 2 11 3.55581 11 5.475H13C13 4.66038 13.6604 4 14.475 4V2ZM12 8.95H14.475V6.95H12V8.95Z" fill="currentColor"/>
+<path d="M3 8H12V12H3V8Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M12 8H21V12H12V8Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M12 8H3V12H12M12 8V12M12 8H21V12H12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+<path d="M12 12H19.65V21H12V12Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M4.3501 12H12V21H4.3501V12Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M12 12H19.65V21H12M12 12V21M12 12H4.3501V21H12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+</svg>

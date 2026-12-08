@@ -1,0 +1,21 @@
+/* Figma 94:14709, expressed in the illustration's original 475px coordinate space.
+   The Figma card is scaled to 68.728%; the host scales the entire scene together. */
+.dashboard-page { padding: 11.64px; }
+.dashboard-heading { display: flex; align-items: center; justify-content: space-between; }
+.dashboard-heading h1 { margin: 4px 0 0; color: #252b36; font-size: 24px; line-height: normal; font-weight: 700; letter-spacing: -.7px; }
+.dashboard-actions { display: flex; align-items: stretch; gap: 5.82px; }
+.dashboard-actions > span { display: flex; align-items: center; justify-content: center; padding: 5.82px 11.64px; border-radius: 6px; font-size: 10px; line-height: normal; font-weight: 700; white-space: nowrap; }
+.dashboard-edit { border: 1px solid #e46242; color: #e76343; opacity: .8; }
+.dashboard-share { background: #e46242; color: #fff; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5.82px; height: 52.38px; margin-top: 11.64px; }
+.metrics > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0 11.64px; border: 1px solid #f8eae2; border-radius: 8px; background: #fff6f0; }
+.metrics strong { display: block; color: #d96747; font-size: 23px; line-height: normal; font-weight: 700; }
+.metrics span { display: block; color: #96919a; font-size: 9px; line-height: normal; white-space: nowrap; }
+.chart-panel { margin-top: 11.64px; padding: 10px 13px; border: 1px solid #eeeef2; border-radius: 8px; }
+.chart-title { display: flex; align-items: flex-start; justify-content: space-between; color: #252b36; font-size: 10px; line-height: normal; }
+.chart-title span { color: #d77858; }
+.bars { display: flex; align-items: flex-end; gap: 14px; height: 84px; padding-top: 6px; }
+.bars > div { flex: 1; min-width: 0; text-align: center; }
+.bars b { display: block; border-radius: 4px 4px 0 0; background: linear-gradient(0deg, #f3b59b, #e46242); }
+.bars small { display: block; padding-top: 4px; color: #9b9ba4; font-size: 8px; line-height: normal; }
+html.dark .dashboard-heading h1, html.dark .chart-title { color: #eee; }

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polyglot UI Solution · DING Yue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600&family=Poppins:wght@200;300;600&display=swap">
+<link rel="stylesheet" href="case.css">
+<style>
+.case { font-weight: 400; }
+.row:has(> .cell > p:first-child) + .row:has(> .cell > p:first-child) { margin-top: 14px; }
+.pg-no { color: #00897B; }
+.case > .row.wide { max-width: 1152px; }
+.case > .row.wide.pg-xl { max-width: 1280px; }
+.case > .row.bleed { background: #00887A; padding: 40px 0 48px; }
+.pg-ov { color: #fff; font-size: 20px; padding-left: calc(29 / 2400 * 100%); }
+.pg-crop { overflow: hidden; }
+.pg-crop img { margin-top: calc(-68 / 2400 * 100%); }
+.pg-band { background: #CBF0F8; margin: 0 calc(-1 * var(--side)); padding: 72px 24px 96px; }
+.pg-band-in { max-width: 1280px; margin: 0 auto; }
+.pg-band-lead { max-width: 880px; margin: 0 auto; }
+.pg-feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 20px; margin-top: 88px; }
+.pg-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; background: #fff; padding: 0 32px 36px; }
+.pg-shot { margin-top: -40px; aspect-ratio: 900 / 556; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.pg-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.pg-card h4 { margin-top: 20px; font-family: "Geist", var(--f-body); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.pg-card p { margin: 2px 0 0; font-size: 14px; line-height: 1.8; }
+@media (max-width: 720px) { .pg-feat { grid-template-columns: 1fr; } }
+.pg-embed iframe { display: block; width: 100%; height: calc(min(880px, 100vw - 2 * var(--side)) / 1.472 + 48px); border: 1px solid rgba(0, 0, 0, 0.1); }
+.pg-band + .row { margin-top: 56px; }
+.case > .row.pg-embed { margin-top: 14px; }
+.case > .row.pg-sub-h { margin-top: 64px; }
+.pg-sub-h .pg-sub-p { margin: -6px 0 0; }
+.pg-crit { display: flex; justify-content: space-between; margin-top: 20px; }
+.pg-dot { width: 128px; height: 128px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; color: #000; font-size: 16px; line-height: 1.3; }
+.pg-dot-1 { background: #CBF0F8; } .pg-dot-2 { background: #EEE8FF; } .pg-dot-3 { background: rgba(174, 239, 197, 0.5); } .pg-dot-4 { background: rgba(255, 214, 87, 0.5); } .pg-dot-5 { background: rgba(61, 155, 233, 0.3); }
+.pg-lib { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 24px; margin-top: 24px; }
+.pg-lib figure { margin: 0; display: grid; grid-template-rows: 1fr auto; }
+.pg-tile { background: #00887A; padding: 16px; }
+.pg-tile img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: top center; }
+.pg-lib figcaption { margin-top: 12px; }
+.pg-lib figcaption h4 { font-family: var(--f-body); font-size: 14px; font-weight: 400; color: var(--text); }
+.case > .row.pg-table { gap: 0; border-top: 1px solid #e3e3e3; border-left: 1px solid #e3e3e3; }
+.pg-table figure { margin: 0; padding: 24px; display: flex; flex-direction: column-reverse; }
+.pg-table figure { border-right: 1px solid #e3e3e3; border-bottom: 1px solid #e3e3e3; }
+.pg-table .pg-tile { background: none; padding: 0; }
+.pg-spec .pg-tile { background: #F5F5F5; padding: 24px; }
+.pg-table figcaption { margin: 0 0 16px; }
+.pg-table figcaption h4 { font-weight: 600; color: var(--ink); }
+.case > .row.pg-struct { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 20px; }
+.pg-struct h5 { margin: 0; font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--ink); }
+.pg-struct p { margin: 6px 0 0; font-size: 14px; line-height: 1.8; }
+@media (max-width: 720px) { .pg-crit { flex-wrap: wrap; justify-content: center; gap: 16px; } .pg-dot { width: 104px; height: 104px; font-size: 14px; } .pg-lib { grid-template-columns: 1fr; } .case > .row.pg-struct { grid-template-columns: 1fr 1fr; } }
+.pg-why { background: rgba(203, 240, 248, 0.4); padding: 24px 24px 20px; }
+.pg-hero { background: #00897B; color: #fff; font-weight: 300; margin: -56px calc(-1 * var(--side)) 0; padding: 96px var(--side) 0; text-align: center; }
+.pg-in { max-width: 800px; margin: 0 auto; }
+.pg-hero { position: relative; overflow: hidden; isolation: isolate; }
+.pg-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.2px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.4) 55%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.4) 55%, transparent 85%); animation: pg-drift 40s linear infinite; }
+.pg-hero::after { content: ""; position: absolute; z-index: -1; width: 70vw; height: 70vw; left: 15vw; top: -35vw; border-radius: 50%; background: radial-gradient(closest-side, rgba(174,239,197,.22), transparent); animation: pg-glow 18s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes pg-drift { to { background-position: 24px 24px; } }
+@keyframes pg-glow { from { transform: translateX(-12vw); } to { transform: translateX(12vw); } }
+@media (prefers-reduced-motion: reduce) { .pg-hero::before, .pg-hero::after { animation: none; } }
+.pg-hero h1 { color: #fff; font-size: clamp(32px, 5vw, 64px); }
+.pg-hero p { margin: 0; }
+.pg-hero .pg-desc { margin-top: 40px; font-family: "Inter Variable", Inter, Arial, sans-serif; font-size: 15px; font-weight: 400; line-height: 1.55; }
+.pg-meta { margin-top: 40px !important; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 56px; font-size: 14px; color: #AEEFC5; }
+.pg-meta b { font-weight: 600; margin-right: 6px; }
+.pg-frame { max-width: 1120px; margin: 40px auto 0; border: 1px solid #fff; border-bottom: 0; border-radius: 32px 32px 0 0; padding: 20px 20px 0; }
+.pg-frame img { border-radius: 12px 12px 0 0; }
+.pg-frame { position: relative; }
+.pg-frame::after { content: ""; position: absolute; top: -4px; left: -4px; right: -4px; bottom: 0; border: 1px solid #fff; border-bottom: 0; border-radius: 36px 36px 0 0; pointer-events: none; }
+.pg-frame::before { content: ""; position: absolute; top: 7px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border: 1px solid #fff; border-radius: 50%; box-sizing: border-box; }
+@media (max-width: 640px) { .pg-hero { padding-top: 64px; } .pg-frame { padding: 12px 12px 0; border-radius: 20px 20px 0 0; } .pg-frame img { border-radius: 8px 8px 0 0; } .pg-frame::after { border-radius: 24px 24px 0 0; } }
+</style>
+<!-- site-chrome -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site-chrome.css">
+<script>document.documentElement.classList.add("sc-on")</script>
+<script src="site-chrome.js" defer></script>
+<!-- /site-chrome -->
+</head>
+<body id="top">
+<!-- site-header -->
+<header class="sc-head"><div class="sc-in"><a class="sc-mark" href="../index.html" aria-label="DING! — all work"><svg viewBox="0 0 358 100" aria-hidden="true"><path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/><path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/><path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/></svg></a><div class="sc-title"><b>Polyglot UI Solution</b></div><nav class="sc-ruler" aria-label="Chapters"><a href="#sc-1"><i>01</i><span>Introduction</span></a><a href="#sc-2"><i>02</i><span>Product UX issues &amp; sol…</span></a><a href="#sc-3"><i>03</i><span>Design iterations</span></a><a href="#sc-4"><i>04</i><span>High Fidelity Deliver</span></a><a href="#sc-5"><i>05</i><span>User feedback</span></a><a href="#sc-6"><i>06</i><span>Component library</span></a></nav></div></header>
+<!-- /site-header -->
+<main class="case">
+<section class="pg-hero"><div class="pg-in">
+<h1>Polyglot UI Solution</h1>
+<p class="pg-desc">Polyglot is Google’s new online computer-aided translation tool that will help Google translators and reviewers collaborate, translate, copyedit, and review documents. The UI solutions aim to provide an optimal translation experience for the translators all over the world.</p>
+<p class="pg-meta"><span><b>Duration</b> 2017.07 - 2019</span><span><b>Teamwork</b> ♟♙♙</span><span><b>Role</b> UI/UX design</span></p>
+</div>
+<div class="pg-frame"><img src="../assets/work/polyglot/01-hd.jpg" width="2160" height="1352" alt=""></div>
+</section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-1"><span class="pg-no">01</span>   Introduction</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Google has more than 1B users outside of the U.S., the vast majority of whom do not speak English. To support this user base, we localize our products UIs, help content, and more for 116 products into as many as 94 locales.</p></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The translation toolkit supports Google’s localization efforts by providing 1) a user interface to manage translation documents, and 2) a translation editor for those documents. It aims to build google’s own localization infrastructure so that we can create the best international, only-at-Google experience for our users.</p></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The product redesign attempted to improve the platform from both functions and interfaces according to user studies and user habits so that it would provide a pleased and efficient work experience for the translators.</p></div></section>
+<section class="row pg-why" style="--w:880px"><div class="cell"><h4>Why do we redesign it?</h4>
+<p class="">The previous translation toolkits that the translators were using had few changes since over 10 years ago. With for 5-8 hours working with the tool per day, the linguists and translators faced the variety of usability issues. The product is crucial for the localization flow that could ensure consistent, professional translations with high quality. Further more, it would also collect sources and practice Google&#x27;s machine translation.</p></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-2"><span class="pg-no">02</span>   Product UX Issues &amp; Solutions</h2></div></section>
+<section class="row wide pg-xl" style="--w:1024px"><div class="cell"><img src="../assets/work/polyglot/02-hd.jpg" width="2560" height="2733" alt="" loading="lazy"></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-3"><span class="pg-no">03</span>   Design Iterations</h2></div></section>
+<section class="row " style="--w:720px"><div class="cell"><img src="../assets/work/polyglot/03.jpg" width="1440" height="771" alt="" loading="lazy"></div></section>
+<section class="row wide" style="--w:1024px"><div class="cell"><img src="../assets/work/polyglot/04.jpg" width="2048" height="1553" alt="" loading="lazy"></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-4"><span class="pg-no">04</span>   High Fidelity Deliver</h2></div></section>
+<section class="row bleed" style="--w:1280px"><div class="cell"><h3 class="pg-ov">Interface Overview</h3><div class="pg-crop"><img src="../assets/work/polyglot/05.jpg" width="2400" height="1258" alt="" loading="lazy"></div></div></section>
+<section class="pg-band"><div class="pg-band-in"><p class="pg-band-lead">There are diverse approaches to enhancing usability and meeting variety of user needs.</p>
+<div class="pg-feat"><div class="pg-card"><div class="pg-shot"><img src="../assets/work/polyglot/06.jpg" width="900" height="556" alt="" loading="lazy"></div><h4>Icon Accessibility</h4><p class="">Instead of using color merely, texts and shapes are applied to the combined icons to distinguish multiple states in case of the visual disabilities.</p></div><div class="pg-card"><div class="pg-shot"><img src="../assets/work/polyglot/07.jpg" width="900" height="701" alt="" loading="lazy"></div><h4>Quick Actions</h4><p class="">For some use-frequently tools, the product provides 3 ways to trigger the functions: tool panel, quick actions next to the editor and shortcuts to meet various user habits.</p></div><div class="pg-card"><div class="pg-shot"><img src="../assets/work/polyglot/08.jpg" width="900" height="620" alt="" loading="lazy"></div><h4>Tailored Layout</h4><p class="">The translation panel is adjust for different needs of multiple translation types (such as Google assistant, Google help, ads) and languages (such as plural gender in France).</p></div></div></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Experience the validation feature (mockups regarding &quot;view issues&quot;) to find more details.</p></div></section>
+<section class="row pg-embed" style="--w:880px"><div class="cell"><iframe src="https://www.figma.com/embed?embed_host=share&amp;url=https%3A%2F%2Fwww.figma.com%2Fproto%2FtCR1rxXwwOZEakZgxzFsiG%2FPolyglot-validation-demo%3Fnode-id%3D3%253A99%26scaling%3Dscale-down-width%26page-id%3D0%253A1" title="Polyglot validation demo" loading="lazy" allowfullscreen></iframe></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-5"><span class="pg-no">05</span>   User Feedback</h2></div></section>
+<section class="row " style="--w:720px"><div class="cell"><img src="../assets/work/polyglot/09-no-page-number.jpg" width="1440" height="816" alt="" loading="lazy"></div></section>
+<section class="row head " style="--w:880px"><div class="cell"><h2 id="sc-6"><span class="pg-no">06</span>   Component Library</h2></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Polyglot, as an enterprise product and professional tool, has special use cases and user needs rather than general user flows. Since Google material design focusing on the ToC user experience, not all the components are applicable to the product. Meantime, it still misses specific components and patterns for the product and other localization tools. To improve UX efficiency, quality and consistency, we determined to build a series of component libraries with common patterns throughout Polyglot to increase consistency and provide general solutions for UX.</p></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">In 2020 I led the work to grow the libraries into the i18n UX design system. Besides Polyglot, it was set to cover the team’s other localization tools: Translation Console, Wordflow, the Translation Memory manager, the Glossary manager and the external L10N platform for advertisers and app developers. The engineering team was building a unified component library at the same time, so the system was also written as the spec they would build UI widgets from.</p></div></section>
+<section class="row " style="--w:600px"><div class="cell"><img src="../assets/work/polyglot/10-no-label.jpg" width="1200" height="514" alt="" loading="lazy"></div></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">The objective is to build a design system that</p>
+<ul>
+<li class="">Tailored for Polyglot based on Material Design</li>
+<li class="">Achieving a consistent, unified and standard design language</li>
+<li class="">Improving UX team’s efficiency</li>
+</ul></div></section>
+<section class="row pg-sub-h" style="--w:880px"><div class="cell"><h4>Design criteria</h4><p class="pg-sub-p">We set five criteria for the libraries, and every component and pattern was designed against them.</p></div></section>
+<section class="row pg-crit" style="--w:880px"><div class="pg-dot pg-dot-1">Coherent<br>Hierarchy</div><div class="pg-dot pg-dot-2">Responsive</div><div class="pg-dot pg-dot-3">Accessible</div><div class="pg-dot pg-dot-4">Integrated<br>Branding</div><div class="pg-dot pg-dot-5">Concise</div></section>
+<section class="row pg-sub-h" style="--w:880px"><div class="cell"><h4>Core libraries</h4><p class="pg-sub-p">The libraries were built in Sketch and cover four parts: an icon library, Material Design components tailored for Polyglot, layout guidelines with page templates, and Polyglot patterns.</p></div></section>
+<section class="row pg-lib pg-table" style="--w:880px"><figure><div class="pg-tile"><img src="../assets/work/polyglot/11.jpg" width="900" height="597" alt="" loading="lazy"></div><figcaption><h4>Icon library</h4></figcaption></figure><figure><div class="pg-tile"><img src="../assets/work/polyglot/12.jpg" width="900" height="570" alt="" loading="lazy"></div><figcaption><h4>Tailored material design components</h4></figcaption></figure><figure><div class="pg-tile"><img src="../assets/work/polyglot/13.jpg" width="900" height="658" alt="" loading="lazy"></div><figcaption><h4>Layout guideline&amp;template</h4></figcaption></figure><figure><div class="pg-tile"><img src="../assets/work/polyglot/14.jpg" width="900" height="559" alt="" loading="lazy"></div><figcaption><h4>Polyglot patterns</h4></figcaption></figure></section>
+<section class="row pg-sub-h" style="--w:880px"><div class="cell"><h4>System structure</h4><p class="pg-sub-p">Built on Material Design, the system is organized in four layers, from shared foundations to page templates.</p></div></section>
+<section class="row pg-struct" style="--w:880px"><div><h5>Foundations</h5><p>The visual basics every product shares, such as color, grid, iconography and type.</p></div><div><h5>Components</h5><p>Material Design components, plus the ones translation tools need but Material lacks.</p></div><div><h5>Patterns</h5><p>Common solutions for recurring situations, such as headers and system states.</p></div><div><h5>Templates</h5><p>Page-level layouts built from the parts above, such as the tools panel.</p></div></section>
+<section class="row pg-sub-h" style="--w:880px"><div class="cell"><h4>Specs for engineers</h4><p class="pg-sub-p">Where Material Design already had an answer, such as buttons, the system follows it. The specs focus on what localization tools need on their own: usage rules and exact measurements for engineers, starting with headers. Searchable headers come in a comfy 64px and a dense 48px size, and task pages get their own header.</p></div></section>
+<section class="row pg-lib pg-table pg-spec" style="--w:880px"><figure><div class="pg-tile"><img src="../assets/work/polyglot/21-header-comfy-dense.jpg" width="896" height="597" alt="" loading="lazy"></div><figcaption><h4>Header, comfy and dense</h4></figcaption></figure><figure><div class="pg-tile"><img src="../assets/work/polyglot/18-search-states.jpg" width="1661" height="1107" alt="" loading="lazy"></div><figcaption><h4>Search box states</h4></figcaption></figure></section>
+<section class="row " style="--w:880px"><div class="cell"><p class="">Two signals were set to judge the system: how many product teams adopt the unified components, and how often designers use the Sketch files.</p></div></section>
+</main>
+<!-- site-footer -->
+<footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><a class="sc-card" href="year-in-studio.html" draggable="false"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></a><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></div></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+<!-- /site-footer -->
+</body>
+</html>

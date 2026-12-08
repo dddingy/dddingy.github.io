@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year in Studio — 2026 H1 New User</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F0E8;--ink:#1A1A1A;--red:#C8392B;--blue:#2255CC;--green:#2A7A4B;
+  --yellow:#C89A1A;--purple:#6B3FA0;--orange:#C05F1A;--sand:#E8E0CC;
+  --border:3px solid #1A1A1A;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --px:'Press Start 2P',monospace;--mono:'JetBrains Mono',monospace;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--sans);color:var(--ink)}
+button{font:inherit}
+#viewport{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.page{
+  position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);
+}
+.frame{
+  margin:16px;flex:1;border:var(--border);box-shadow:6px 6px 0 var(--ink);
+  background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+.frame::after{
+  content:'';position:absolute;inset:0;z-index:50;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,.025) 3px,rgba(0,0,0,.025) 4px);
+}
+.head{
+  border-bottom:var(--border);padding:9px 14px;background:var(--ink);color:var(--bg);
+  display:flex;align-items:center;justify-content:space-between;font-family:var(--px);
+  font-size:8px;letter-spacing:.06em;line-height:1.4;flex-shrink:0;
+}
+.lights{display:flex;gap:5px}.lights span{width:9px;height:9px;border:2px solid var(--bg)}
+.lights .r{background:var(--red)}.lights .y{background:var(--yellow)}.lights .g{background:var(--green)}
+.body{position:relative;flex:1;overflow:auto;padding:34px 32px 32px;display:flex;flex-direction:column;justify-content:flex-start}
+.grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to right,rgba(26,26,26,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(26,26,26,.05) 1px,transparent 1px);
+  background-size:16px 16px;
+}
+.home-stage{
+  position:relative;z-index:1;width:min(100%,920px);margin:0 auto;display:flex;
+  flex-direction:column;gap:18px;justify-content:flex-start;
+}
+.home-copy{display:flex;flex-direction:column;gap:14px;min-width:0;width:100%}
+.title{
+  font-family:var(--mono);font-weight:800;font-size:clamp(25px,3.2vw,40px);
+  line-height:1.25;letter-spacing:0;color:var(--ink);
+}
+.title .name{color:var(--blue);text-shadow:3px 3px 0 rgba(34,85,204,.14)}
+.message{
+  position:relative;max-width:100%;border:var(--border);box-shadow:5px 5px 0 var(--ink);
+  background:
+    linear-gradient(90deg,rgba(200,154,26,.18) 0 13px,transparent 13px),
+    rgba(245,240,232,.86);
+  padding:24px 22px 20px 34px;font-family:var(--mono);
+  font-size:16px;line-height:1.65;font-weight:400;
+}
+.message::before{
+  content:'NO_DATA';
+  position:absolute;right:14px;top:-13px;background:var(--yellow);border:2px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);padding:4px 8px;font-family:var(--px);font-size:7px;letter-spacing:.08em;
+}
+.message::after{
+  content:none;
+}
+.message .spark{
+  position:absolute;width:8px;height:8px;background:var(--blue);border:2px solid var(--ink);
+  animation:spark-step 1.6s steps(2,end) infinite;
+}
+.message .spark.s1{right:72px;bottom:13px;background:var(--red)}
+.message .spark.s2{right:48px;bottom:32px;background:var(--green);animation-delay:.35s}
+.message .spark.s3{right:22px;bottom:18px;background:var(--yellow);animation-delay:.7s}
+@keyframes spark-step{
+  0%,100%{transform:translateY(0);opacity:.86}
+  50%{transform:translateY(-5px);opacity:1}
+}
+.message b{color:var(--red)}
+.subcopy{font-family:var(--mono);font-size:18px;line-height:1.56;font-weight:600;opacity:1;max-width:100%;margin-top:40px}
+.subcopy span{display:block}
+.leaderboard-panel .subcopy{max-width:100%}
+.leaderboard-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lb-board{position:relative;z-index:1;width:100%}
+.lb-board{display:flex;flex-direction:column;gap:8px}
+.metric-switch{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
+.metric-tab{
+  height:34px;flex:0 0 auto;display:grid;grid-template-columns:auto auto;align-items:center;gap:8px;
+  padding:4px 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-family:var(--mono);font-weight:800;line-height:1;
+}
+.metric-tab span{font-size:11px;white-space:nowrap}.metric-tab .sub{opacity:.78}
+.metric-tab.active{background:var(--tab-color,var(--ink));color:var(--bg);transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.metric-tab[data-metric=messages]{--tab-color:var(--blue)}.metric-tab[data-metric=code]{--tab-color:var(--green)}
+.metric-tab[data-metric=days]{--tab-color:var(--purple)}.metric-tab[data-metric=settings]{--tab-color:var(--yellow)}
+.metric-tab[data-metric=forum]{--tab-color:var(--red)}.metric-tab[data-metric=adhoc]{--tab-color:var(--orange)}
+.metric-tab[data-metric=settings].active{color:var(--ink)}
+.lb-table{border:var(--border);box-shadow:4px 4px 0 var(--ink);background:var(--bg);overflow:hidden}
+.lb-head,.lb-item{display:grid;grid-template-columns:40px minmax(0,1fr) 190px;gap:8px;align-items:center;padding:7px 24px 7px 14px}
+.lb-head{background:var(--lb-head-color,var(--ink));color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:800}
+.lb-board[data-metric=messages]{--lb-head-color:var(--blue)}.lb-board[data-metric=code]{--lb-head-color:var(--green)}
+.lb-board[data-metric=days]{--lb-head-color:var(--purple)}.lb-board[data-metric=settings]{--lb-head-color:var(--yellow)}
+.lb-board[data-metric=forum]{--lb-head-color:var(--red)}.lb-board[data-metric=adhoc]{--lb-head-color:var(--orange)}
+.lb-board[data-metric=settings] .lb-head{color:var(--ink)}
+.lb-item{height:48px;min-height:48px;background:var(--bg);border-bottom:2px solid rgba(26,26,26,.1)}
+.lb-item:last-child{border-bottom:none}.lb-item.g1{background:#FFFBF0}.lb-item.g2{background:#F8F8F8}.lb-item.g3{background:#FDF5EF}
+.lb-rank{font-family:var(--mono);font-weight:800;font-size:13px;text-align:center;display:flex;justify-content:center;align-items:center}
+.medal{width:28px;height:32px;position:relative;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:800}
+.medal::before{content:'';position:absolute;top:0;left:6px;width:16px;height:10px;background:var(--red);clip-path:polygon(0 0,100% 0,78% 100%,50% 66%,22% 100%);border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+.medal::after{content:'';position:absolute;bottom:0;left:2px;width:24px;height:24px;border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.medal span{position:relative;z-index:1;margin-top:7px}.gold::after{background:#F2C84B}.silver::after{background:#D8D8D8}.bronze::after{background:#C98242}
+.lb-name{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-sub{font-size:11px;opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-val{font-family:var(--mono);font-size:12px;text-align:right;font-weight:800}
+@media (max-width:760px){
+  .frame{margin:10px;box-shadow:4px 4px 0 var(--ink)}.head{font-size:6px;padding:8px 10px}
+  .body{padding:18px 16px 24px}.home-stage{gap:18px}
+  .message{padding:14px 14px}.subcopy{font-size:14px;margin-top:18px}
+  .metric-switch{gap:7px}.metric-tab{height:32px;padding:4px 8px}.metric-tab span{font-size:10px}.lb-head,.lb-item{grid-template-columns:34px minmax(0,1fr) 96px;padding:7px 8px;gap:6px}.lb-head{font-size:9px}
+  .lb-name{font-size:12px}.lb-sub{font-size:10px}.lb-val{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <section class="page active" id="home">
+    <div class="frame">
+      <div class="head">
+        <div class="lights"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span>DATA_STUDIO_REPORT_2026_H1.EXE</span>
+        <span>NEW USER</span>
+      </div>
+      <div class="body">
+        <div class="grid"></div>
+        <div class="home-stage">
+          <div class="home-copy">
+            <h1 class="title">Dear <span class="name" id="user-name">xxxx</span>,</h1>
+            <div class="message">
+              你在 <b>2026年上半年</b> 没有足够的数据，欢迎在后续更多使用 Studio Agent，我们 2026 年下半年年报再见。
+              <span class="spark s1" aria-hidden="true"></span>
+              <span class="spark s2" aria-hidden="true"></span>
+              <span class="spark s3" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="leaderboard-panel">
+            <div class="subcopy">
+              <span>Studio Agent 的记录还在等待被点亮。</span>
+              <span>先看看 2026 H1 的 top users，下一次也许就有你的轨迹。</span>
+            </div>
+            <div class="lb-board" id="lb-board">
+              <div class="metric-switch" id="metric-switch" aria-label="排行榜类型切换"></div>
+              <div class="lb-table">
+                <div class="lb-head">
+                  <div>#</div><div>USER</div><div id="lb-metric-head" style="text-align:right">MESSAGE 总条数</div>
+                </div>
+                <div id="lb-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const displayName = params.get('name') || params.get('user') || 'xxxx';
+document.getElementById('user-name').textContent = displayName;
+
+const metrics = [
+  {key:'code', main:'CODE', sub:'代码量', head:'总代码量', note:'总代码量'},
+  {key:'messages', main:'AGENT', sub:'互动榜', head:'Agent 消息条数', note:'向 Agent 发送的消息'},
+  {key:'days', main:'STUDIO', sub:'活跃天数', head:'Studio 使用天数', note:'Studio 活跃使用天数'},
+  {key:'adhoc', main:'AD HOC', sub:'探索榜', head:'Ad Hoc 探索次数', note:'使用 Agent 进行 Ad Hoc 探索'},
+  {key:'forum', main:'GUIDE', sub:'学习参与', head:'User Guide 查看次数', note:'Studio User Guide 查看'}
+];
+const leaderboard = [
+  {n:'Chen Wei', s:'Singapore · Data Eng', messages:2341, code:3100000, days:86, forum:37, adhoc:820},
+  {n:'Andi Pratama', s:'Indonesia · Analytics', messages:1980, code:2700000, days:74, forum:44, adhoc:910},
+  {n:'Nattaya K.', s:'Thailand · BI', messages:1620, code:2100000, days:68, forum:28, adhoc:760},
+  {n:'Bui Thi Lan', s:'Vietnam · Data Sci', messages:1410, code:1800000, days:61, forum:35, adhoc:610},
+  {n:'Carlos M.', s:'Brazil · Infra', messages:1200, code:1500000, days:56, forum:19, adhoc:540},
+  {n:'Siti Rahma', s:'Malaysia · Ops', messages:1050, code:1300000, days:48, forum:52, adhoc:430},
+  {n:'James Tan', s:'Singapore · DE', messages:980, code:1100000, days:52, forum:23, adhoc:470},
+  {n:'Priya S.', s:'Philippines · DS', messages:870, code:970000, days:44, forum:31, adhoc:390},
+  {n:'Liu Yang', s:'China · Platform', messages:810, code:880000, days:40, forum:26, adhoc:360},
+  {n:'Mei Lin', s:'Taiwan · Product Data', messages:760, code:820000, days:46, forum:33, adhoc:340}
+];
+let activeMetric = 'code';
+
+function formatValue(key, value){
+  if(key === 'code'){
+    if(value >= 1000000) return (value / 1000000).toFixed(value % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/,'') + 'M';
+    if(value >= 1000) return Math.round(value / 1000) + 'K';
+  }
+  return value.toLocaleString('en-US');
+}
+function renderLB(metricKey){
+  activeMetric = metricKey;
+  const metric = metrics.find(m => m.key === metricKey) || metrics[0];
+  const list = document.getElementById('lb-list');
+  document.getElementById('lb-board').dataset.metric = metric.key;
+  document.getElementById('lb-metric-head').textContent = metric.head;
+  list.innerHTML = '';
+  leaderboard
+    .map(row => ({...row, value: row[metric.key]}))
+    .sort((a,b) => b.value - a.value)
+    .slice(0, 10)
+    .forEach((row, idx) => {
+      const rank = idx + 1;
+      const medal = rank === 1 ? '<span class="medal gold"><span>1</span></span>' :
+        rank === 2 ? '<span class="medal silver"><span>2</span></span>' :
+        rank === 3 ? '<span class="medal bronze"><span>3</span></span>' : rank;
+      const item = document.createElement('div');
+      item.className = 'lb-item' + (rank <= 3 ? ` g${rank}` : '');
+      item.innerHTML = `
+        <div class="lb-rank">${medal}</div>
+        <div>
+          <div class="lb-name">${row.n}</div>
+          <div class="lb-sub">${row.s}</div>
+        </div>
+        <div>
+          <div class="lb-val">${formatValue(metric.key, row.value)}</div>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+}
+function buildMetricSwitch(){
+  const tabs = document.getElementById('metric-switch');
+  metrics.forEach(metric => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'metric-tab' + (metric.key === activeMetric ? ' active' : '');
+    b.dataset.metric = metric.key;
+    b.innerHTML = `<span>${metric.main}</span><span class="sub">${metric.sub}</span>`;
+    b.onclick = () => {
+      tabs.querySelectorAll('.metric-tab').forEach(tab => tab.classList.remove('active'));
+      b.classList.add('active');
+      renderLB(metric.key);
+    };
+    tabs.appendChild(b);
+  });
+  renderLB(activeMetric);
+}
+buildMetricSwitch();
+</script>
+</body>
+</html>

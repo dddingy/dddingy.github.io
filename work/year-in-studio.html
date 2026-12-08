@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Year in Studio：面向 Data Studio 用户的 2026 上半年像素风互动回顾，由丁玥以 Vibe Design 完成体验设计与 Demo 实现。">
+  <title>Year in Studio · DING Yue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="agent-case.css">
+  <link rel="stylesheet" href="site-chrome.css">
+  <script>document.documentElement.classList.add("sc-on")</script>
+  <script src="site-chrome.js" defer></script>
+  <style>
+    .vd { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-content: start; margin: 0 calc(-1 * var(--side)); padding: clamp(64px, 10vh, 112px) var(--side) clamp(56px, 8vh, 88px); box-sizing: border-box; background: #fff; color: var(--ink); }
+    .vd-l { grid-column: 2 / 6; }
+    .vd h1 { margin: 0; font-size: clamp(44px, 4.4vw, 76px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; }
+    .vd-q { margin: clamp(56px, 8vh, 96px) 0 24px; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.45; font-weight: 500; letter-spacing: -.02em; }
+    .vd-src { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--ink); }
+    .vd-r { grid-column: 7 / 12; }
+    .vd-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0 0 clamp(48px, 7vh, 80px); font-size: 13px; line-height: 1.6; }
+    .vd-f dt { color: var(--muted); }
+    .vd-f dd { margin: 0; font-weight: 600; text-wrap: pretty; }
+    .vd-r p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--body); }
+    .vd-r p + p { margin-top: 18px; }
+    @media (max-width: 1000px) { .vd { display: block; padding: 64px var(--side); } .vd-r { margin-top: 56px; } }
+
+    /* Demo：1280×960 原尺寸渲染，等比缩进老式显示器 */
+    /* 滑动沿用 ArtiHub：整页吸附，Demo 占满一屏并强制停靠，停靠前 iframe 不接收滚轮 */
+    :root { --page-header-height: 49px; --page-viewport-height: 100dvh; }
+    html { scroll-snap-type: y mandatory; }
+    html:has(.sc-head) { scroll-padding-top: var(--page-header-height); }
+    .vd, .story-section { scroll-snap-align: start; scroll-margin-top: 16px; }
+    .vd { scroll-margin-top: 0; }
+    .sc-foot { scroll-snap-align: end; }
+    .project-demo { position: relative; display: grid; align-content: center; height: calc(var(--page-viewport-height) - var(--page-header-height)); margin: 0 calc(-1 * var(--side)) 48px; padding: 24px var(--side); box-sizing: border-box; background: #f4f4f4; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 0; }
+    .crt { position: relative; width: min(100%, (var(--page-viewport-height) - var(--page-header-height) - 48px) * 128 / 123); aspect-ratio: 128 / 123; margin: 0 auto; }
+    .project-demo[data-docked="false"] .demo-frame { pointer-events: none; }
+    .demo-entry { display: none; position: absolute; inset: 0; z-index: 1; }
+    .project-demo[data-docked="false"] .demo-entry { display: block; }
+    .crt-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .crt-screen { position: absolute; left: 9.375%; top: 8.1301%; width: 81.25%; height: 63.4146%; overflow: hidden; background: #f5f0e8; }
+    .demo-frame { position: absolute; top: 0; left: 0; display: block; width: 1280px; height: 960px; border: 0; background: #f5f0e8; transform-origin: 0 0; transform: scale(var(--crt-s, .6)); }
+    .case-content .case-row > .row-media { padding:32px; background:#f8f8f8; }
+    .story-section { margin: 0 0 96px; padding-inline: clamp(0px, 4vw, 80px); }
+    .story-section .row-copy h2 { font-weight: 600; }
+    #pixel-direction, #dual-end, #persona-system { margin-bottom: 40px; }
+    .story-sub { margin-bottom: 10px; color: var(--muted); font: 500 12px/1.5 "Geist Mono",ui-monospace,monospace; letter-spacing: .08em; }
+    .story-part { margin: 0 0 48px; padding-inline: clamp(0px, 4vw, 80px); color: var(--ink); font: 500 12px/1.5 "Geist Mono",ui-monospace,monospace; letter-spacing: .08em; scroll-margin-top: 16px; }
+    @media (max-width: 680px) { .story-part { padding-inline: 0; margin-bottom: 32px; } }
+    .story-section .row-copy .copy { font-size: 14px; line-height: 1.8; }
+    .story-section .row-media { gap: 28px; }
+    .adaptation-comparison { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+    .adaptation-example { min-width:0; margin:0; }
+    .adaptation-screens { display:grid; grid-template-columns:minmax(0,2.885fr) minmax(0,1fr); align-items:end; gap:8px; }
+    .adaptation-screens img { display:block; width:100%; height:auto; }
+    .adaptation-example h3 { margin:0; color:var(--ink); font:inherit; font-weight:500; }
+    .adaptation-example p { margin:3px 0 0; color:inherit; font:inherit; }
+    .story-index { margin-bottom: 12px; color: var(--ink); font: 500 12px/1.5 "Geist Mono",ui-monospace,monospace; letter-spacing: .08em; }
+    .pixel-motions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 18px; }
+    .motion-sample { min-width:0; }
+    .motion-sample { width:min(100%,420px); justify-self:center; }
+    .motion-stage { position:relative; display:flex; align-items:center; justify-content:center; min-height:170px; overflow:hidden; background-color:#f5f0e8; background-image:linear-gradient(rgba(26,26,26,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(26,26,26,.045) 1px,transparent 1px); background-size:16px 16px; }
+    .motion-stage--football,.motion-stage--night { aspect-ratio:1; min-height:0; }
+    .motion-stage--football img { display:block; width:min(88%,320px); height:auto; object-fit:contain; image-rendering:pixelated; }
+    .motion-stage--night { background:#0E1525; }
+    .motion-stage--night img { display:block; width:min(82%,300px); height:auto; image-rendering:pixelated; filter:drop-shadow(4px 4px 0 rgba(0,0,0,.18)); }
+    .night-time { position:absolute; right:10px; bottom:8px; color:#F2D66B; font:700 8px/1.3 "Geist Mono",ui-monospace,monospace; letter-spacing:.05em; }
+    .motion-stage--ship { display:flex; align-items:center; justify-content:center; aspect-ratio:1; min-height:0; padding:0; overflow:hidden; background:#D9ECFF; }
+    .motion-stage--ship img { display:block; width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+    .motion-sample figcaption,.adaptation-example figcaption { display:block; margin-top:10px; font-size:11px; line-height:1.55; color:var(--muted); }
+    .motion-sample figcaption strong { color:var(--ink); font-weight:500; }
+    .motion-sample figcaption span { display:block; margin-top:3px; }
+    .persona-flow { margin:22px 0 0; color:var(--body); }
+    .persona-flow-gate { display:grid; gap:8px; padding:0 0 11px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.65; }
+    .persona-flow-choice { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .persona-flow-gate strong { color:var(--ink); font-weight:500; white-space:nowrap; }
+    .persona-flow-hint { margin:11px 0 6px; color:var(--muted); font-size:13px; line-height:1.65; }
+    .persona-flow-branch { margin-left:6px; padding-left:13px; border-left:1px solid var(--line); }
+    .persona-flow-rule { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:4px 10px; padding:7px 0; font-size:13px; line-height:1.65; }
+    .persona-flow-rule::before { content:""; position:absolute; left:-16px; top:15px; width:5px; height:5px; border-radius:50%; background:#c8392b; }
+    .persona-flow-rule strong { color:var(--ink); font-weight:500; white-space:nowrap; }
+    .persona-flow-fallback { margin:8px 0 0 19px; padding-top:8px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; line-height:1.65; }
+    .persona-flow-fallback strong { margin-left:6px; color:var(--ink); font-weight:500; }
+    .persona-code { margin:22px 0 0; padding:2px 0 2px 14px; border-left:2px solid #1a1a1a; font:12.5px/1.7 "JetBrains Mono","Geist Mono",ui-monospace,monospace; color:var(--body); }
+    .pc-bar { display:flex; align-items:center; gap:5px; height:24px; padding:0 10px; background:#1a1a1a; color:#f5f0e8; font:700 9px/1 "JetBrains Mono",monospace; letter-spacing:.08em; }
+    .pc-bar i { width:7px; height:7px; background:#c8392b; }
+    .pc-bar i:nth-child(2) { background:#d9a93c; }
+    .pc-bar i:nth-child(3) { background:#3fa45b; margin-right:8px; }
+    .pc-body { padding:0; }
+    .pc-line { display:flex; justify-content:space-between; gap:12px; }
+    .pc-line i { font-style:normal; color:#9a9a9a; }
+    .pc-line b { font-weight:600; color:var(--ink); white-space:nowrap; }
+    .pc-in { padding-left:2em; }
+    .pc-c { margin-top:4px; }
+    .metric-note { margin-top:18px; font-size:13px; line-height:1.7; color:var(--body); }
+    #persona-system .row-media { container:personas / inline-size; }
+    .persona-showcase-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; border-top:1px solid #dedede; border-left:1px solid #dedede; }
+    .persona-showcase-card { display:grid; grid-template-columns:104px minmax(0,1fr); align-items:center; gap:20px; min-width:0; margin:0; padding:24px; background:#fff; border-right:1px solid #dedede; border-bottom:1px solid #dedede; }
+    .persona-showcase-stage { width:104px; min-width:0; }
+    .persona-showcase-stage img { display:block; width:100%; height:auto; }
+    .persona-copy { display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .persona-copy h3 { margin:0; color:var(--ink); font-family:"Press Start 2P",monospace; font-size:.6875rem; line-height:1.7; font-weight:400; text-transform:uppercase; overflow-wrap:anywhere; }
+    .persona-intro { margin:0; color:var(--body); font-family:"JetBrains Mono",monospace; font-size:.875rem; line-height:1.7; }
+    .new-user-preview { display:block; width:min(100%,800px); justify-self:center; overflow:hidden; }
+    .new-user-preview img { display:block; width:100%; height:auto; }
+    #report-data .row-media { container:impact / inline-size; }
+    .impact-results,.impact-feedback { color:var(--body); font-size:1rem; font-weight:400; line-height:1.7; }
+    .impact-date { margin:0 0 24px; }
+    .impact-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:0; }
+    .impact-metric { min-width:0; }
+    .impact-metric dt { font-size:1rem; line-height:1.5; }
+    .impact-metric dd { margin:12px 0 0; color:var(--ink); font-family:"Geist",var(--font); font-size:clamp(2.5rem,4vw,3.5rem); line-height:1.1; font-weight:500; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+    .impact-feedback { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-top:24px; }
+    .impact-feedback blockquote { min-width:0; margin:0; padding:0; }
+    .impact-feedback p { margin:0; color:var(--ink); font-size:15px; line-height:1.65; }
+    .impact-feedback em { font-style:normal; }
+    .impact-feedback em[lang="en"] { font-style:italic; }
+    .impact-feedback cite { display:block; margin-top:10px; color:var(--muted); font-size:13px; font-style:normal; }
+    @container impact (max-width:520px) {
+      .impact-metrics, .impact-feedback { grid-template-columns:1fr; }
+      .impact-metric { display:flex; align-items:baseline; justify-content:space-between; gap:16px; }
+      .impact-metric dd { margin:0; font-size:2.5rem; }
+    }
+    @container personas (max-width:640px) {
+      .persona-showcase-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width: 1100px) and (min-width: 681px) {
+      .adaptation-comparison { grid-template-columns:1fr; gap:28px; }
+      .adaptation-example { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); align-items:center; gap:18px; }
+      .adaptation-example figcaption { margin-top:0; }
+    }
+    @media (max-width: 680px) {
+      .case-content .case-row > .row-media { padding:20px; }
+      html { scroll-snap-type: y proximity; }
+      .story-section { margin-bottom:64px; padding-inline:0; }
+      .story-section .row-media { gap:24px; }
+      .adaptation-comparison { grid-template-columns:1fr; gap:28px; }
+      .pixel-motions { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 10px; }
+      .motion-stage { min-height:132px; }
+      .motion-stage--football,.motion-stage--night,.motion-stage--ship { min-height:0; }
+      .motion-stage--football img { width:min(88%,240px); }
+      .motion-stage--night img { width:min(82%,220px); }
+      .night-time { font-size:7px; }
+      .motion-sample figcaption,.adaptation-example figcaption { font-size:10px; }
+      .persona-showcase-card { grid-template-columns:96px minmax(0,1fr); gap:20px; padding:20px; }
+      .persona-showcase-stage { width:96px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="sc-head">
+    <div class="sc-in">
+      <a class="sc-mark" href="../index.html" aria-label="DING! — all work">
+        <svg viewBox="0 0 358 100" aria-hidden="true">
+          <path d="M0 0H24V100H0Z"/><path d="M24 0H30A50 50 0 0 1 30 100H24V76H30A26 26 0 0 0 30 24H24Z"/>
+          <path d="M92 0H116V100H92Z"/><path d="M128 0H152V100H128Z"/><path d="M128 0H152L208 100H184Z"/>
+          <path d="M184 0H208V100H184Z"/><path d="M322 50A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 298 50Z"/>
+          <path d="M271 50H322V74H271Z"/><path d="M334 0H358V66H334Z"/><path class="sc-d" d="M334 76H358V100H334Z"/>
+        </svg>
+      </a>
+      <div class="sc-title"><b>Year in Studio</b></div>
+      <nav class="sc-ruler" aria-label="项目导航">
+        <a href="#intro"><i>01</i><span>项目介绍</span></a>
+        <a href="#project-demo"><i>02</i><span>Demo</span></a>
+        <a href="#design"><i>03</i><span>设计</span></a>
+        <a href="#impact"><i>04</i><span>项目数据</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case-content">
+    <section class="vd" id="intro" aria-labelledby="project-title">
+      <div class="vd-l">
+        <h1 id="project-title">Year in Studio</h1>
+        <p class="vd-q">“把半年的工作数据，<br>做成可体验、可分享的<br>像素风个人回顾。”</p>
+        <p class="vd-src">Shopee<br>Data Studio</p>
+      </div>
+      <div class="vd-r">
+        <dl class="vd-f">
+          <div><dt>项目</dt><dd>Data Studio · 2026 H1</dd></div>
+          <div><dt>时间</dt><dd>2026.6</dd></div>
+          <div><dt>角色</dt><dd>体验设计 · 代码实现</dd></div>
+          <div><dt>方式</dt><dd>Vibe Design</dd></div>
+        </dl>
+        <p>面向 Data Studio 用户的 2026 上半年回顾 H5，将工时、代码和 AI 使用等数据写成互动叙事，让个人成果更直观。</p>
+        <p>企业内部产品第一次做运营活动，没有可沿用的先例；运营活动通常只覆盖移动端，这次需要同时面向网页和手机。</p>
+        <p>我以 Vibe Design 完成体验设计与 Demo 实现，并设计了可分享的像素人格卡片；上线当天，用户把卡片分享到了团队群聊。</p>
+      </div>
+    </section>
+
+    <section class="project-demo" id="project-demo" aria-label="Year in Studio 交互 Demo" data-docked="false">
+      <div class="crt">
+        <svg class="crt-art" viewBox="0 0 128 123" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a1a1a" d="M3 0 125 0 125 1 126 1 126 2 127 2 127 3 128 3 128 107 128 108 127 108 127 109 126 109 126 110 125 110 3 110 3 109 2 109 2 108 1 108 1 107 0 107 0 3 0 2 1 2 1 1 2 1 2 0 3 0Z"/><path fill="#e6e6e6" d="M3 1 125 1 125 2 126 2 126 3 127 3 127 107 127 108 126 108 126 109 125 109 3 109 3 108 2 108 2 107 1 107 1 3 1 2 2 2 2 1 3 1Z"/><rect fill="#ffffff" x="3" y="1" width="121" height="1"/><rect fill="#ffffff" x="1" y="3" width="1" height="104"/><rect fill="#bcbcbc" x="3" y="108" width="122" height="1"/><rect fill="#bcbcbc" x="126" y="3" width="1" height="104"/><path fill="#bcbcbc" d="M9 5 119 5 119 6 120 6 120 7 121 7 121 91 121 92 120 92 120 93 119 93 9 93 9 92 8 92 8 91 7 91 7 7 7 6 8 6 8 5 9 5Z"/><path fill="#2b2b2b" d="M10 6 118 6 118 7 119 7 119 8 120 8 120 90 120 91 119 91 119 92 118 92 10 92 10 91 9 91 9 90 8 90 8 8 8 7 9 7 9 6 10 6Z"/><rect fill="#111" x="11" y="9" width="106" height="80"/><rect fill="#bcbcbc" x="12" y="97" width="12" height="1"/><rect fill="#bcbcbc" x="12" y="99" width="12" height="1"/><rect fill="#bcbcbc" x="12" y="101" width="12" height="1"/><rect fill="#bcbcbc" x="12" y="103" width="12" height="1"/><rect fill="#ffffff" x="76" y="101" width="34" height="1"/><rect fill="#1a1a1a" x="76" y="98" width="34" height="3"/><rect fill="#3fa45b" x="114" y="98" width="3" height="3"/><rect fill="#1a1a1a" x="45" y="110" width="38" height="3"/><rect fill="#1a1a1a" x="41" y="112" width="46" height="4"/><rect fill="#d2d2d2" x="46" y="110" width="36" height="3"/><rect fill="#d2d2d2" x="42" y="113" width="44" height="3"/><path fill="#1a1a1a" d="M25 116 103 116 103 117 104 117 104 122 104 123 103 123 25 123 25 122 24 122 24 117 24 116 25 116Z"/><rect fill="#e6e6e6" x="25" y="117" width="78" height="5"/><rect fill="#ffffff" x="26" y="117" width="76" height="1"/><rect fill="#bcbcbc" x="26" y="121" width="76" height="1"/></svg>
+        <div class="crt-screen">
+          <iframe class="demo-frame" src="demos/year-in-studio/index.html?v=20261208-download-disabled" title="Data Studio 2026 上半年使用报告交互 Demo" allow="fullscreen" loading="eager"></iframe>
+        </div>
+        <a class="demo-entry" href="#project-demo" aria-label="进入 Year in Studio Demo"></a>
+      </div>
+    </section>
+
+    <p class="story-part" id="design">DESIGN</p>
+    <section class="case-row story-section" id="pixel-direction" aria-labelledby="pixel-title">
+      <div class="row-copy">
+        <p class="story-sub">PIXEL LANGUAGE</p>
+        <h2 id="pixel-title">把半年数据，写成一段像素叙事。</h2>
+        <div class="copy"><p>前期做了两页主题探索 Demo，尝试赛博朋克、明信片、粘土列车、故障数据与能量站等方向。最终选择像素风：它延续 Data Studio 的代码气质，也让指标、角色和动效拥有共同的视觉语言，把半年数据变成一段轻松、可探索的个人故事。根据文案提出画面想法，再让 AI 生成 SVG 格式的像素动画。</p></div>
+      </div>
+      <div class="row-media">
+        <div class="pixel-motions" aria-label="Demo 中的像素动效">
+          <figure class="motion-sample">
+            <div class="motion-stage motion-stage--football"><img src="demos/year-in-studio/assets/animations/pixel-football.svg" alt="像素足球弹跳入门并触发进球闪光"></div>
+            <figcaption><strong>球场时间</strong><span>足球弹跳入门，进球时像素闪光</span></figcaption>
+          </figure>
+          <figure class="motion-sample">
+            <div class="motion-stage motion-stage--night"><img src="demos/year-in-studio/assets/animations/pixel-night.svg" alt="深夜亮着工作窗口的像素城市，飞机从夜空掠过"><span class="night-time">▲ YOU · 11:47 PM</span></div>
+            <figcaption><strong>深夜同频</strong><span>办公室亮着一扇窗，飞机掠过夜空</span></figcaption>
+          </figure>
+          <figure class="motion-sample">
+            <div class="motion-stage motion-stage--ship"><img src="demos/year-in-studio/assets/animations/leaderboard-ship-square.svg" alt="像素船在方形海面场景中航行" loading="lazy"></div>
+            <figcaption><strong>AI 大船</strong><span>船只横向航行，随海面起伏，烟雾逐格散开</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-row story-section" id="dual-end" aria-labelledby="dual-end-title">
+      <div class="row-copy">
+        <p class="story-sub">DUAL-PLATFORM &amp; BILINGUAL</p>
+        <h2 id="dual-end-title">网页与手机分别编排，中英文分别适配。</h2>
+        <div class="copy"><p>手机适配接近重做一套：九屏内容共用一套像素终端语言，再按不同设备重新组织信息。语言适配同样做了大量调整，中英文可在右上角切换。</p></div>
+      </div>
+      <div class="row-media">
+        <div class="adaptation-comparison" aria-label="网页与手机端界面对比">
+          <figure class="adaptation-example">
+            <div class="adaptation-screens">
+              <img src="demos/year-in-studio/assets/screenshots/night-web.webp" alt="特别的一晚：网页端左右布局" width="2560" height="1920" loading="lazy" decoding="async">
+              <img src="demos/year-in-studio/assets/screenshots/night-mobile.webp" alt="特别的一晚：手机端上下编排" width="780" height="1688" loading="lazy" decoding="async">
+            </div>
+            <figcaption><h3>特别的一晚</h3><p>从深夜提交的时刻讲起；手机端将故事与场景上下编排。</p></figcaption>
+          </figure>
+          <figure class="adaptation-example">
+            <div class="adaptation-screens">
+              <img src="demos/year-in-studio/assets/screenshots/leaderboard-web.webp" alt="排行榜：网页端完整榜单与航行场景" width="2560" height="1920" loading="lazy" decoding="async">
+              <img src="demos/year-in-studio/assets/screenshots/leaderboard-mobile.webp" alt="排行榜：手机端单列榜单" width="780" height="1688" loading="lazy" decoding="async">
+            </div>
+            <figcaption><h3>排行榜</h3><p>多个维度展示使用轨迹；手机端精简为单列榜单。</p></figcaption>
+          </figure>
+          <figure class="adaptation-example">
+            <div class="adaptation-screens">
+              <img src="demos/year-in-studio/assets/screenshots/persona-web.webp" alt="年度人格：网页端人格卡与年度数据" width="2560" height="1920" loading="lazy" decoding="async">
+              <img src="demos/year-in-studio/assets/screenshots/persona-mobile.webp" alt="年度人格：手机端卡片与数据纵向重排" width="780" height="1688" loading="lazy" decoding="async">
+            </div>
+            <figcaption><h3>年度人格</h3><p>像素人格卡可下载分享；手机端将卡片与数据纵向重排。</p></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-row story-section" id="persona-system" aria-labelledby="persona-title">
+      <div class="row-copy">
+        <p class="story-sub">PERSONA SYSTEM</p>
+        <h2 id="persona-title">根据使用行为，生成七种年度人格。</h2>
+        <div class="copy"><p>人格按优先级命中，个人特征指标与全量平均值对照。</p></div>
+        <div class="persona-code" aria-label="人格判定逻辑">
+          <div class="pc-body">
+            <div class="pc-line "><span><i>if</i> 上半年未向 Agent 发过消息:</span><b></b></div>
+            <div class="pc-line pc-in"><span><i>if</i> 主要手写代码</span><b>→ Hobbit</b></div>
+            <div class="pc-line pc-in"><span><i>if</i> 很少使用平台</span><b>→ Halley</b></div>
+            <div class="pc-line pc-c"><span><i># 有 Agent 消息 · 按优先级继续判断</i></span><b></b></div>
+            <div class="pc-line "><span><i>elif</i> 资产总数 ≥ 42</span><b>→ Omni</b></div>
+            <div class="pc-line "><span><i>elif</i> 平均每 session 消息数 ≥ 6.87</span><b>→ Socrates</b></div>
+            <div class="pc-line "><span><i>elif</i> 平均 prompt 长度 ≥ 2,448.53</span><b>→ Novelist</b></div>
+            <div class="pc-line "><span><i>elif</i> Debug prompt 占比 ≥ 21.62%</span><b>→ Sherlock</b></div>
+            <div class="pc-line "><span><i>elif</i> 手写代码字符数 ≥ 752,184</span><b>→ Hobbit</b></div>
+            <div class="pc-line "><span><i>else</i></span><b>→ Agent</b></div>
+          </div>
+        </div>
+        <p class="metric-note">特征值分别对应追问、Debug、Agent 消息、Studio 使用天数、新建 Task、Prompt 长度与手写代码量。人格形象根据各类型的特点设计，并尝试了不同的像素颗粒度与风格。</p>
+      </div>
+      <div class="row-media">
+        <div class="persona-showcase-grid" aria-label="七种人格形象卡片">
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/socrates.webp" alt="Socrates 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Socrates</h3><p class="persona-intro">喜欢和 Agent 多轮对话、反复追问，直到把问题问清楚。</p></div>
+          </article>
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/sherlock.webp" alt="Sherlock 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Sherlock</h3><p class="persona-intro">经常调试，从蛛丝马迹里找错误原因，也会持续修正代码。</p></div>
+          </article>
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/agent.webp" alt="Agent 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Agent</h3><p class="persona-intro">把 Agent 当作协作搭档，习惯一起拆解并推进任务。</p></div>
+          </article>
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/halley.webp" alt="Halley 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Halley</h3><p class="persona-intro">较少使用 Studio，偶尔出现也会留下清晰的工作轨迹。</p></div>
+          </article>
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/omni.webp" alt="Omni 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Omni</h3><p class="persona-intro">任务类型丰富，写代码、查问题、跑任务都能轻松切换。</p></div>
+          </article>
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/novelist.webp" alt="Novelist 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Novelist</h3><p class="persona-intro">习惯把背景和要求写完整，Prompt 常像一篇小作文。</p></div>
+          </article>
+          <article class="persona-showcase-card">
+            <div class="persona-showcase-stage"><img src="demos/year-in-studio/assets/screenshots/persona-badges/hobbit.webp" alt="Hobbit 原版人格工牌" width="520" height="720" loading="lazy" decoding="async"></div>
+            <div class="persona-copy"><h3>Hobbit</h3><p class="persona-intro">喜欢亲手写代码，是耐心打磨每个细节的手艺人。</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-row story-section" id="new-user" aria-labelledby="new-user-title">
+      <div class="row-copy">
+        <p class="story-sub">EDGE CASE</p>
+        <h2 id="new-user-title">给数据不足的新用户，单独设计一页入口。</h2>
+        <div class="copy"><p>近半年打开 Studio ≤ 4 次、任务编辑 + Ad Hoc + Scheduled ≤ 20 次，或开发时长 ≤ 30 分钟，都会进入新用户体验；新入职且无记录的用户也按此处理。</p></div>
+      </div>
+      <div class="row-media">
+        <picture class="new-user-preview">
+          <source media="(max-width:680px)" srcset="demos/year-in-studio/assets/screenshots/new-user-mobile.webp" width="780" height="920">
+          <img src="demos/year-in-studio/assets/screenshots/new-user-desktop.webp" alt="新用户无数据页面与排行榜的截图片段" width="2560" height="1120" loading="lazy" decoding="async">
+        </picture>
+      </div>
+    </section>
+
+    <p class="story-part" id="impact">PROJECT IMPACT</p>
+    <section class="case-row story-section" id="report-data" aria-labelledby="report-data-title">
+      <div class="row-copy">
+        <h2 id="report-data-title">上线 4 天，2,510 位用户查看了个人回顾。</h2>
+        <div class="copy"><p>上线后，用户在工作群自发晒卡，讨论和分享自然扩散到多个团队。</p></div>
+      </div>
+      <div class="row-media">
+        <div class="impact-results" aria-label="Year in Studio 项目数据">
+          <p class="impact-date">上线 4 天的数据表现（2026.7.15-7.19）</p>
+          <dl class="impact-metrics">
+            <div class="impact-metric"><dt>查看用户（位）</dt><dd>2,510</dd></div>
+            <div class="impact-metric"><dt>累计查看（次）</dt><dd>3,878</dd></div>
+            <div class="impact-metric"><dt>上线当天查看（位）</dt><dd>1,925</dd></div>
+          </dl>
+        </div>
+        <div class="impact-feedback" aria-label="项目反馈">
+          <blockquote><p><em lang="en">“people discuss and love it a lot”</em> <cite>业务团队负责人</cite></p></blockquote>
+          <blockquote><p><em lang="en">“my boss rewarded me with a cup of bubble tea”</em> <cite>排行榜 Top 1 用户</cite></p></blockquote>
+          <blockquote><p><em>像素形象受到业务用户好评，大家也希望把它应用到其他产品。</em> <cite>DI PM 反馈</cite></p></blockquote>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var screen = document.querySelector(".crt-screen");
+      if (!screen) return;
+      function fit() { screen.style.setProperty("--crt-s", screen.clientWidth / 1280); }
+      fit();
+      if ("ResizeObserver" in window) new ResizeObserver(fit).observe(screen);
+      else window.addEventListener("resize", fit);
+
+      // 与 ArtiHub 相同：Demo 吸附到位后才把滚轮交给 iframe
+      var demo = document.querySelector(".project-demo");
+      var compact = window.matchMedia("(max-width:680px)");
+      function dock() {
+        var offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        demo.dataset.docked = String(compact.matches || Math.abs(demo.getBoundingClientRect().top - offset) < 2);
+      }
+      function fitPage() {
+        var head = document.querySelector(".sc-head");
+        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        if (head) document.documentElement.style.setProperty("--page-header-height", head.getBoundingClientRect().height + "px");
+        document.documentElement.style.setProperty("--page-viewport-height", vh + "px");
+        dock();
+      }
+      var raf = 0;
+      window.addEventListener("scroll", function () {
+        if (raf) return;
+        raf = requestAnimationFrame(function () { raf = 0; dock(); });
+      }, { passive: true });
+      compact.addEventListener("change", dock);
+      window.addEventListener("resize", fitPage);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", fitPage);
+      fitPage();
+    })();
+  </script>
+
+  <footer class="sc-foot"><section class="sc-more"><div class="sc-fin"><div class="sc-mhead"><span class="sc-lab"><b>More work</b>13 projects</span><span class="sc-nav"><button type="button" class="sc-pv" aria-label="Scroll left">←</button><button type="button" class="sc-nx" aria-label="Scroll right">→</button></span></div></div><nav class="sc-track" aria-label="All work" tabindex="0"><a class="sc-card" href="ide-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ide-agent-cover-still-mono-bg.jpg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>AI Agent for a Data IDE</b><span class="sc-lab">Shopee · Product Design · 2025–2026</span></span></a><a class="sc-card" href="ux-context-design-agent.html" draggable="false"><span class="sc-th"><img src="../assets/ux-context-cover-ui.svg?v=3" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Context</b><span class="sc-lab">Design tooling · Built with AI · 2026.8</span></span></a><a class="sc-card" href="design-prephase.html" draggable="false"><span class="sc-th"><img src="../assets/prephase-cover-ui.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Design Prephase</b><span class="sc-lab">Shopee · Built with AI · 2026 Q2</span></span></a><a class="sc-card" href="artihub.html" draggable="false"><span class="sc-th"><img src="../assets/artihub-cover-c.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>ArtiHub</b><span class="sc-lab">Shopee · Built with AI · 2026 Q3</span></span></a><div class="sc-card" aria-current="page"><span class="sc-th"><img src="../assets/year-in-studio-animated-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Year in Studio</b><span class="sc-lab">Shopee · Built with AI · 2026.6</span></span></div><a class="sc-card" href="agent-editor.html" draggable="false"><span class="sc-th"><img src="../assets/agent-editor-cover.svg?v=11" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Agent Editor Layout</b><span class="sc-lab">Shopee · Product Design · 2025</span></span></a><a class="sc-card" href="ux-metrics.html" draggable="false"><span class="sc-th"><img src="../assets/ux-metrics-cover-dark.svg?v=5" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>UX Metrics</b><span class="sc-lab">Shopee · Research · 2025</span></span></a><a class="sc-card" href="dashboard-mobile.html" draggable="false"><span class="sc-th"><img src="../assets/dashboard-cover-mono.svg?v=2" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Dashboards, Web to Mobile</b><span class="sc-lab">Shopee · Product Design · 2024–2025</span></span></a><a class="sc-card" href="ditto-v1.html" draggable="false"><span class="sc-th"><img src="../assets/ditto.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Ditto Mobile Page Editor</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="autobots.html" draggable="false"><span class="sc-th"><img src="../assets/autobots.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Autobots</b><span class="sc-lab">Xiaohongshu · Product Design · 2022–2023</span></span></a><a class="sc-card" href="masterproject.html" draggable="false"><span class="sc-th"><img src="../assets/wellness.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Wellness Revolution</b><span class="sc-lab">Field project · Research · 2021</span></span></a><a class="sc-card" href="researchreports.html" draggable="false"><span class="sc-th"><img src="../assets/research.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Research Reports</b><span class="sc-lab">Goldsmiths · Research · 2020–2021</span></span></a><a class="sc-card" href="polyglot.html" draggable="false"><span class="sc-th"><img src="../assets/polyglot.jpg" alt="" loading="lazy" draggable="false"></span><span class="sc-tx"><b>Polyglot UI Solution</b><span class="sc-lab">Google · Product Design · 2017–2019</span></span></a></nav></section><div class="sc-board"><div class="sc-fin"><div class="sc-big" aria-hidden="true"><svg viewBox="-30 -42 418 152"><defs><pattern id="sc-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="sc-pb" width="3.2" height="3.2"/><line class="sc-pl" x1="0" y1="0" x2="0" y2="3.2"/></pattern></defs><g><line class="sc-gl" x1="-30" y1="0" x2="388" y2="0"/><line class="sc-gl" x1="-30" y1="50" x2="388" y2="50"/><line class="sc-gl" x1="-30" y1="100" x2="388" y2="100"/><line class="sc-gl" x1="0" y1="-10" x2="0" y2="110"/><line class="sc-gl" x1="358" y1="-10" x2="358" y2="110"/></g><g><line class="sc-dl" x1="0" y1="-6" x2="0" y2="-30"/><line class="sc-dl" x1="358" y1="-6" x2="358" y2="-30"/><line class="sc-dl" x1="0" y1="-25" x2="358" y2="-25"/><path class="sc-ah" d="M0 -25L5 -26.3V-23.7ZM358 -25L353 -26.3V-23.7Z"/><text class="sc-w" x="179" y="-28" text-anchor="middle">358</text><line class="sc-dl" x1="-16" y1="0" x2="-16" y2="100"/><path class="sc-ah" d="M-16 0L-17.3 5H-14.7ZM-16 100L-17.3 95H-14.7Z"/><text class="sc-hh" transform="translate(-19 50) rotate(-90)" text-anchor="middle">100</text></g><g class="sc-sec"><path d="M0 0H30A50 50 0 0 1 30 100H0ZM24 24V76H30A26 26 0 0 0 30 24Z"/><path d="M92 0H116V100H92Z"/><path d="M128 0H152L184 57.14V0H208V100H184L152 42.86V100H128Z"/><path d="M271 50H322V74H316A51 51 0 1 1 300.25 8.22L286.49 27.88A27 27 0 1 0 283.37 74H271Z"/><path d="M334 0H358V66H334Z"/></g><path class="sc-d" d="M334 76H358V100H334Z"/><rect class="sc-ring" x="334" y="76" width="24" height="24"/></svg></div><div class="sc-bar sc-lab"><span>© Ding Yue 2026</span><span class="sc-links"><a href="../index.html">All work</a><a href="../cv.html">CV</a><a href="mailto:dddingyue@outlook.com">dddingyue@outlook.com</a></span><a href="#top">Top ↑</a></div></div></div></footer>
+</body>
+</html>
