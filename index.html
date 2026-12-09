@@ -458,14 +458,6 @@ p.intro { margin: 16px 0 0; max-width: 30em; font: 400 13.5px/1.65 var(--sans); 
 .pc-stamp text { font: 600 9.5px var(--sans); letter-spacing: .22em; fill: currentColor; }
 .pc-stamp .sc { font: 700 17px var(--ding); letter-spacing: .02em; }
 .pc-stamp .sn { font-size: 9px; letter-spacing: .18em; }
-/* the second print: behind the card, 44% of its width, sticking out 16% of the card's width past one lower corner */
-.xp { position: absolute; z-index: 0; right: -16%; bottom: -10%; width: 44%; padding: 4%; background: #fff; transform: rotate(var(--pr));
-  box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.14); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.xp.l { right: auto; left: -16%; }
-.xp img { display: block; width: 100%; object-fit: cover; object-position: top; background: #F3F3F3; }
-.xp i { position: absolute; left: 50%; top: -6%; width: 44%; height: 12%; margin-left: -22%; background: rgba(214,214,214,.7); transform: rotate(calc(var(--pr) * -1.4)); }
-.it:hover .xp { transform: translate(4%, 3%) rotate(calc(var(--pr) * 1.8)); }
-.it:hover .xp.l { transform: translate(-4%, 3%) rotate(calc(var(--pr) * 1.8)); }
 .yc { display: flex; flex-direction: column; justify-content: center; padding: 14px 18px; border: 1px solid #DEDEDE; background: #fff; }
 .yc b { display: block; margin-bottom: 12px; text-align: center; font: 500 17px/1 var(--sans); letter-spacing: -.01em; }
 .yc ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 0; margin: 0; padding: 0; list-style: none; }
@@ -816,34 +808,34 @@ p.intro { margin: 16px 0 0; max-width: 30em; font: 400 13.5px/1.65 var(--sans); 
   var TABS = ["Product Design", "Research", "Built with AI"];
   var NEAT = { "Product Design": 1, Research: 1 };  // the content-heavy tabs open as a tidy grid; Built with AI stays a collage
   var W = [
-    { id: "ide-agent", cats: ["Product Design"], title: "Data Studio IDE Agent", co: "Shopee", yr: "2025–2026", img: "assets/ide-agent-cover-still-mono-bg.jpg?v=2", frame: "assets/ide-agent-cover-live.html?v=9", href: "work/ide-agent.html",
+    { id: "ide-agent", cats: ["Product Design"], title: "Data Studio IDE Agent", co: "Shopee", yr: "2025–2026", img: "assets/covers/ide-agent-cover-still-mono-bg.jpg?v=2", frame: "assets/covers/ide-agent-cover-live.html?v=9", href: "work/ide-agent.html",
       line: "From a sidebar assistant to “AI writes, people review”. While AI can’t finish a task alone, it works best inside the existing workflow, with a person confirming every change.",
       receipt: [["1.0 sidebar agent", "✓"], ["inline edit", "✓"], ["reply cards", "✓"], ["2.0 IDE ⇄ agent", "✓"], ["git review flow", "✓"]], total: "AI writes. People review." },
-    { id: "context", cats: ["Built with AI"], title: "UX Context @ Design Agent", sub: "Context engineering for design", co: "Design tooling", yr: "2026.8", href: "work/ux-context-design-agent.html", img: "assets/ux-context-cover-ui.svg?v=3", fit: "contain", bg: "#fff",
+    { id: "context", cats: ["Built with AI"], title: "UX Context @ Design Agent", sub: "Context engineering for design", co: "Design tooling", yr: "2026.8", href: "work/ux-context-design-agent.html", img: "assets/covers/ux-context-cover-ui.svg?v=3", fit: "contain", bg: "#fff",
       note: "knowledge → task-specific context → confirmed knowledge",
       line: "Organizing reusable knowledge into source-linked context for each design task, then maintaining confirmed decisions for future work." },
-    { id: "prephase", cats: ["Built with AI"], title: "Design Prephase Plugin", sub: "AI plugin for design research", co: "Shopee", yr: "2026 Q2", role: "Built it", img: "assets/prephase-cover-ui.jpg", href: "work/design-prephase.html",
+    { id: "prephase", cats: ["Built with AI"], title: "Design Prephase Plugin", sub: "AI plugin for design research", co: "Shopee", yr: "2026 Q2", role: "Built it", img: "assets/covers/prephase-cover-ui.jpg", href: "work/design-prephase.html",
       line: "Seven skills and an MCP server that turn meeting notes and chat logs into a design definition ready for review.",
       receipt: [["skills", "×7"], ["MCP server", "×1"], ["notes → needs", "✓"], ["benchmark canvas", "✓"], ["design definition", "✓"]], total: "Time back for judgment" },
-    { id: "artihub", cats: ["Built with AI"], title: "ArtiHub", sub: "From Figma to React, with Codex", co: "Shopee", yr: "2026 Q3", img: "assets/artihub-cover-c.svg?v=2", frame: "assets/artihub-cover-live.html?v=5", href: "work/artihub.html",
+    { id: "artihub", cats: ["Built with AI"], title: "ArtiHub", sub: "From Figma to React, with Codex", co: "Shopee", yr: "2026 Q3", img: "assets/covers/artihub-cover-c.svg?v=2", frame: "assets/covers/artihub-cover-live.html?v=5", href: "work/artihub.html",
       line: "From drawing interfaces in Figma to designing through working React prototypes. Codex builds the UI and interactions; I describe requirements, try the result, and guide each iteration.", role: "Design with Codex" },
-    { id: "agent-editor", cats: ["Product Design"], title: "Agent Editor Layout Optimisation", co: "Shopee", yr: "2025", img: "assets/agent-editor-cover.svg?v=11", href: "work/agent-editor.html",
+    { id: "agent-editor", cats: ["Product Design"], title: "Agent Editor Layout Optimisation", co: "Shopee", yr: "2025", img: "assets/covers/agent-editor-cover.svg?v=11", href: "work/agent-editor.html",
       line: "Collapsible panels for a three-column workbench. Everything freed by collapsing goes to the prompt editor." },
-    { id: "mobile", cats: ["Product Design"], title: "Dashboards, Web to Mobile", sub: "Mobile UI Kit", co: "Shopee", yr: "2024", role: "Lead, team of 3", img: "assets/dashboard-cover-mono.svg?v=2", href: "work/dashboard-mobile.html",
+    { id: "mobile", cats: ["Product Design"], title: "Dashboards, Web to Mobile", sub: "Mobile UI Kit", co: "Shopee", yr: "2024", role: "Lead, team of 3", img: "assets/covers/dashboard-cover-mono.svg?v=2", href: "work/dashboard-mobile.html",
       line: "Bringing data dashboards into SeaTalk on mobile, backed by a kit of 56 components and page templates." },
-    { id: "h5", cats: ["Built with AI"], title: "Year in Studio 2026 H1", co: "Shopee", yr: "2026.6", role: "Design & code", img: "assets/year-in-studio-animated-cover.svg?v=11", fit: "contain", bg: "#C6D2E4", href: "work/year-in-studio.html",
+    { id: "h5", cats: ["Built with AI"], title: "Year in Studio 2026 H1", co: "Shopee", yr: "2026.6", role: "Design & code", img: "assets/covers/year-in-studio-animated-cover.svg?v=11", fit: "contain", bg: "#C6D2E4", href: "work/year-in-studio.html",
       line: "A pixel-art personal recap for every user, designed and coded with AI. People shared their pixel persona cards in team chats on launch day." },
-    { id: "metrics", cats: ["Research"], title: "UX Metrics", co: "Shopee", yr: "2025", img: "assets/ux-metrics-cover-dark.svg?v=5", href: "work/ux-metrics.html", note: "effectiveness · usability · adoption → a self-check + a review scorecard",
+    { id: "metrics", cats: ["Research"], title: "UX Metrics", co: "Shopee", yr: "2025", img: "assets/covers/ux-metrics-cover-dark.svg?v=5", href: "work/ux-metrics.html", note: "effectiveness · usability · adoption → a self-check + a review scorecard",
       line: "Effectiveness, usability and adoption, turned into a designer self-check and a weighted review scorecard." },
-    { id: "ditto", cats: ["Product Design"], title: "Ditto Mobile Page Editor", sub: "小红书运营活动搭建平台", co: "Xiaohongshu", yr: "2022–2023", role: "B端体验设计 & 用户研究", img: "assets/ditto.jpg", href: "work/ditto-v1.html",
+    { id: "ditto", cats: ["Product Design"], title: "Ditto Mobile Page Editor", sub: "小红书运营活动搭建平台", co: "Xiaohongshu", yr: "2022–2023", role: "B端体验设计 & 用户研究", img: "assets/covers/ditto-cover.jpg", href: "work/ditto-v1.html",
       line: "让运营自己搭活动页。上线后 50% 以上的新页面通过“复制页面”创建。" },
-    { id: "autobots", cats: ["Product Design"], title: "Autobots", sub: "后端管控平台", co: "Xiaohongshu", yr: "2022–2023", role: "用户体验设计", img: "assets/autobots.jpg", href: "work/autobots.html",
+    { id: "autobots", cats: ["Product Design"], title: "Autobots", sub: "后端管控平台", co: "Xiaohongshu", yr: "2022–2023", role: "用户体验设计", img: "assets/covers/autobots-cover.jpg", href: "work/autobots.html",
       line: "为后端研发重新梳理数据管理的主流程，让平台能开放给搜推、广告等更多业务使用。" },
-    { id: "wellness", cats: ["Research"], title: "Wellness Revolution", co: "Field project", yr: "2021", role: "UX research & design", img: "assets/wellness.jpg", href: "work/masterproject.html",
+    { id: "wellness", cats: ["Research"], title: "Wellness Revolution", co: "Field project", yr: "2021", role: "UX research & design", img: "assets/covers/wellness.jpg", href: "work/masterproject.html",
       note: "how might we make tracking how you feel at work easy, even fun?", line: "UX exploration for employees’ well-being: making it easy, and even fun, to track how you feel at work." },
-    { id: "polyglot", cats: ["Product Design"], title: "Polyglot UI Solution", co: "Google", yr: "2017–2019", role: "UI/UX design", img: "assets/polyglot.jpg", href: "work/polyglot.html",
+    { id: "polyglot", cats: ["Product Design"], title: "Polyglot UI Solution", co: "Google", yr: "2017–2019", role: "UI/UX design", img: "assets/covers/polyglot-cover.jpg", href: "work/polyglot.html",
       line: "Redesigning the translation editor Google’s linguists use five to eight hours a day." },
-    { id: "research", cats: ["Research"], title: "Research Reports", co: "Goldsmiths", yr: "2020–2021", role: "UX research", img: "assets/research.jpg", href: "work/researchreports.html",
+    { id: "research", cats: ["Research"], title: "Research Reports", co: "Goldsmiths", yr: "2020–2021", role: "UX research", img: "assets/covers/research.jpg", href: "work/researchreports.html",
       note: "self-delivery services · second-hand solutions for students", line: "Self-delivery services and second-hand solutions for university students." }
   ];
   var WHAT = {
@@ -924,16 +916,6 @@ p.intro { margin: 16px 0 0; max-width: 30em; font: 400 13.5px/1.65 var(--sans); 
     return '<span class="fc cover">' + tape + head + img + t + d + "</span>";
   }
   var UNDER = ["tr", "bl", "r", "b", "l", "tr", "bl"];
-  // the second thing in each cell: a smaller print of another screen from the project, taped down behind the card and peeking out at one lower corner
-  var EXTRA = { "ide-agent": ["assets/work/ide-agent/sidecar-1-0.png", "4/3"], "agent-editor": ["assets/work/agent-editor/original-three-column.png", "4/3"],
-    mobile: ["assets/dashboard-mobile/mobile-shipped.png", "3/4"], ditto: ["assets/work/ditto/31.jpg", "3/4"], autobots: ["assets/work/autobots/03.jpg", "4/3"],
-    polyglot: ["assets/work/polyglot/09.jpg", "4/3"], prephase: ["assets/work/design-prephase/research-illustration.png", "4/3"],
-    context: ["assets/work/ux-context/usage-flow.png", "4/3"], metrics: ["assets/ux-metrics-three-dimensions.webp", "1/1"], h5: ["assets/year-in-studio-elements.webp", "1/1"],
-    wellness: ["assets/work/masterproject/09-hd.jpg", "4/3"], research: ["assets/work/researchreports/02.jpg", "1/1"] };
-  function extra(w, k) {
-    var e = EXTRA[w.id]; if (!e) return "";
-    return '<span class="xp' + (k % 2 ? " l" : "") + '" style="--pr:' + (k % 2 ? -5 : 5) + 'deg"><img src="' + e[0] + '" alt="" draggable="false" style="aspect-ratio:' + e[1] + '"><i></i></span>';
-  }
   function piece(w, k) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "it"; b.dataset.id = w.id;
@@ -1018,8 +1000,7 @@ p.intro { margin: 16px 0 0; max-width: 30em; font: 400 13.5px/1.65 var(--sans); 
       var im = el.querySelector(".fc-img img");
       if (im) { im.style.height = ""; im.style.aspectRatio = ""; }
       var w = el.offsetWidth, h = el.offsetHeight, ih = im ? im.offsetHeight : 0, iw = im ? im.offsetWidth : 0;
-      var xp = el.querySelector(".xp"), ox = xp ? .16 : 0, oy = xp ? .1 : 0;
-      return { im: im, w: w, h: h, ih: ih, ox: ox, oy: oy, left: !!(xp && xp.classList.contains("l")), lo: im ? h - ih + iw * .5 : h, hi: im ? h - ih + iw * 1.45 : h };
+      return { im: im, w: w, h: h, ih: ih, ox: 0, oy: 0, left: false, lo: im ? h - ih + iw * .5 : h, hi: im ? h - ih + iw * 1.45 : h };
     });
     function fit(b, cw, ch) { return Math.min(1.4, (cw - 28) / (b.w * (1 + b.ox)), (ch - HEAD - 16) / (b.lo * (1 + b.oy))); }
     // big cells, about 300px wide and a little taller than wide; when they run past the sheet, the sheet scrolls like a longer planner page
