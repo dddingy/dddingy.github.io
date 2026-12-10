@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook 2 接入 Agent · Source Pack</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #fff;
+      --text: #17202e;
+      --muted: #5f6978;
+      --line: #d9dee8;
+      --soft: #eef3ff;
+      --accent: #2659d9;
+      --good: #0f8f63;
+      --warn: #b46a00;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { max-width: 1280px; margin: 0 auto; padding: 32px 24px 56px; }
+    header { margin-bottom: 22px; }
+    h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 22px; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: 0; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { color: var(--muted); }
+    .box, .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    main > section + section { margin-top: 16px; }
+    .box { padding: 18px; }
+    .scope { margin: 0; }
+    .scope dl { margin: 0; display: grid; gap: 10px; }
+    .scope-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; }
+    .scope dt { color: var(--text); font-weight: 700; }
+    .scope dd { margin: 0; color: var(--muted); }
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0 0;
+    }
+    .box ul { margin: 8px 0 0; padding-left: 20px; }
+    .priority, .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .priority-list { margin: 14px 0 0; padding-left: 20px; color: var(--muted); }
+    .priority-list li { margin: 8px 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #c8d6ff;
+      background: var(--soft);
+      color: #1f3f9c;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card { overflow: hidden; }
+    .card-body { padding: 16px 20px 8px; }
+    .card-body > p { margin-bottom: 8px; }
+    .source-body {
+      border-top: 1px solid var(--line);
+      background: #fbfcff;
+      padding: 10px 18px 12px;
+    }
+    .note {
+      margin: -8px 20px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 0 20px 16px;
+      background: var(--panel);
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      object-fit: cover;
+      object-position: left top;
+      background: #fff;
+    }
+    img.contain-shot {
+      object-fit: contain;
+      object-position: center center;
+      background: #f8fafc;
+    }
+    figcaption {
+      min-height: 38px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid #eef1f6;
+      background: #fbfcff;
+    }
+    .type-intro {
+      margin: 12px 0 -2px;
+      color: var(--muted);
+      font-size: inherit;
+      line-height: inherit;
+    }
+    .type-intro::before {
+      content: "产品介绍：";
+      color: var(--text);
+      font-weight: 700;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .card-title-row h3 { margin-bottom: 0; }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 1px;
+    }
+    .tag {
+      display: inline-block;
+      margin: 2px 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f0f2f6;
+      color: #394253;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .recommend { color: var(--good); font-weight: 700; }
+    .tradeoff { color: var(--warn); font-weight: 700; }
+    .sources {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .sources li { margin: 3px 0; }
+    .stageb-table {
+      margin: 16px 0 0;
+      overflow: hidden;
+    }
+    .stageb-table .next-step {
+      margin: 0 0 14px;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .stageb-recommendations {
+      width: 100%;
+      margin: 16px 0;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+    }
+    .stageb-recommendations th,
+    .stageb-recommendations td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .stageb-recommendations th {
+      background: #f4f6fb;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .stageb-recommendations tr:last-child td { border-bottom: 0; }
+    .copy-output {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: #fff;
+      font: inherit;
+    }
+    .copy-button {
+      margin-top: 12px;
+      border: 1px solid #c8d6ff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #fff;
+      color: #1f3f9c;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-status { margin-left: 10px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) {
+      main { padding: 24px 16px 44px; }
+      .summary { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: 1fr; }
+      .scope-row { grid-template-columns: 88px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Notebook 2 接入 Agent · Source Pack</h1>
+      <p class="meta">2026-06-16 · 本步提供 notebook 类 AI 产品样本与证据索引，用于选择产品并进入下一步 Canvas 深拆</p>
+    </header>
+
+    <section class="box scope">
+      <h2>调研范围</h2>
+      <dl>
+        <div class="scope-row"><dt>问题</dt><dd>Notebook AI 的 cell 交互与变更确认</dd></div>
+        <div class="scope-row"><dt>目标</dt><dd>选择 3-6 个样本深拆三条主路径</dd></div>
+        <div class="scope-row"><dt>参考类型</dt><dd>只看 notebook 类 AI 产品</dd></div>
+      </dl>
+      <p class="meta" style="margin-top:12px;">P0 seed：Hex、Deepnote。排除通用 AI Agent、BI / Dashboard、纯 IDE Agent 和非 notebook 形态的数据分析产品。</p>
+      <div class="priority">
+        <a class="pill" href="#hex">Hex</a>
+        <a class="pill" href="#deepnote">Deepnote</a>
+        <a class="pill" href="#fabric">Microsoft Fabric</a>
+        <a class="pill" href="#jupyter-ai">Jupyter AI</a>
+        <a class="pill" href="#databricks">Databricks</a>
+      </div>
+    </section>
+
+    <section class="box summary">
+      <div>
+        <h2>关键结论</h2>
+        <p>成熟 notebook AI 都把“上下文指定、运行审批、变更确认”做成可见控件，而不是只依赖自然语言。</p>
+        <ul>
+          <li>Notebook Agent 入口通常靠近 notebook 主画布，帮助用户在读写 cell 时直接发起对话。</li>
+          <li>Cell 引用最好支持 @mention、选中加入对话或拖拽附件，让 Agent 明确处理对象。</li>
+          <li>自动运行需要显式审批或设置项，减少用户对资源成本和风险代码的失控感。</li>
+          <li>多 cell 修改需要 diff、Keep / Undo 或 Confirm 机制，让用户按粒度接受结果。</li>
+          <li>错误修复入口常贴近失败 cell，能把诊断、代码修改和结果回看串成闭环。</li>
+        </ul>
+      </div>
+      <div>
+        <h2>建议优先深拆</h2>
+        <p>推荐下一步优先深拆：Hex、Microsoft Fabric、Jupyter AI、Deepnote、Databricks。</p>
+        <ol class="priority-list">
+          <li><strong>Hex</strong>：cell @mention、pending changes 和 Notebook Agent 文档证据最完整。</li>
+          <li><strong>Microsoft Fabric</strong>：审批运行、keep / undo、diff view 和 in-cell Copilot 证据最贴近本需求。</li>
+          <li><strong>Jupyter AI</strong>：开源 notebook AI 的 chat、附件、cell 插入 / 替换机制清晰。</li>
+          <li><strong>Deepnote</strong>：用户点名样本，适合看 AI code edit/debug 的视觉入口与产品表达。</li>
+          <li><strong>Databricks</strong>：适合参考企业数据平台中的 inline assistant、@表引用和 quick fix。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2>候选产品导航</h2>
+      <div class="nav">
+        <a class="pill" href="#hex">Hex · Notebook Agent</a>
+        <a class="pill" href="#deepnote">Deepnote AI</a>
+        <a class="pill" href="#fabric">Microsoft Fabric Copilot</a>
+        <a class="pill" href="#jupyter-ai">Jupyter AI</a>
+        <a class="pill" href="#databricks">Databricks Genie Code</a>
+      </div>
+      <p class="meta" style="margin-top:12px;">候选少于 10 个，是因为本次限定 notebook 类 AI 且要求能看到真实界面；多数通用 BI、IDE Agent 或纯聊天数据分析产品已排除。</p>
+    </section>
+
+    <section class="grid">
+      <article class="card" id="hex">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3>Hex · Notebook Agent</h3>
+            <div class="tag-row"><span class="tag">P0 seed</span><span class="tag">Notebook Agent</span><span class="tag">Cell diff</span></div>
+          </div>
+          <p class="type-intro">面向数据团队的 collaborative notebook 与 data app 平台，Notebook Agent 可在 notebook 中生成、编辑、移动、删除 cell，并处理项目上下文。</p>
+          <p><span class="recommend">推荐理由：</span>官方文档直接覆盖 @mention cell / table、上传文件、pending changes、model picker 和多 cell 操作，是最贴近 Notebook 2 的样本。</p>
+          <p><span class="tradeoff">注意：</span>Hex 的 Agent 能力较完整，适合参考交互机制，不宜直接照搬其信息密度和企业级上下文管理。</p>
+          <p>适合参考的设计问题：cell 指定、Agent 输入区、pending changes、执行确认、复杂任务上下文。</p>
+        </div>
+        <div class="gallery">
+          <figure><img src="assets/hex-agent-new-thread.png" alt="Hex Notebook Agent new thread"><figcaption>Notebook 右下角 Agent 入口与新线程</figcaption></figure>
+          <figure><img src="assets/hex-mention-cells.png" alt="Hex mention cells and tables"><figcaption>@mention cell / table 聚焦 Agent 上下文</figcaption></figure>
+          <figure><img src="assets/hex-pending-changes.png" alt="Hex pending changes"><figcaption>Agent 变更需要 confirm / undo</figcaption></figure>
+        </div>
+        <div class="source-body">
+          <ul class="sources">
+            <li>官方 · <a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent">Hex Notebook agent docs</a></li>
+            <li>官方 · <a href="https://learn.hex.tech/tutorials/ai-best-practices/notebook-agent-best-practices">Notebook Agent best practices</a></li>
+            <li>官方 · <a href="https://learn.hex.tech/docs/explore-data/cells/python-cells">Hex Python cells docs</a></li>
+            <li>第三方 · <a href="https://www.g2.com/products/hex/reviews">G2 Hex reviews</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" id="deepnote">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3>Deepnote AI</h3>
+            <div class="tag-row"><span class="tag">P0 seed</span><span class="tag">AI notebook</span><span class="tag">Code edit/debug</span></div>
+          </div>
+          <p class="type-intro">面向数据分析与数据科学协作的 cloud notebook，AI 页面强调用上下文帮助生成、编辑、解释和调试代码。</p>
+          <p><span class="recommend">推荐理由：</span>Deepnote 是用户点名竞品，适合看 AI 能力如何融入 notebook code editing、debugging 和 dataframe 理解。</p>
+          <p><span class="tradeoff">注意：</span>公开资料中 cell diff / 执行审批证据不如 Hex 与 Fabric 完整，Canvas 阶段需重点补交互细证据。</p>
+          <p>适合参考的设计问题：AI 编辑入口、debug 入口、AI 能力品牌表达、notebook 工作台视觉。</p>
+        </div>
+        <div class="gallery">
+          <figure><img src="assets/deepnote-ai-og.png" alt="Deepnote AI page"><figcaption>Deepnote AI 产品页主视觉</figcaption></figure>
+          <figure><img src="assets/deepnote-edit-code.png" alt="Deepnote edit code"><figcaption>AI edit code 场景图</figcaption></figure>
+          <figure><img src="assets/deepnote-debug-code.png" alt="Deepnote debug code"><figcaption>AI debug code 场景图</figcaption></figure>
+        </div>
+        <div class="source-body">
+          <ul class="sources">
+            <li>官方 · <a href="https://deepnote.com/ai">Deepnote AI product page</a></li>
+            <li>官方 · <a href="https://deepnote.com/docs">Deepnote docs</a></li>
+            <li>官方 · <a href="https://deepnote.com">Deepnote product home</a></li>
+            <li>第三方 · <a href="https://www.g2.com/products/deepnote/reviews">G2 Deepnote reviews</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" id="fabric">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3>Microsoft Fabric · Copilot for notebooks</h3>
+            <div class="tag-row"><span class="tag">Notebook Copilot</span><span class="tag">Approval</span><span class="tag">Diff view</span></div>
+          </div>
+          <p class="type-intro">Microsoft Fabric 的 Data Engineering / Data Science notebook Copilot，支持 chat pane、in-cell Copilot、跨 cell 生成 / 重构和错误修复。</p>
+          <p><span class="recommend">推荐理由：</span>官方 walkthrough 明确展示运行审批、自动批准设置、Keep / Undo、diff view 和 in-cell 命令，直接对应本需求的执行与确认问题。</p>
+          <p><span class="tradeoff">注意：</span>Fabric 与 Lakehouse / Spark 绑定较强，设计参考要抽取审批与 diff 模式，不照搬平台依赖信息。</p>
+          <p>适合参考的设计问题：自动执行设置、运行审批、diff 确认、in-cell Copilot、失败 cell 修复。</p>
+        </div>
+        <div class="gallery">
+          <figure><img src="assets/fabric-approval-run.png" alt="Fabric Copilot approval to run"><figcaption>运行 cell 前的 Allow / auto-approve / skip</figcaption></figure>
+          <figure><img src="assets/fabric-keep-undo.png" alt="Fabric keep undo"><figcaption>运行后 Keep / Undo / diff view</figcaption></figure>
+          <figure><img src="assets/fabric-diff-view.png" alt="Fabric diff view"><figcaption>原始内容与 Copilot 修改的 diff view</figcaption></figure>
+        </div>
+        <div class="source-body">
+          <ul class="sources">
+            <li>官方 · <a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-overview">Fabric Copilot notebooks overview</a></li>
+            <li>官方 · <a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane">Use the Copilot chat pane</a></li>
+            <li>官方 · <a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane#approval-settings">Approval settings</a></li>
+            <li>第三方 · <a href="https://www.datacamp.com/tutorial/microsoft-fabric-copilot">DataCamp Microsoft Fabric Copilot tutorial</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" id="jupyter-ai">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3>Jupyter AI</h3>
+            <div class="tag-row"><span class="tag">Open source</span><span class="tag">JupyterLab</span><span class="tag">Cell insert / replace</span></div>
+          </div>
+          <p class="type-intro">Jupyter AI 是面向 JupyterLab 的开源 AI 扩展，为 notebook 提供聊天、附件、persona、代码块快捷操作和 notebook tools。</p>
+          <p><span class="recommend">推荐理由：</span>它展示了开源 notebook 中如何把 chat、文件化线程、附件、cell 拖拽和“插入 / 替换 active cell”串起来。</p>
+          <p><span class="tradeoff">注意：</span>Jupyter AI 更偏扩展生态，不含企业数据平台式审批；适合作为轻量交互与对象引用参考。</p>
+          <p>适合参考的设计问题：chat 侧栏、附件 / cell 加入上下文、代码块快捷插入、替换 active cell。</p>
+        </div>
+        <div class="gallery">
+          <figure><img src="assets/jupyter-chat-interface.png" alt="Jupyter AI chat interface"><figcaption>JupyterLab 左侧 chat interface</figcaption></figure>
+          <figure><img src="assets/jupyter-at-mention.png" alt="Jupyter AI persona mention"><figcaption>@mention AI persona 的对话机制</figcaption></figure>
+          <figure><img src="assets/jupyter-replace-selection.png" alt="Jupyter AI replace selection"><figcaption>把 AI 结果替换 active cell / selection</figcaption></figure>
+        </div>
+        <div class="source-body">
+          <ul class="sources">
+            <li>官方 · <a href="https://jupyter-ai.readthedocs.io/en/latest/">Jupyter AI docs home</a></li>
+            <li>官方 · <a href="https://jupyter-ai.readthedocs.io/en/latest/users/index.html">Jupyter AI user guide</a></li>
+            <li>官方 · <a href="https://github.com/jupyterlab/jupyter-ai">Jupyter AI GitHub repository</a></li>
+            <li>第三方 · <a href="https://pypi.org/project/jupyter-ai/">PyPI package page</a></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" id="databricks">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3>Databricks · Genie Code</h3>
+            <div class="tag-row"><span class="tag">Enterprise notebook</span><span class="tag">Inline assistant</span><span class="tag">Quick fix</span></div>
+          </div>
+          <p class="type-intro">Databricks Genie Code 是嵌入 Databricks workspace 的 AI coding 与 data assistant，可在 notebooks、SQL editor 等表面生成、运行、调试和优化代码。</p>
+          <p><span class="recommend">推荐理由：</span>文档展示 inline assistant、@table 引用、slash commands、quick fix、Diagnose Error，适合参考企业级 notebook 的上下文和错误修复入口。</p>
+          <p><span class="tradeoff">注意：</span>Databricks 覆盖面超出 notebook，需要只抽取 notebook cell 内交互，不纳入 dashboard / pipeline 等通用表面。</p>
+          <p>适合参考的设计问题：inline command、@对象引用、失败 cell 诊断、quick fix、上下文元数据利用。</p>
+        </div>
+        <div class="gallery">
+          <figure><img src="assets/databricks-inline-assistant.png" alt="Databricks inline assistant"><figcaption>在 notebook cell 中调起 inline assistant</figcaption></figure>
+          <figure><img src="assets/databricks-at-table.png" alt="Databricks at table"><figcaption>@table 引用让 assistant 明确上下文</figcaption></figure>
+          <figure><img src="assets/databricks-quick-fix.png" alt="Databricks quick fix"><figcaption>Quick Fix 贴近 cell 错误处理</figcaption></figure>
+        </div>
+        <div class="source-body">
+          <ul class="sources">
+            <li>官方 · <a href="https://docs.databricks.com/aws/en/genie-code/">Databricks Genie Code</a></li>
+            <li>官方 · <a href="https://docs.databricks.com/aws/en/notebooks/code-assistant">Get coding help from Genie Code</a></li>
+            <li>官方 · <a href="https://docs.databricks.com/aws/en/notebooks/ds-agent">Use Genie Code for data science in notebooks</a></li>
+            <li>第三方 · <a href="https://www.g2.com/products/databricks-data-intelligence-platform/reviews">G2 Databricks reviews</a></li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="box stageb-table">
+      <h2>Canvas 深拆推荐</h2>
+      <p class="next-step">下一步建议从上方候选中选择 3-6 个产品进入 Canvas Benchmark。Canvas 会用所选产品横向分析以下全部调研点。</p>
+      <table class="stageb-recommendations">
+        <thead>
+          <tr><th>功能点</th><th>下一步看什么</th><th>重点参考产品</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>多 cell 生成与执行</td>
+            <td>AI 如何生成多段 cell、是否自动运行、如何展示 output、如何允许停止或重生成。</td>
+            <td>Hex、Microsoft Fabric、Databricks</td>
+          </tr>
+          <tr>
+            <td>cell 指定与上下文</td>
+            <td>用户如何指定 cell / table / dataframe，选中、@mention、拖拽或 Add to chat 的边界是什么。</td>
+            <td>Hex、Jupyter AI、Databricks、Deepnote</td>
+          </tr>
+          <tr>
+            <td>运行审批与 diff 确认</td>
+            <td>AI 运行代码、编辑 cell、修复错误后，用户如何 review、keep、undo、confirm 或按粒度接受。</td>
+            <td>Microsoft Fabric、Hex、Jupyter AI</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>下一步：生成 Canvas Benchmark</h2>
+      <p class="next-step">本 Source Pack 不会自动进入 Canvas。若要继续，请从候选产品里选 3-6 个想深拆的产品；如果只回复“继续”或“按推荐继续”，默认使用下方推荐产品集合。</p>
+      <textarea class="copy-output" id="canvas-reply">继续生成 Canvas Benchmark。
+
+产品选择：Hex、Microsoft Fabric、Jupyter AI、Deepnote、Databricks。
+
+Canvas 覆盖调研点：
+- 多 cell 生成与执行：AI 如何生成多段 cell、是否自动运行、如何展示 output、如何允许停止或重生成。
+- cell 指定与上下文：用户如何指定 cell / table / dataframe，选中、@mention、拖拽或 Add to chat 的边界是什么。
+- 运行审批与 diff 确认：AI 运行代码、编辑 cell、修复错误后，用户如何 review、keep、undo、confirm 或按粒度接受。</textarea>
+      <button class="copy-button" id="copy-canvas-reply" type="button" data-copy-target="canvas-reply">复制/选中</button>
+      <span class="copy-status">如果浏览器拦截复制，会自动选中文本。</span>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll("[data-copy-target]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const target = document.getElementById(button.dataset.copyTarget);
+        const status = button.parentElement.querySelector(".copy-status");
+        const originalText = button.textContent;
+        target.select();
+        target.setSelectionRange(0, target.value.length);
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(target.value);
+          } else if (document.execCommand("copy") === false) {
+            throw new Error("copy failed");
+          }
+          button.textContent = "已复制";
+          if (status) status.textContent = "已复制到剪贴板。";
+        } catch (error) {
+          button.textContent = "已选中，请按 Cmd+C";
+          if (status) status.textContent = "浏览器拦截了自动复制，文本已选中，请按 Cmd+C。";
+        }
+        setTimeout(() => { button.textContent = originalText || "复制/选中"; }, 1600);
+      });
+    });
+  </script>
+</body>
+</html>

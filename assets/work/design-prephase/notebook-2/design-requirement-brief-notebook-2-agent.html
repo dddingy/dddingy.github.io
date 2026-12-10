@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook 2 接入 Agent 需求整理</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #172033;
+      --muted: #4f5f74;
+      --line: #d8e0ec;
+      --soft: #f7f9fc;
+      --blue: #2457d6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+    main { max-width: 1080px; margin: 0 auto; padding: 40px 36px 64px; }
+    .hero { margin-bottom: 28px; padding-bottom: 22px; border-bottom: 2px solid var(--text); }
+    .eyebrow { color: var(--blue); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 10px 0 12px; font-size: 36px; line-height: 1.18; letter-spacing: 0; }
+    .summary { max-width: 980px; color: var(--muted); font-size: 17px; line-height: 1.7; }
+    .grid { display: block; }
+    .card { padding: 24px 0 18px; margin: 0; border-bottom: 1px solid var(--line); }
+    .card h2 { margin: 0 0 14px; font-size: 22px; }
+    .card h3 { margin: 20px 0 10px; font-size: 17px; font-weight: 800; }
+    p, li { color: var(--muted); font-size: 16px; line-height: 1.68; }
+    strong { color: var(--text); font-weight: 800; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 7px 0; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .w1h-table { table-layout: auto; }
+    .w1h-table th { width: 112px; white-space: nowrap; }
+    .w1h-table td { width: auto; }
+    th, td { border: 1px solid var(--line); padding: 13px 14px; text-align: left; vertical-align: top; font-size: 14px; line-height: 1.5; }
+    th { background: var(--soft); color: var(--text); }
+    td { color: var(--muted); }
+    .note { border-left: 3px solid var(--blue); background: var(--soft); padding: 12px 14px; margin: 14px 0 0; color: var(--muted); }
+    .prompt-draft { margin-top: 18px; padding: 18px 20px; background: #f3f6fa; border: 0; border-radius: 8px; }
+    .prompt-draft h3 { margin-top: 0; }
+    .prompt-help { margin: 4px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .copy-row { display: block; }
+    .copy-output { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--text); background: #fff; font: inherit; }
+    .copy-button { margin-top: 12px; border: 1px solid #c8d6ff; border-radius: 10px; padding: 9px 12px; background: #fff; color: #1f3f9c; font-weight: 700; cursor: pointer; }
+    .copy-status { margin-left: 10px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) { main { padding: 28px 18px 52px; } h1 { font-size: 30px; } table { display: block; overflow-x: auto; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Requirement Brief</div>
+      <h1>Notebook 2 接入 Agent 需求整理</h1>
+      <p class="summary">Notebook 2 是 Studio 中面向 Python notebook 和数据探索的任务类型，支持多 cell、代码 / markdown / raw 格式以及持久化 output。本期需要将原 Studio Copilot 能力切换到 Studio Agent，并围绕数据探索、cell 指定、执行设置和多 cell diff 确认完成接入设计。</p>
+    </header>
+
+    <section class="card">
+      <h2>材料来源</h2>
+      <p>智能纪要：Notebook 2 接入 Agent 功能规划，录音时间 2026-06-11 16:06 - 17:13；输出时间 2026-06-16。</p>
+    </section>
+
+    <section class="card">
+      <h2>5W1H</h2>
+      <table class="w1h-table">
+        <tbody>
+          <tr><th>Who</th><td>Studio 中使用 Notebook 2 的用户；材料提到当前用户量不多，很多用户不知道 Notebook 2 入口。</td></tr>
+          <tr><th>Why</th><td>现有 Studio Copilot 需要下线并与 Agent 结合；Notebook 2 的多 cell、Python、output 保存和数据探索场景与 Spark / Presto 的单段 SQL 不同，需要单独适配。</td></tr>
+          <tr><th>What</th><td>将 Agent 接入 Notebook 2，覆盖从 0 数据探索、生成 / 修改 cell、修复报错、解释代码、整理 notebook、执行设置和 diff 确认。</td></tr>
+          <tr><th>Where</th><td>Notebook 2 notebook 页面、右侧 Agent 对话区域、输入区设置、cell 区域、Agent 回复中的 diff / 变更确认区域。</td></tr>
+          <tr><th>When</th><td>用户上传 CSV / PDF / 图片并发起分析、要求生成或修改 cell、指定已有 cell、处理报错、解释代码或整理 notebook 时。</td></tr>
+          <tr><th>How</th><td>用户通过自然语言与 Agent 交互；Agent 生成或修改 notebook cell，并根据用户设置决定只生成代码或边生成边执行 output。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Current Scope / Boundary</h2>
+      <ul>
+        <li>本期重点是 <strong>Notebook 2 接入 Agent</strong>，不是重做整个 notebook 样式；小范围样式调整可讨论，大改动可能不在首版范围内。</li>
+        <li><strong>Ask mode</strong> 暂不考虑；当前 Studio 主要做 Agent 执行模式，不做只回答不修改 notebook 的独立模式。</li>
+        <li>原 Studio Copilot 入口后续会下掉，并切换为 <strong>Studio Agent</strong> 入口。</li>
+      </ul>
+    </section>
+
+    <section class="grid">
+      <section class="card">
+        <h2>设计目标</h2>
+        <ul>
+          <li><strong>Notebook 2 Agent 入口</strong>需要替换原 Studio Copilot 入口，支持用户用自然语言在 Notebook 2 中生成、修改、解释和整理 notebook。</li>
+          <li><strong>数据探索流程</strong>需要支持用户上传 CSV / PDF / 图片后发起分析，由 Agent 生成多段 cell，并处理只生成代码与边生成边执行 output 两种路径。</li>
+          <li><strong>cell 指定能力</strong>需要让用户清楚告诉 Agent 要处理哪个 cell，覆盖系统编号、可选命名、当前选中 cell、Add to chat 和自然语言定位等方式；用户手动命名不是首版前置条件。</li>
+          <li><strong>cell 修改与解释场景</strong>需要支持生成 cell、修改已有 cell、修复报错、解释代码、删除 / 移动 cell、添加说明和生成 summary。</li>
+          <li><strong>Agent 输入区执行设置</strong>需要承载是否自动执行 notebook 代码的选择，并让用户在同一类操作中保持一致偏好。</li>
+          <li><strong>cell diff 确认</strong>需要展示一个或多个 notebook 文件下的多 cell 变更，支持按 notebook / cell 粒度查看和接受，并提供 accept all。</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>用户与影响范围</h2>
+        <p>本需求面向 Studio 内使用 Notebook 2 的用户，覆盖 notebook 数据探索、代码生成 / 修改、报错修复、代码解释和 notebook 整理场景。材料未提及具体权限层级、灰度范围或角色差异。</p>
+      </section>
+    </section>
+
+    <section class="card">
+      <h2>设计重点关注</h2>
+      <ul>
+        <li><strong>自动执行设置：</strong>用户需要在资源成本、风险代码、上下文依赖和效率之间做选择，设计需让“只生成”和“生成并执行”的差异可感知。</li>
+        <li><strong>复杂任务计划：</strong>Notebook 2 数据探索和重构可能生成较长 todo，设计需处理用户是否先看计划、如何中断以及如何让 Agent 重生成计划。</li>
+        <li><strong>cell 定位：</strong>Notebook 是多 cell 结构，设计需降低用户指定目标 cell 的成本；每个 cell 需要系统级稳定标识和展示编号，用户命名作为增强能力。</li>
+        <li><strong>cell 与 output 关系：</strong>Add to chat 默认是否包含 output 需要在交互上表达清楚，尤其是 output 格式多样且通常跟随 cell 出现。</li>
+        <li><strong>多层 diff：</strong>当一次操作同时修改多个 notebook 或同时涉及 notebook 与其他文件时，设计需明确 file、notebook 和 cell 的分组层级。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>设计约束条件</h2>
+      <h3>本期范围</h3>
+      <ul>
+        <li>首期方案不支持 <strong>Ask mode</strong>；Studio 当前没有只回答不修改的 Agent 模式。（来源：说话人 1）</li>
+        <li>Notebook 2 接入 Agent 需要优先覆盖现有 Copilot 的 analyze data、explain code、generate code 能力，并结合 Agent 入口替换原 Copilot。（来源：说话人 1）</li>
+        <li>Notebook 样式大改可能不进入当前版本，首期 focus 在接入 Agent；只接受小范围样式调整的可能性。（来源：说话人 1）</li>
+      </ul>
+      <h3>Notebook 2 对象与运行规则</h3>
+      <ul>
+        <li>Notebook 2 中，一个代码块被称为 <strong>cell</strong>；每个 cell 可以对应一个 output，且 output 可随 notebook 保存。（来源：说话人 1）</li>
+        <li>Notebook 2 支持 <strong>代码块、markdown、raw</strong> 等 cell 格式，Agent 整理 notebook 时需要覆盖这些格式。（来源：说话人 1）</li>
+        <li>系统在边生成边执行时，需要依赖上一个 cell 的 output 生成下一个 cell；如果上文未运行，后续 cell 可能因变量缺失而报错。（来源：说话人 1）</li>
+      </ul>
+      <h3>执行风险</h3>
+      <ul>
+        <li>系统直接运行 Agent 生成代码可能带来资源成本和风险代码问题；用户手动确认运行可表示用户知晓风险。（来源：说话人 1）</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>设计相关结论</h2>
+      <h3>Agent 入口</h3>
+      <ul>
+        <li>Notebook 2 中，原 Studio Copilot 入口会切换为 <strong>Studio Agent</strong> 入口，用户通过自然语言对话改 Notebook 2。（来源：说话人 1）</li>
+      </ul>
+      <h3>复杂任务计划</h3>
+      <ul>
+        <li>Notebook 2 中，不需要引导用户切换到 <strong>Plan mode</strong>；用户可中断当前执行并通过对话要求 Agent 重生成计划。（来源：说话人 1、说话人 2）</li>
+      </ul>
+      <h3>cell 指定</h3>
+      <ul>
+        <li>cell 指定至少需要考虑 <strong>系统编号、可选命名、当前选中 cell、Add to chat、自然语言定位</strong> 等方式；首版不要求用户先手动命名 cell。（来源：说话人 1、后续设计讨论）</li>
+        <li>cell 标识建议采用 <strong>系统稳定 ID + 展示编号 + 可选显示名</strong> 三层结构：未命名时用 Cell 1 / Cell 2 兜底，已命名时在 Agent 引用、上下文 chip 和 diff 标题中优先展示名称。（来源：后续设计讨论）</li>
+        <li>Add to chat 针对整个 cell 时，可以默认包含该 cell 的 output；不需要单独支持选中 output 的局部内容。（来源：说话人 1、说话人 2）</li>
+      </ul>
+      <h3>diff 确认</h3>
+      <ul>
+        <li>cell diff 可以参考多文件修改样式，将 notebook 视为 file 分组，并在每个 notebook 下展示被修改的 cell。（来源：说话人 1、说话人 2）</li>
+        <li>cell diff 需要支持 <strong>accept all</strong>，并可进一步按 notebook 或 cell 粒度接受变更。（来源：说话人 1、说话人 2）</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>交付内容与时间节点</h2>
+      <table>
+        <thead>
+          <tr><th>交付物 / 节点</th><th>负责人</th><th>时间</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Notebook 2 接入 Agent 首版设计沟通</td><td>说话人 2</td><td>暂定 2026-06-24 左右</td><td>若研发调研结果改变下版本范围，时间可能再同步。</td></tr>
+          <tr><td>研发可行性调研</td><td>研发</td><td>材料中未提及具体截止时间</td><td>需调研 Python 支持、cell 定位、边生成边执行等能力。</td></tr>
+          <tr><td>版本发布意向</td><td>材料中未提及</td><td>端午左右</td><td>仅为会议中提到的版本意向，不等同于设计交付截止。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>待确认问题</h2>
+      <ul>
+        <li>是否支持 <strong>多 cell 选中</strong>？这会影响 Add to chat、批量修改和 diff 接受粒度。</li>
+        <li>自动执行设置是否只对 Notebook 2 生效，还是未来需要扩展到 Spark / Presto？这会影响设置入口的命名和范围表达。</li>
+        <li>研发是否能在首版支持 <strong>边生成边执行</strong> 与 Python 运行适配？这会影响数据探索主流程是否可做成连续执行。</li>
+        <li>diff 接受粒度是否确认支持 notebook 级和 cell 级两层？这会影响变更列表的层级与批量操作规则。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>建议竞品调研关注点</h2>
+      <p>调研范围限定为 <strong>notebook 类 AI 产品</strong>。最值得 benchmark 的主路径是：用户在 notebook 中上传数据或提出复杂探索需求，AI 生成多 cell 计划 / 代码，用户决定是否执行，并查看每个 cell 的 output 与后续 diff 结果。</p>
+      <ul>
+        <li>调研 notebook AI 产品如何处理 <strong>生成多 cell、自动执行、output 反馈、停止 / 重生成</strong> 这一连续路径。</li>
+        <li>调研 notebook AI 产品如何让用户 <strong>指定、引用、命名和批量修改 cell</strong>，以及如何在 diff 中展示多 cell 变更。</li>
+      </ul>
+
+      <div class="prompt-draft">
+        <h3>可选下一步：feature benchmarking</h3>
+        <p class="prompt-help">可直接复制给 Feature Benchmarking Skill，后续由 Feature Benchmarking Skill 搜集和推荐调研样本。</p>
+        <div class="copy-row">
+          <textarea class="copy-output" id="benchmark-prompt-draft">用 feature-benchmarking-skill 做「Notebook 2 接入 Agent」的竞品调研 Source Pack。
+
+产品 / 场景：面向 Python notebook 和数据探索场景，在多 cell notebook 中接入 AI Agent 生成、修改、解释和整理内容。
+目标用户：需要通过 notebook 进行数据探索、代码生成和分析报告整理的 Studio 用户。
+调研主路径：用户上传数据或提出复杂探索需求后，AI 生成多 cell 代码 / 计划，用户决定是否执行，并查看 output、后续变更和 diff 确认。
+重点关注：
+- notebook AI 如何处理生成多 cell、自动执行、output 反馈、停止 / 重生成的连续路径。
+- notebook AI 如何支持用户指定、引用、命名和批量修改 cell，并在 diff 中展示多 cell 变更。
+
+排除范围：不调研通用 AI Agent、通用 BI / Dashboard、纯代码 IDE Agent 或非 notebook 形态的数据分析产品，除非其核心交互明确围绕 notebook cell 展开。
+
+要求：只选取 notebook 类 AI 产品作为样本，优先收集真实产品截图、官方文档或可信来源，围绕上述关注点拆解交互路径、信息呈现、确认机制和结果反馈；不要直接生成设计方案。</textarea>
+          <button class="copy-button" type="button" data-copy-target="benchmark-prompt-draft">复制/选中</button>
+          <span class="copy-status">如果浏览器拦截复制，会自动选中文本。</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll("[data-copy-target]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const target = document.getElementById(button.dataset.copyTarget);
+        const status = button.parentElement.querySelector(".copy-status");
+        const originalText = button.textContent;
+        target.select();
+        target.setSelectionRange(0, target.value.length);
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(target.value);
+          } else if (document.execCommand("copy") === false) {
+            throw new Error("copy failed");
+          }
+          button.textContent = "已复制";
+          if (status) status.textContent = "已复制到剪贴板。";
+        } catch (error) {
+          button.textContent = "已选中，请按 Cmd+C";
+          if (status) status.textContent = "浏览器拦截了自动复制，文本已选中，请按 Cmd+C。";
+        }
+        setTimeout(() => { button.textContent = originalText || "复制/选中"; }, 1600);
+      });
+    });
+  </script>
+</body>
+</html>

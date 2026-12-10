@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook 2 接入 Agent 设计定义</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #172033;
+      --muted: #4f5f74;
+      --line: #d8e0ec;
+      --soft: #f7f9fc;
+      --blue: #2457d6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .hero { background: var(--text); color: #fff; padding: 36px 0 38px; margin-bottom: 28px; }
+    .hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 36px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 0 36px 72px; }
+    .topline { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; color: #9fb9ff; font-size: 15px; font-weight: 900; letter-spacing: .03em; }
+    .topline span + span::before { content: "｜"; margin-right: 16px; color: rgba(255,255,255,.25); }
+    h1 { margin: 10px 0 12px; font-size: 36px; line-height: 1.18; letter-spacing: 0; }
+    .hero h1 { color: #fff; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .title-level { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 13px; border-radius: 999px; background: #2f6fed; color: #fff; font-size: 20px; font-weight: 900; line-height: 1; }
+    .summary { max-width: 960px; margin: 0; color: rgba(255,255,255,.78); font-size: 17px; line-height: 1.7; }
+    .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 700; }
+    .meta span + span::before { content: "｜"; margin-right: 12px; color: rgba(255,255,255,.25); }
+    section { border-bottom: 1px solid var(--line); padding: 24px 0 22px; }
+    .section-group { border-bottom: 1px solid var(--line); padding: 24px 0 22px; }
+    .section-group section { border-bottom: 0; padding: 0; }
+    .section-group section + section { margin-top: 24px; }
+    h2 { margin: 0 0 14px; font-size: 22px; line-height: 1.28; }
+    h3 { margin: 20px 0 10px; font-size: 17px; line-height: 1.35; }
+    p, li, td { color: var(--muted); font-size: 16px; line-height: 1.68; }
+    ul, ol { margin: 0; padding-left: 22px; }
+    li { margin: 7px 0; }
+    strong { color: var(--text); font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; }
+    th, td { border: 1px solid var(--line); padding: 12px 13px; text-align: left; vertical-align: top; }
+    th { color: var(--text); background: var(--soft); font-size: 14px; line-height: 1.5; }
+    .level-table th:first-child, .level-table td:first-child { background: #f4f7ff; border-color: #9eb6f6; font-weight: 900; }
+    .note { border-left: 3px solid var(--blue); background: var(--soft); padding: 12px 14px; margin: 12px 0 0; color: var(--muted); }
+    .materials { display: flex; flex-wrap: wrap; gap: 12px; padding-left: 0; list-style: none; }
+    .materials a, .materials span { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--text); font-weight: 700; font-size: 14px; }
+    .materials a { border-color: #9eb6f6; background: #f4f7ff; color: var(--blue); text-decoration: none; }
+    .materials span { border-style: dashed; color: #7a8699; background: #fafbfe; }
+    .phase-flow { display: grid; gap: 18px; margin-top: 14px; }
+    .phase { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); padding: 14px 16px; }
+    .phase h3 { margin: 0 0 12px; }
+    .phase-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .phase-step { position: relative; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 10px 12px; min-height: 74px; }
+    .phase-step:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--blue); font-weight: 900; }
+    .phase-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: #f4f7ff; color: var(--blue); font-size: 12px; font-weight: 900; flex: 0 0 auto; }
+    @media (max-width: 860px) {
+      .hero-inner { padding: 0 18px; }
+      main { padding: 0 18px 56px; }
+      h1 { font-size: 30px; }
+      .phase-steps { grid-template-columns: 1fr; }
+      .phase-step:not(:last-child)::after { display: none; }
+      table { display: block; overflow-x: auto; }
+    }
+    /* Opened as #peek (case-page preview): skip the header, level table and materials; each section shows its heading and first lines, then fades out. */
+    html:has(#peek:target), :root:has(#peek:target) body { overflow: hidden; }
+    :root:has(#peek:target) .hero, :root:has(#peek:target) section:has(.level-table), :root:has(#peek:target) section:has(.materials) { display: none; }
+    :root:has(#peek:target) main { padding: 8px 18px 32px; }
+    :root:has(#peek:target) main > section, :root:has(#peek:target) .section-group { position: relative; max-height: 210px; overflow: hidden; margin-bottom: 10px; padding: 16px 0 0; border-bottom: 0; }
+    :root:has(#peek:target) main > section::after, :root:has(#peek:target) .section-group::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(rgba(255,255,255,0), #fff); }
+  </style>
+</head>
+<body>
+  <span id="peek" hidden></span>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topline">
+        <span>Studio</span>
+        <span>Notebook 2</span>
+      </div>
+      <h1><span class="title-level">待确认</span>Notebook 2 接入 Agent</h1>
+      <p class="summary">将 Notebook 2 原 Studio Copilot 入口切换为 Studio Agent，并支持用户在多 cell notebook 中生成、运行、指定、修改和确认变更。</p>
+      <div class="meta">
+        <span>需求类型：现有页改造 / AI Agent 接入</span>
+        <span>适合设计评审 / 说明</span>
+        <span>竞品输入：已接入</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Project Level</h2>
+      <table class="level-table">
+        <thead>
+          <tr>
+            <th>Level</th>
+            <th>Reporting Level<br>汇报层级</th>
+            <th>Importance<br>重要程度</th>
+            <th>Content Volume<br>复杂程度</th>
+            <th>Complexity<br>内容体量</th>
+            <th>Urgency Level<br>紧急程度</th>
+            <th>Total Score<br>总分</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>待确认</td>
+            <td>待确认</td>
+            <td>待确认</td>
+            <td>待确认</td>
+            <td>待确认</td>
+            <td>待确认</td>
+            <td>待确认</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">各级别汇报流程：<a href="https://confluence.shopee.io/pages/viewpage.action?spaceKey=IDG&amp;title=Infra+Design+-+Design+Review+Process+Guidelines+V1.0">Infra Design - Design Review Process Guidelines V1.0</a></p>
+    </section>
+
+    <section>
+      <h2>Materials</h2>
+      <ul class="materials">
+        <li><a href="design-requirement-brief-notebook-2-agent.html">需求整理结果</a></li>
+        <li><a href="ai-design-input-notebook-2-agent.md">AI Design Input</a></li>
+        <li><a href="notebook-2-agent-benchmark/01_canvas_benchmark.html">Feature Benchmarking Report</a></li>
+        <li><span>PRD 文档</span></li>
+        <li><span>Figma 设计稿</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Project Background</h2>
+      <p>Notebook 2 是 Studio 中面向 Python notebook 和数据探索的任务类型，支持多 cell、代码 / markdown / raw 格式以及持久化 output。本次需求发生在 Notebook 2 notebook 页面、右侧 Agent 对话区域、输入区设置、cell 区域和 Agent 变更确认区域。</p>
+      <p>现有 Studio Copilot 需要下线并与 Studio Agent 结合。Notebook 2 与 Spark / Presto 的单段 SQL 不同，Agent 需要处理多 cell、output 保存、cell 指定、执行设置和多 cell diff 确认。</p>
+    </section>
+
+    <section>
+      <h2>Design Goal</h2>
+      <ul>
+        <li><strong>Notebook 2 Agent 入口</strong>：替换原 Studio Copilot 入口，承载自然语言生成、修改、解释和整理 notebook。</li>
+        <li><strong>数据探索执行路径</strong>：支持用户上传 CSV / PDF / 图片后发起分析，并区分只生成代码与生成并执行 output。</li>
+        <li><strong>cell 定位与上下文</strong>：支持系统编号、可选命名、当前选中、Add to chat、@ 引用和自然语言定位；用户手动命名不是首版前置条件。</li>
+        <li><strong>cell diff 确认</strong>：以 notebook file 为上层、cell 为下层展示变更，支持按 cell、按 notebook 和 accept all。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>User Flow</h2>
+      <p>主路径是用户在 Notebook 2 内通过 Agent 发起数据探索或修改任务，系统围绕 cell 生成、执行、output 和 diff 完成闭环。</p>
+      <div class="phase-flow">
+        <div class="phase">
+          <h3>阶段 1：发起任务</h3>
+          <div class="phase-steps">
+            <div class="phase-step"><span class="phase-num">1</span>打开 Notebook 2 notebook。</div>
+            <div class="phase-step"><span class="phase-num">2</span>在 Agent 输入区上传材料或引用已有 notebook。</div>
+            <div class="phase-step"><span class="phase-num">3</span>输入数据探索、修改、解释或整理需求。</div>
+            <div class="phase-step"><span class="phase-num">4</span>选择只生成代码或生成并执行 output。</div>
+          </div>
+        </div>
+        <div class="phase">
+          <h3>阶段 2：生成与执行</h3>
+          <div class="phase-steps">
+            <div class="phase-step"><span class="phase-num">1</span>Agent 生成一个或多个 cell。</div>
+            <div class="phase-step"><span class="phase-num">2</span>若开启执行，系统运行当前 cell。</div>
+            <div class="phase-step"><span class="phase-num">3</span>用户查看 output、日志或错误。</div>
+            <div class="phase-step"><span class="phase-num">4</span>Agent 可基于 output 继续生成后续 cell。</div>
+          </div>
+        </div>
+        <div class="phase">
+          <h3>阶段 3：指定与修改</h3>
+          <div class="phase-steps">
+            <div class="phase-step"><span class="phase-num">1</span>用户通过选中、Add to chat、编号、命名或自然语言指定 cell。</div>
+            <div class="phase-step"><span class="phase-num">2</span>Agent 读取 cell 内容及 output / error。</div>
+            <div class="phase-step"><span class="phase-num">3</span>Agent 生成修改、解释或修复建议。</div>
+            <div class="phase-step"><span class="phase-num">4</span>涉及代码修改时进入 diff。</div>
+          </div>
+        </div>
+        <div class="phase">
+          <h3>阶段 4：确认变更</h3>
+          <div class="phase-steps">
+            <div class="phase-step"><span class="phase-num">1</span>用户查看 notebook / cell 分组下的变更。</div>
+            <div class="phase-step"><span class="phase-num">2</span>按 cell 或 notebook 接受。</div>
+            <div class="phase-step"><span class="phase-num">3</span>必要时 accept all。</div>
+            <div class="phase-step"><span class="phase-num">4</span>回到 notebook 查看最终 cell 和 output。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-group">
+      <h2>Design Direction</h2>
+      <section>
+        <h3>Design Focus</h3>
+        <ul>
+          <li><strong>让用户在运行前理解执行风险</strong>：输入区需要把“只生成代码”和“生成并执行 output”作为明确执行策略，而不是藏在回复按钮中。</li>
+          <li><strong>让用户不依赖手动命名也能指定 cell</strong>：未命名 cell 需要系统编号、类型、内容摘要和 output 状态作为定位兜底。</li>
+          <li><strong>让用户在 cell 区域内看到 Agent 作用对象</strong>：cell 本体需要承载运行、状态、output、Add to chat / Ask Agent 和可选 label。</li>
+          <li><strong>让多 cell 变更可逐项 review</strong>：复杂任务需要 notebook / cell 两层 diff，避免一次接受回复后无法判断每个 cell 的影响范围。</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

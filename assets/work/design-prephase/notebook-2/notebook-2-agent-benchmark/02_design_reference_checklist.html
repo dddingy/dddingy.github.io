@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook 2 Agent · Design Reference Checklist</title>
+  <style>
+    :root {
+      --text: #172033;
+      --muted: #4f5f74;
+      --line: #d8e0ec;
+      --soft: #f7f9fc;
+      --blue: #2457d6;
+      --blue-soft: #eef3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #fff;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 28px 36px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+    .intro { max-width: 980px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      gap: 22px;
+      padding: 24px 36px 42px;
+    }
+    section {
+      min-width: 0;
+    }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    .item {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .item input { margin-top: 4px; width: 18px; height: 18px; }
+    .item-title { margin: 0; color: var(--text); font-size: 16px; line-height: 1.45; font-weight: 850; }
+    .item-meta { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .item-ref { margin: 8px 0 0; color: #617087; font-size: 13px; line-height: 1.55; }
+    .item-ref strong { color: var(--text); }
+    .panel {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+      padding: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 520px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      color: var(--text);
+      font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    button {
+      margin-top: 10px;
+      border: 1px solid #9eb6f6;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 8px 12px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    @media (max-width: 920px) {
+      header { padding: 22px 18px 18px; }
+      main { grid-template-columns: 1fr; padding: 20px 18px 32px; }
+      .panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Notebook 2 Agent · Design Reference Checklist</h1>
+    <p class="intro">先勾选要采纳进 AI Design Input 的竞品参考。右侧只汇总已勾选项；未勾选内容只保留在 Canvas Benchmark 中，不写成设计生成指令。</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>可选竞品参考</h2>
+
+      <label class="item">
+        <input type="checkbox" data-text="- **执行策略**：Notebook 2 的 Agent 输入区需要明确区分“只生成 cell”和“生成并运行 output”。该选择应在发起前或运行前可见；可支持本次线程或当前 section 内保持一致；高风险运行仍保留二次确认。">
+        <div>
+          <p class="item-title">把“是否运行”做成执行策略</p>
+          <p class="item-meta">适用于：Agent 输入区、自动执行设置、运行前确认。</p>
+          <p class="item-ref"><strong>来源：</strong>Microsoft Fabric 的 Allow / auto-approve / Skip；Hex 的 Pending changes。</p>
+        </div>
+      </label>
+
+      <label class="item">
+        <input type="checkbox" data-text="- **cell 定位**：cell 指定需要做成多入口能力，至少覆盖系统编号、可选命名、当前选中 Add to chat、@ 引用和自然语言描述。未命名 cell 不阻塞 Agent 引用，需展示 Cell 编号、类型、内容摘要和 output 状态作为兜底。">
+        <div>
+          <p class="item-title">把 cell 指定做成多入口能力</p>
+          <p class="item-meta">适用于：cell 命名、系统编号、Add to chat、@ 引用、上下文 chip。</p>
+          <p class="item-ref"><strong>来源：</strong>Hex @mention cell / table / dataframe；Databricks @table；Deepnote SQL block 数据源与 dataframe 输出。</p>
+        </div>
+      </label>
+
+      <label class="item">
+        <input type="checkbox" data-text="- **cell 区域**：先定义轻量 cell 本体，再决定 cell name 是否作为顶部 label。cell 区域需包含左侧定位 / 运行、顶部或右上角 toolbar、语言和运行状态、output 区、评论 / Agent 入口；用户命名后可在 cell 顶部显示 label。">
+        <div>
+          <p class="item-title">先设计 cell 区域，再决定 cell name</p>
+          <p class="item-meta">适用于：cell 本体结构、toolbar、运行状态、output、可选 label。</p>
+          <p class="item-ref"><strong>来源：</strong>Hex 顶部 label；Fabric 轻量 cell + output；Deepnote block + output；Databricks DS Agent cell 区域。</p>
+        </div>
+      </label>
+
+      <label class="item">
+        <input type="checkbox" data-text="- **output 上下文**：Add to chat 整个 cell 时，默认把 cell 内容和 output 一起作为上下文。对于 SQL / dataframe 场景，Agent chip 或 diff 标题需要能表达数据源、dataframe 输出或结果表，不只表达代码文本。">
+        <div>
+          <p class="item-title">把 output 作为 cell 附属上下文</p>
+          <p class="item-meta">适用于：Add to chat、Agent chip、diff 标题、SQL / dataframe cell。</p>
+          <p class="item-ref"><strong>来源：</strong>Deepnote SQL block 与 data table output；Databricks DS Agent 读取 cell output。</p>
+        </div>
+      </label>
+
+      <label class="item">
+        <input type="checkbox" data-text="- **多 cell review**：复杂任务新增或修改多个 cell 时，diff 采用 notebook file 为上层、cell 为下层；提供 accept all、按 notebook 接受和按 cell 接受。单 cell quick fix 可以保留更轻的内联 diff 和 Keep / Undo。">
+        <div>
+          <p class="item-title">多 cell 变更需要按 cell review</p>
+          <p class="item-meta">适用于：cell diff、accept all、按 notebook / cell 接受。</p>
+          <p class="item-ref"><strong>来源：</strong>Hex individual cell pending changes；Fabric diff view；Deepnote Agent changes；Databricks Accept / Reject / Accept All。</p>
+        </div>
+      </label>
+
+      <label class="item">
+        <input type="checkbox" data-text="- **Agent 侧栏与 cell 双向定位**：如果使用 Agent changes / actions 侧栏，侧栏中的每个 action 或 block change 需要能跳回对应 cell；cell 内的 Agent 状态也应能打开对应 action / diff。">
+        <div>
+          <p class="item-title">Agent 侧栏与 cell 区域双向定位</p>
+          <p class="item-meta">适用于：Agent changes、actions list、cell 内 Agent 状态、diff 定位。</p>
+          <p class="item-ref"><strong>来源：</strong>Deepnote Agent changes；Databricks Genie Code actions。</p>
+        </div>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>将写入 AI Input 的内容</h2>
+      <textarea id="output">### 已采纳的设计生成指令
+
+（尚未选择竞品参考）</textarea>
+      <button type="button" id="copy">复制/选中</button>
+      <p class="hint">勾选后，把右侧内容作为最终采纳范围。确认后我再写回 <code>ai-design-input-notebook-2-agent.md</code>。</p>
+    </section>
+  </main>
+
+  <script>
+    const checks = Array.from(document.querySelectorAll('[data-text]'));
+    const output = document.getElementById('output');
+    function update() {
+      const selected = checks.filter((input) => input.checked).map((input) => input.dataset.text);
+      output.value = '### 已采纳的设计生成指令\n\n' + (selected.length ? selected.join('\n') : '（尚未选择竞品参考）');
+    }
+    checks.forEach((input) => input.addEventListener('change', update));
+    document.getElementById('copy').addEventListener('click', async () => {
+      output.select();
+      output.setSelectionRange(0, output.value.length);
+      try { await navigator.clipboard.writeText(output.value); } catch (e) {}
+    });
+  </script>
+</body>
+</html>

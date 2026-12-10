@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notebook 2 接入 Agent · Canvas Benchmark</title>
+  <style>
+    :root {
+      --fg: #111827;
+      --muted: #596579;
+      --line: #d8dee9;
+      --soft: #f7f9fc;
+      --head: #e5e7eb;
+      --blue: #2457d6;
+      --blue-soft: #eef3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--fg);
+      background: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .page { min-width: 0; padding: 24px 28px 42px; }
+    h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; letter-spacing: 0; }
+    .meta { margin-bottom: 18px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .canvas { border: 1px solid var(--line); overflow: auto; background: #fff; }
+    .matrix {
+      width: max-content;
+      display: grid;
+      grid-template-columns: 220px repeat(4, minmax(420px, 460px));
+    }
+    .mcell {
+      min-height: 320px;
+      padding: 16px 18px 20px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .mcell:nth-child(5n) { border-right: 0; }
+    .mhead {
+      min-height: 88px;
+      text-align: center;
+      background: var(--head);
+      font-size: 17px;
+      font-weight: 850;
+      line-height: 1.2;
+      white-space: normal;
+    }
+    .axis-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .product-name { color: var(--fg); font-size: 17px; font-weight: 850; }
+    .product-intro,
+    .product-reason {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 500;
+      text-align: left;
+    }
+    .product-intro strong,
+    .product-reason strong { color: #2f3b52; font-weight: 800; }
+    .row-head { background: var(--soft); }
+    .row-head h2 { margin: 0 0 10px; font-size: 18px; line-height: 1.35; letter-spacing: 0; }
+    .row-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .blank { background: #fbfcff; }
+    .blank::after { content: "未找到足够直达证据，Canvas 留空。"; color: #8a94a6; font-size: 13px; line-height: 1.5; }
+    p { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    ul { margin: 8px 0 0; padding-left: 18px; }
+    li { margin: 6px 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    .shots.single { grid-template-columns: minmax(0, 1fr); }
+    .shot img {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, .08);
+    }
+    .evidence-title { margin: 6px 0 0; color: #2f3b52; font-size: 12px; line-height: 1.35; font-weight: 800; }
+    .source { margin-top: 7px; color: #7a8495; font-size: 12px; line-height: 1.4; }
+    .summary-block {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border: 1px solid #cfe0ff;
+      border-radius: 8px;
+      background: var(--blue-soft);
+    }
+    .summary-block strong { display: block; margin-bottom: 6px; color: #0f2f76; font-size: 14px; }
+    .reference-head {
+      min-height: 190px;
+      background: #f2f5fa;
+      font-size: 18px;
+      font-weight: 850;
+    }
+    .link-cell {
+      min-height: 190px;
+      background: #fbfcff;
+    }
+    .link-cell ul { margin-top: 0; }
+    .insights { margin-top: 24px; }
+    .insights h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    .insight-table-wrap {
+      border: 1px solid var(--line);
+      overflow: auto;
+      background: #fff;
+    }
+    .insight-table {
+      width: 100%;
+      min-width: 1120px;
+      border-collapse: collapse;
+    }
+    .insight-table th,
+    .insight-table td {
+      padding: 14px 16px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .insight-table th {
+      background: var(--head);
+      color: #2f3b52;
+      font-size: 14px;
+      font-weight: 850;
+    }
+    .insight-table td:first-child {
+      width: 220px;
+      color: var(--fg);
+      font-weight: 850;
+    }
+    .insight-table strong {
+      color: #0f2f76;
+      font-weight: 850;
+      background: #eaf1ff;
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+    .insight-table tr:last-child td { border-bottom: 0; }
+    .insight-table th:last-child,
+    .insight-table td:last-child { border-right: 0; }
+    a { color: var(--blue); text-decoration: none; }
+    @media (max-width: 900px) {
+      .page { padding: 18px 14px 32px; }
+      .matrix { grid-template-columns: 190px repeat(4, minmax(340px, 380px)); }
+      .mcell { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Notebook 2 接入 Agent · Canvas Benchmark</h1>
+      <div class="meta">
+        产品：Hex、Microsoft Fabric、Deepnote、Databricks<br>
+        调研点：多 cell 生成与执行、cell 指定与上下文、cell 区域结构与定位设计、运行审批与 diff 确认
+      </div>
+    </header>
+
+    <section class="canvas">
+      <div class="matrix">
+        <div class="mcell mhead axis-head">调研点 / 产品</div>
+        <div class="mcell mhead product-head">
+          <div class="product-name">Hex</div>
+          <p class="product-intro"><strong>产品介绍：</strong>面向数据团队的 collaborative notebook 与 data app 平台，Notebook Agent 可直接处理 notebook cell。</p>
+          <p class="product-reason"><strong>推荐理由：</strong>@mention、pending changes、上传文件和多 cell 操作证据完整。</p>
+        </div>
+        <div class="mcell mhead product-head">
+          <div class="product-name">Microsoft Fabric</div>
+          <p class="product-intro"><strong>产品介绍：</strong>Fabric notebook Copilot 支持 chat pane、in-cell Copilot、跨 cell 生成 / 重构和错误修复。</p>
+          <p class="product-reason"><strong>推荐理由：</strong>运行审批、自动批准设置、Keep / Undo 和 diff view 最贴近本需求。</p>
+        </div>
+        <div class="mcell mhead product-head">
+          <div class="product-name">Deepnote</div>
+          <p class="product-intro"><strong>产品介绍：</strong>Cloud notebook 产品，AI 页面强调上下文辅助生成、编辑、解释和调试代码。</p>
+          <p class="product-reason"><strong>推荐理由：</strong>用户点名样本，适合看 AI 编辑 / 调试入口和 notebook 工作台表达。</p>
+        </div>
+        <div class="mcell mhead product-head">
+          <div class="product-name">Databricks</div>
+          <p class="product-intro"><strong>产品介绍：</strong>Genie Code 嵌入 Databricks notebooks，支持生成、调试、优化和上下文引用。</p>
+          <p class="product-reason"><strong>推荐理由：</strong>inline assistant、@table、slash commands 和 quick fix 可迁移性高。</p>
+        </div>
+
+        <div class="mcell row-head">
+          <h2>多 cell 生成与执行</h2>
+          <p>AI 如何生成多段 cell、是否自动运行、如何展示 output、如何允许停止或重生成。</p>
+        </div>
+        <div class="mcell">
+          <div class="shots">
+            <div class="shot">
+              <a href="assets/hex-agent-new-thread.png" target="_blank"><img src="assets/hex-agent-new-thread.png" alt="Hex Notebook Agent thread"></a>
+              <div class="evidence-title">Notebook 中直接开启 Agent thread</div>
+              <div class="source">来源：<a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent">Hex Notebook agent docs</a></div>
+            </div>
+            <div class="shot">
+              <a href="assets/hex-pending-changes.png" target="_blank"><img src="assets/hex-pending-changes.png" alt="Hex pending changes"></a>
+              <div class="evidence-title">每个触达 cell 都进入 pending changes</div>
+              <div class="source">来源：<a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#confirm-or-undo-pending-changes">Confirm or Undo pending changes</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Hex 把多 cell 生成与变更收束到 Notebook Agent thread 和 Pending changes，而不是在画布上直接静默落地。</li>
+              <li>每个被 Agent 触达的 cell 都可独立确认或撤销，适合复杂 notebook 的分步 review。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots">
+            <div class="shot">
+              <a href="assets/fabric-approval-run.png" target="_blank"><img src="assets/fabric-approval-run.png" alt="Fabric approval run"></a>
+              <div class="evidence-title">运行 cell 前先请求权限</div>
+              <div class="source">来源：<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane">Use the Copilot chat pane</a></div>
+            </div>
+            <div class="shot">
+              <a href="assets/fabric-keep-undo.png" target="_blank"><img src="assets/fabric-keep-undo.png" alt="Fabric keep undo"></a>
+              <div class="evidence-title">运行结束后提供 Keep / Undo</div>
+              <div class="source">来源：<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane">Copilot walkthrough</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Fabric 将“生成代码、启动 Spark、运行 cell、保留或撤销结果”拆成可审批步骤。</li>
+              <li>Allow and automatically approve 让用户可把一次性确认升级为当前偏好，适合 Notebook 2 的执行设置。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots">
+            <div class="shot">
+              <a href="assets/deepnote-agent-buttons.webp" target="_blank"><img src="assets/deepnote-agent-buttons.webp" alt="Deepnote Agent entry buttons"></a>
+              <div class="evidence-title">notebook 顶部 / block 附近的 Agent 入口</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/deepnote-agent">Deepnote Agent docs</a></div>
+            </div>
+            <div class="shot">
+              <a href="assets/deepnote-agent-accept-changes.webp" target="_blank"><img src="assets/deepnote-agent-accept-changes.webp" alt="Deepnote Agent changes"></a>
+              <div class="evidence-title">Agent 修改后进入 changes review</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/deepnote-agent">Deepnote Agent docs</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Deepnote Agent 从 notebook 工作区直接进入，用户可以让 Agent 在当前 notebook 里生成、编辑、调试代码。</li>
+              <li>Agent 完成后右侧以 changes 列表呈现 Edited / Executed block，说明多 block 任务不是只停留在聊天回复里。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/databricks-ds-agent-cell-area.png" target="_blank"><img src="assets/databricks-ds-agent-cell-area.png" alt="Databricks DS Agent cell area"></a>
+              <div class="evidence-title">DS Agent 生成 / 运行 cell 并读取 output</div>
+              <div class="source">来源：<a href="https://docs.databricks.com/aws/en/notebooks/ds-agent">Use Genie Code for data science</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Databricks DS Agent 可创建新 notebook cells、生成文本 / 代码、运行 cells，并访问 cell output 继续完成任务。</li>
+              <li>截图中右侧 Genie Code 侧栏列出 actions，cell 区域内展示 Run suggested、代码 diff、Accept / Reject 和运行后 chart / table output。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mcell row-head">
+          <h2>cell 指定与上下文</h2>
+          <p>用户如何指定 cell / table / dataframe，选中、@mention、拖拽或 Add to chat 的边界是什么。</p>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/hex-mention-cells.png" target="_blank"><img src="assets/hex-mention-cells.png" alt="Hex mention cell table"></a>
+              <div class="evidence-title">@mention cell / table / dataframe</div>
+              <div class="source">来源：<a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#mention-cells-and-tables">Mention cells and tables</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Hex 明确支持在 prompt 里 tag specific cells、tables 和 dataframe，适合大 notebook 的定向上下文。</li>
+              <li>当前选中 cell 可通过 Tab 加入 prompt，减少用户手动描述“第几个 cell”。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/fabric-in-cell.png" target="_blank"><img src="assets/fabric-in-cell.png" alt="Fabric in-cell Copilot"></a>
+              <div class="evidence-title">In-cell Copilot 作用于单个 code cell</div>
+              <div class="source">来源：<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane#in-cell-copilot">In-cell Copilot</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Fabric 将 broad workflow 放在 chat pane，将单 cell 的 explain / fix / comments / optimize 放在 in-cell Copilot。</li>
+              <li>这种分层能帮助 Notebook 2 区分“整本 notebook 任务”和“当前 cell 微操作”。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots">
+            <div class="shot">
+              <a href="assets/deepnote-sql-select-source.webp" target="_blank"><img src="assets/deepnote-sql-select-source.webp" alt="Deepnote SQL select source"></a>
+              <div class="evidence-title">SQL block 先选择数据源</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/sql-cells">Deepnote SQL blocks</a></div>
+            </div>
+            <div class="shot">
+              <a href="assets/deepnote-sql-block.webp" target="_blank"><img src="assets/deepnote-sql-block.webp" alt="Deepnote SQL block"></a>
+              <div class="evidence-title">SQL block 绑定 dataframe 输出</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/sql-cells">Deepnote SQL blocks</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Deepnote 的 SQL block 把数据源选择、SQL 编辑和 dataframe 输出命名放在同一个 block 内。</li>
+              <li>对 Notebook 2 的启示是，Agent 引用 cell 时不只引用代码文本，也应能识别 block 的数据源、输出 dataframe 和结果表。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/databricks-at-table.png" target="_blank"><img src="assets/databricks-at-table.png" alt="Databricks at table"></a>
+              <div class="evidence-title">@table 引用数据上下文</div>
+              <div class="source">来源：<a href="https://docs.databricks.com/aws/en/notebooks/code-assistant#reference-tables-in-prompts-using-">Reference tables in prompts</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Databricks 支持用 @ 快速引用 tables，让 assistant 根据 Unity Catalog metadata 理解上下文。</li>
+              <li>它的对象引用偏 table / catalog，不是 cell-first，但对 Notebook 2 的数据对象引用有参考价值。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mcell row-head">
+          <h2>cell 区域结构与定位设计</h2>
+          <p>cell 本体如何组织：顶部 label / section、左侧 gutter、运行按钮、toolbar、语言 / 状态、output、评论 / Agent 入口与跳转定位。</p>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/hex-cell-names.png" target="_blank"><img src="assets/hex-cell-names.png" alt="Hex cell names shown as labels"></a>
+              <div class="evidence-title">cell name 作为 cell 顶部 label</div>
+              <div class="source">来源：<a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#mention-cells-and-tables">Hex mention cells and tables</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Hex 的 cell 区域是强容器：顶部边框挂 cell name，右侧有 cell 级操作入口，pending changes 也落在 cell 容器内。</li>
+              <li>可迁移点是把 cell name 当作 cell 区域 label，而不是代码内容；Data Studio 可在 cell 顶部提供可选名称，同时保留运行、状态和 Agent 入口。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/fabric-cell-no-name.png" target="_blank"><img src="assets/fabric-cell-no-name.png" alt="Microsoft Fabric notebook cell without cell name"></a>
+              <div class="evidence-title">section heading + code cell，本体无 cell name</div>
+              <div class="source">来源：<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook">Fabric notebook docs</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Fabric 的 cell 本体没有顶部命名 label；左侧有 run / 折叠类 gutter，cell 内有 line number，右上角是复制、展开、markdown / 删除等 toolbar。</li>
+              <li>下方 output 区承接 Spark jobs、Resources、Log、Table view 和 Inspect；可迁移点是 cell 本体轻量，靠 section heading、序号、语言、运行状态和 output 区定位。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots">
+            <div class="shot">
+              <a href="assets/deepnote-agent-accept-changes.webp" target="_blank"><img src="assets/deepnote-agent-accept-changes.webp" alt="Deepnote Agent changes in notebook block area"></a>
+              <div class="evidence-title">code block diff + Agent changes 侧栏</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/deepnote-agent">Deepnote Agent docs</a></div>
+            </div>
+            <div class="shot">
+              <a href="assets/deepnote-sql-data-table.webp" target="_blank"><img src="assets/deepnote-sql-data-table.webp" alt="Deepnote SQL data table output"></a>
+              <div class="evidence-title">block 下方承接 data table output</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/sql-cells">Deepnote SQL blocks</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Deepnote 的 cell / block 区域包含代码编辑、运行、Agent、评论、删除、更多等 block 级操作，Agent 修改态直接落在 block 上。</li>
+              <li>SQL block 下方承接 table output；右侧 Agent 侧栏列出 Edited / Executed block 和 changes，可迁移点是 cell 区域、output 和 Agent changes 列表要双向定位。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/databricks-ds-agent-cell-area.png" target="_blank"><img src="assets/databricks-ds-agent-cell-area.png" alt="Databricks DS Agent cell structure"></a>
+              <div class="evidence-title">DS Agent cell 区域：Run suggested / Accept / output / 侧栏 actions</div>
+              <div class="source">来源：<a href="https://docs.databricks.com/aws/en/notebooks/ds-agent">Use Genie Code for data science</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Databricks 在 cell 顶部展示 Run suggested、cell title、时间状态、语言 pill、删除 / 更多等控件，代码区直接承载 Agent diff。</li>
+              <li>cell 内有 Reject / Accept，output 区展示 chart / table；右侧 Genie Code 侧栏同步 actions 与 Accept All / Reject All，可迁移点是 cell 区域与 Agent 侧栏要双向定位。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mcell row-head">
+          <h2>运行审批与 diff 确认</h2>
+          <p>AI 运行代码、编辑 cell、修复错误后，用户如何 review、keep、undo、confirm 或按粒度接受。</p>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/hex-pending-changes.png" target="_blank"><img src="assets/hex-pending-changes.png" alt="Hex pending changes"></a>
+              <div class="evidence-title">Pending changes 按 cell 管理</div>
+              <div class="source">来源：<a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#confirm-or-undo-pending-changes">Confirm or Undo pending changes</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Hex 明确要求 Agent 建议的所有更改都需要 Confirm 或 Undo。</li>
+              <li>Pending changes modal 可逐个 cell 引导用户处理，并跳转到受影响 cell 查看上下文。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots">
+            <div class="shot">
+              <a href="assets/fabric-diff-view.png" target="_blank"><img src="assets/fabric-diff-view.png" alt="Fabric diff"></a>
+              <div class="evidence-title">左右对比原始内容与 Copilot 修改</div>
+              <div class="source">来源：<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane">Copilot diff view</a></div>
+            </div>
+            <div class="shot">
+              <a href="assets/fabric-approval-run.png" target="_blank"><img src="assets/fabric-approval-run.png" alt="Fabric approval settings"></a>
+              <div class="evidence-title">运行前可 Allow / auto-approve / Skip</div>
+              <div class="source">来源：<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane#approval-settings">Approval settings</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Fabric 把运行审批和代码 diff 拆成两个层级：先批准工具动作，再决定保留哪一版代码。</li>
+              <li>高风险动作仍需审批，适合 Notebook 2 处理自动执行和风险代码边界。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/deepnote-agent-accept-changes.webp" target="_blank"><img src="assets/deepnote-agent-accept-changes.webp" alt="Deepnote Agent accept changes"></a>
+              <div class="evidence-title">Agent changes 侧栏按 block review</div>
+              <div class="source">来源：<a href="https://deepnote.com/docs/deepnote-agent">Deepnote Agent docs</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Deepnote 把 Agent 修改后的 Edited / Executed block 汇总到右侧 changes 列表，用户可完成 Done 或删除变更。</li>
+              <li>它不是 cell 内 Accept / Reject 的强审批模型，但提供了“按 block 展示变更清单 + 回到 notebook 定位”的 review 结构。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mcell">
+          <div class="shots single">
+            <div class="shot">
+              <a href="assets/databricks-ds-agent-cell-area.png" target="_blank"><img src="assets/databricks-ds-agent-cell-area.png" alt="Databricks DS Agent approvals"></a>
+              <div class="evidence-title">cell 级 Accept / Reject 与侧栏 Accept All / Reject All</div>
+              <div class="source">来源：<a href="https://docs.databricks.com/aws/en/notebooks/ds-agent">Use Genie Code for data science</a></div>
+            </div>
+          </div>
+          <div class="summary-block">
+            <strong>总结</strong>
+            <ul>
+              <li>Databricks 文档说明 Agent 在运行代码前会请求用户批准，截图中每个建议 cell 可 Reject / Accept。</li>
+              <li>右侧 actions 列表提供 Reject All / Accept All，并能看到本次任务更新了哪些 cell，适合参考 Notebook 2 的多 cell review 面板。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mcell row-head reference-head">
+          <h2>Reference Links</h2>
+          <p>本行汇总产品级来源与格子级证据来源，便于审查与回链。</p>
+        </div>
+        <div class="mcell link-cell">
+          <ul>
+            <li><a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent">Hex Notebook agent docs</a></li>
+            <li><a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#mention-cells-and-tables">Mention cells and tables</a></li>
+            <li><a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#confirm-or-undo-pending-changes">Confirm or Undo pending changes</a></li>
+            <li><a href="https://learn.hex.tech/docs/explore-data/notebook-view/notebook-agent#projects-as-context">Projects as context</a></li>
+            <li><a href="https://learn.hex.tech/tutorials/ai-best-practices/notebook-agent-best-practices">Notebook Agent best practices</a></li>
+          </ul>
+        </div>
+        <div class="mcell link-cell">
+          <ul>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-overview">Fabric Copilot notebooks overview</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook">How to use Microsoft Fabric notebooks</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane">Use the Copilot chat pane</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane#approval-settings">Approval settings</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/copilot-notebooks-chat-pane#in-cell-copilot">In-cell Copilot</a></li>
+          </ul>
+        </div>
+        <div class="mcell link-cell">
+          <ul>
+            <li><a href="https://deepnote.com/ai">Deepnote AI product page</a></li>
+            <li><a href="https://deepnote.com/docs/deepnote-agent">Deepnote Agent docs</a></li>
+            <li><a href="https://deepnote.com/docs/sql-cells">Deepnote SQL blocks</a></li>
+            <li><a href="https://deepnote.com/docs/sql-cells#querying-project-dataframes">Querying project dataframes</a></li>
+            <li><a href="https://deepnote.com/docs/sharing-and-embedding-blocks">Sharing and embedding blocks</a></li>
+            <li><a href="https://deepnote.com/docs">Deepnote docs</a></li>
+            <li><a href="https://deepnote.com">Deepnote product home</a></li>
+            <li><a href="https://www.g2.com/products/deepnote/reviews">G2 Deepnote reviews</a></li>
+          </ul>
+        </div>
+        <div class="mcell link-cell">
+          <ul>
+            <li><a href="https://docs.databricks.com/aws/en/genie-code/">Databricks Genie Code</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/notebooks/ds-agent">Use Genie Code for data science</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/notebooks/notebook-editor">Navigate the Databricks notebook and file editor</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/notebooks/notebook-editor#cell-execution-minimap">Cell execution minimap</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/notebooks/code-assistant">Get coding help from Genie Code</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/notebooks/code-assistant#quick-fix">Databricks Quick Fix</a></li>
+            <li><a href="https://docs.databricks.com/aws/en/notebooks/code-assistant#debug">Databricks Diagnose Error</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="insights">
+      <h2>设计 Insight</h2>
+      <div class="insight-table-wrap">
+        <table class="insight-table">
+          <thead>
+            <tr>
+              <th>Insight</th>
+              <th>看到</th>
+              <th>说明</th>
+              <th>对你的启示</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>把“是否运行”做成<strong>执行策略</strong>，不要藏在回复按钮里</td>
+              <td>Fabric 在运行 cell 前提供 <strong>Allow / auto-approve / Skip</strong>；Hex 将触达 cell 后的变更放入 <strong>Pending changes</strong>。</td>
+              <td>风险不只在生成代码，也在资源消耗、风险代码运行、基于 output 继续下一步。执行策略应在<strong>发起前或运行前可见</strong>。</td>
+              <td>Notebook 2 输入区提供<strong>只生成 cell / 生成并运行 output</strong>；可记住本次线程或当前 section 的选择，高风险运行仍二次确认。</td>
+            </tr>
+            <tr>
+              <td>把 cell 指定做成<strong>多入口能力</strong>，并补齐未命名 cell 的稳定标识</td>
+              <td>Hex 支持 <strong>@mention cell</strong> 与 Tab 添加当前 cell；Deepnote block 内含数据源、SQL、dataframe 输出；Databricks 支持 <strong>@table</strong>。</td>
+              <td>Data Studio 当前 cell 未命名，不能把手动命名作为 Agent 引用前置条件；需要<strong>系统编号兜底</strong>，命名只是可读性增强。</td>
+              <td>首版提供<strong>系统编号、可选命名、当前选中 Add to chat、@ 引用</strong>。未命名时展示 Cell 编号、类型、内容摘要和 output。</td>
+            </tr>
+            <tr>
+              <td>先设计<strong>cell 区域</strong>，再决定 cell name 是否作为顶部 label</td>
+              <td>Hex 用顶部 label；Fabric 是轻量 cell + output；Deepnote 把 Agent 修改贴到 block；Databricks 把 <strong>Run suggested / Accept / Reject / output</strong> 放进 cell。</td>
+              <td>cell name 不是唯一问题。应先定义<strong>左侧定位、运行、toolbar、语言状态、output、评论 / Agent 入口</strong>，命名只是可选层。</td>
+              <td>建议采用<strong>轻量 cell 本体 + 可选顶部 label</strong>。Agent 引用、Add to chat、diff、错误修复都跳回同一 cell 区域。</td>
+            </tr>
+            <tr>
+              <td>多 cell 变更需要<strong>按 cell review</strong>，轻量替换只适合单 cell</td>
+              <td>Hex 按 individual cell 管理；Fabric 有 diff view；Deepnote 侧栏汇总 Edited / Executed block；Databricks 有 <strong>Accept / Reject / Accept All</strong>。</td>
+              <td>复杂任务会一次新增或修改多个 cell，单个“接受回复”无法判断影响范围；单 cell 场景可保留更轻的插入 / 替换。</td>
+              <td>Notebook 2 diff 采用<strong>notebook file 为上层、cell 为下层</strong>，提供 accept all、按 notebook 接受、按 cell 接受。</td>
+            </tr>
+            <tr>
+              <td>错误修复入口应<strong>贴近失败 cell</strong>，并把诊断和修改接回 diff</td>
+              <td>Fabric 的 Fix with Copilot 出现在失败 cell 下方；Databricks 的 Quick Fix / Diagnose Error 贴近错误 cell 和 results。</td>
+              <td>失败场景已有明确对象，不需要重新描述“哪个 cell 报错”。入口贴近错误可缩短路径，但代码变更仍要回到 review。</td>
+              <td>报错 cell 下出现<strong>Ask Agent to fix / Explain error</strong>，默认携带 cell code、output/error 和上下文；修改后进入同一套 cell diff。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
