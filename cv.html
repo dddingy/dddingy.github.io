@@ -82,6 +82,10 @@ a { color: inherit; }
 /* projects named inside a description: dark and medium; the live ones also get the link underline + ↗ */
 .row p .pj, .row p a { color: var(--ink); font-weight: 500; }
 .num { color: var(--ink); font-weight: 500; font-family: var(--num); }
+.row p:not(.when) + p { grid-row: 3; }
+.row p:not(.when) + p a { color: var(--soft); }
+.row p:not(.when) + p a:hover { color: var(--ink); }
+@media screen { .edu .row p:not(.when) + p { margin-top: 12px; } }
 
 .edu .body, .jobs .body { row-gap: var(--s3); }
 /* keep every row on the 4px grid: inline runs in other fonts (numbers, subtitles, links) must not stretch the line box */
@@ -210,7 +214,7 @@ a { color: inherit; }
     <div class="body">
       <div class="row">
         <p class="when"><span>2020.08 — 2021.09</span></p>
-        <div><h3>Goldsmiths, University of London <i>硕士</i></h3><p>MSc User Experience Engineering | Classification: Distinction</p></div>
+        <div><h3>Goldsmiths, University of London <i>硕士</i></h3><p>MSc User Experience Engineering | Classification: Distinction</p><p><a href="work/masterproject.html">Field project</a>　<a href="work/researchreports.html">Research project</a></p></div>
       </div>
       <div class="row">
         <p class="when"><span>2011.09 — 2016.07</span></p>

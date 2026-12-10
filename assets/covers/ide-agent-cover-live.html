@@ -6,7 +6,7 @@
 <!--
   IDE Agent cover, live: the real Data Studio demo (work/demos/studio, ?boot=off&home=particles — Agent home "F · 粒子"), two clicks per loop.
   IDE mode with the Agent panel open at the right → click the Agent toggle in the top bar → the panel grows into
-  Agent mode's main area (the demo's own panel animation, slowed from 460ms to ~1s so it reads at card size) → click the code toggle → back to IDE mode.
+  Agent mode's main area (the demo's own switch animation, unmodified) → click the code toggle → back to IDE mode.
   No cursor (user asked to remove it); the clicks are real clicks inside the demo.
   Set-up (hidden): IDE mode, open the empty Dev Agent side panel (no conversation); Agent mode opens on its empty home.
   Canvas 1200 x 960 (card 5:4). Demo layout 1440 x 900 drawn at 1072 / 1440 (.744444), window at (64, 145): 64px side margins.
@@ -24,6 +24,9 @@
     background: transparent; box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(30,28,60,.16);
     opacity: 0; transition: opacity .5s; }
   .win.ready { opacity: 1; }
+  /* once the live demo shows, the still must not show through while the demo cross-fades its two modes */
+  .win.live { background: #F0F2F5; }
+  .stage.live .poster { visibility: hidden; }
   .win iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0;
     transform: scale(.744444); pointer-events: none; }
 </style>
@@ -60,40 +63,27 @@
   }
   function label(t) { return function (b) { return b.getAttribute("aria-label") === t; }; }
   function text(t) { return function (b) { return b.textContent.trim() === t; }; }
-  async function click(test) {
+  async function click(test, slow) {
     var b = await until(function () { return btn(test); }, 4000);
     if (!b) return false;
     await wait(900);
     b.click();
+    if (!slow) return true;
+    // same switch animation as the demo, only half speed so it reads at card size: slow every one-off animation or
+    // transition the click has just started (CSS and Web Animations alike); looping ones (caret, ambient) keep their pace
+    await new Promise(function (r) { frame.contentWindow.requestAnimationFrame(function () { r(); }); });
+    doc().getAnimations().forEach(function (a) {
+      var t = a.effect && a.effect.getComputedTiming();
+      if (t && t.iterations !== Infinity && a.playState === "running") a.playbackRate = 0.5;
+    });
     return true;
   }
 
   async function setUp() {
-    // Motion for the other panels (cover only; the demo animates just the chat card): the outgoing mode fades out
-    // over the incoming one, the left column slides in, the IDE editor rises in. Same 460ms curve as the demo's own.
+    // the switch between modes is the demo's own animation, untouched; only the input's shadow is lighter
     var d = doc(), css = d.createElement("style");
-    css.textContent =
-      ".figma-mode-layer{transition:opacity .6s ease,visibility 0s linear .6s}" +
-      ".figma-mode-layer.is-active{transition:none}" +
-      ".figma-mode-layer:not(.is-active){z-index:2}" +
-      "@keyframes cv-left{from{transform:translateX(-16px)}to{transform:none}}" +
-      "@keyframes cv-rise{from{transform:translateY(12px)}to{transform:none}}" +
-      ".figma-mode-layer.is-active .c-shell-agent .c-aside-card,.figma-mode-layer.is-active .c-shell-ide .c-nav-card" +
-      "{animation:cv-left 1s cubic-bezier(.45,0,.2,1) both}" +
-      ".figma-mode-layer.is-active .c-shell-ide .c-main-card{animation:cv-rise 1s cubic-bezier(.45,0,.2,1) .1s both}" +
-      ".home-particles .figma-composer{box-shadow:0 1px 2px rgba(20,22,30,.08)}";  // lighter input shadow (was 3px/16px + 18px/44px)
+    css.textContent = ".home-particles .figma-composer{box-shadow:0 1px 2px rgba(20,22,30,.08)}";  // was 3px/16px + 18px/44px
     d.head.appendChild(css);
-    // slow the demo's own panel move (its only Web Animation with a clip-path): 460ms -> ~1s, smoother curve
-    var EP = frame.contentWindow.Element.prototype, animate = EP.animate;
-    rawAnimate = animate;
-    EP.animate = function (kf, opt) {
-      // switching back to IDE: the demo would slide the small side card across the screen; the cover shrinks the big panel instead
-      if (backToIde && this.classList && this.classList.contains("c-agent-card")) return animate.call(this, kf, { duration: 0 });
-      if (Array.isArray(kf) && kf[0] && kf[0].clipPath && opt && opt.duration) {
-        opt = Object.assign({}, opt, { duration: opt.duration * 2.2, easing: "cubic-bezier(.45,0,.2,1)" });
-      }
-      return animate.call(this, kf, opt);
-    };
     var i = await until(function () { return btn(label("IDE mode")); });
     if (!i) return false;
     if (!i.classList.contains("active")) i.click();
@@ -107,46 +97,17 @@
     return true;
   }
 
-  var backToIde = false, rawAnimate = null;
-  // Agent -> IDE as the reverse of the grow: the big chat panel's left edge retreats until it sits exactly on the IDE side
-  // chat; meanwhile the Agent layer's backdrop is transparent so the IDE editor shows through, the task list fades, and the
-  // Agent layer only fades out once the panel has landed.
-  async function backToIdeMode() {
-    var b = await until(function () { return btn(label("IDE mode")); }, 4000);
-    if (!b) return false;
-    await wait(900);
-    var d = doc(), ag = layer(), shell = ag.firstElementChild;
-    var main = ag.querySelector(".c-agent-main-card"), aside = ag.querySelector(".c-aside-card");
-    var ideLayer = [].filter.call(d.querySelectorAll(".figma-mode-layer"), function (l) { return l !== ag; })[0];
-    var ideChat = ideLayer && ideLayer.querySelector(".c-agent-card");
-    if (!main || !ideChat) { b.click(); return true; }
-    var inset = Math.max(0, ideChat.getBoundingClientRect().left - main.getBoundingClientRect().left);
-    ag.style.transition = "opacity .35s ease 1s, visibility 0s linear 1.35s";
-    shell.style.background = "transparent";
-    backToIde = true;
-    b.click();
-    var ease = "cubic-bezier(.45,0,.2,1)";
-    var a1 = rawAnimate.call(main, [{ clipPath: "inset(0 0 0 0 round 12px)" }, { clipPath: "inset(0 0 0 " + inset + "px round 12px)" }],
-      { duration: 1000, easing: ease, fill: "forwards" });
-    var a2 = aside ? rawAnimate.call(aside, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: "ease", fill: "forwards" }) : null;
-    await wait(1500);
-    a1.cancel(); if (a2) a2.cancel();
-    ag.style.transition = ""; shell.style.background = "";
-    backToIde = false;
-    return true;
-  }
-
   async function loop() {
     var ok = await setUp();
     if (!ok) return;                                             // set-up failed: the poster stays
     win.classList.add("ready");
+    setTimeout(function () { win.classList.add("live"); st.classList.add("live"); }, 600);  // after the .5s fade-in
     for (;;) {
       await wait(2600);                                          // IDE mode, chat at the side
-      if (!await click(label("Agent mode"))) return;             // click 1: switch to Agent
+      if (!await click(label("Agent mode"), true)) return;             // click 1: switch to Agent
       st.classList.add("is-agent");
-      await wait(500);
-      await wait(3400);                                          // the chat has grown into the main area
-      if (!await backToIdeMode()) return;                        // click 2: back to code mode (panel shrinks to the side)
+      await wait(2400);                                         // the chat has grown into the main area
+      if (!await click(label("IDE mode"))) return;               // click 2: back to IDE mode, at the demo's own speed (its side card slides across; slowed it reads as a white slab)
       st.classList.remove("is-agent");
       await wait(500);
     }
